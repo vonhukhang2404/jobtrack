@@ -12,8 +12,10 @@ public class RegisterForm {
 
     @NotBlank(message = "{valid.email.required}")
     @Email(message = "{valid.email.format}")
+    @Size(max = 254, message = "{valid.email.format}")
     private String email;
 
+    @NotBlank(message = "{valid.password.size}")
     @Size(min = 8, max = 72, message = "{valid.password.size}")
     private String password;
 

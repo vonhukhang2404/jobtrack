@@ -21,4 +21,7 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
     @EntityGraph(attributePaths = {"application", "application.company"})
     List<Task> findByApplicationCompanyUserIdAndDoneFalseAndDueDateLessThanEqualOrderByDueDateAscIdAsc(
             Long userId, LocalDate limit);
+
+    // 応募の詳細画面
+    List<Task> findByApplicationIdOrderByDoneAscDueDateAscIdAsc(Long applicationId);
 }

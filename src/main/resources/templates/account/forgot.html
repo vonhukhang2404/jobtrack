@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ja" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{forgot.title} + ' | JobTrack'">パスワードの再設定 | JobTrack</title>
+    <th:block th:replace="~{fragments/header :: assets}"></th:block>
+</head>
+<body>
+<div class="jt-auth-tools">
+    <div th:replace="~{fragments/header :: langTheme}"></div>
+</div>
+<main class="jt-auth">
+    <span class="jt-brand jt-head">JobTrack<span>.</span></span>
+    <h1 class="h4 mb-3 text-center" th:text="#{forgot.title}">パスワードの再設定</h1>
+
+    <div th:if="${param.sent}" class="alert alert-success" role="status" th:text="#{forgot.sent}">送りました</div>
+
+    <div class="jt-box p-4">
+        <p class="small" th:text="#{forgot.lead}">登録したメールアドレスを入力してください。</p>
+        <form th:action="@{/password/forgot}" method="post" data-loading>
+            <div class="mb-3">
+                <label class="form-label" for="email" th:text="#{field.email}">メールアドレス</label>
+                <input type="email" id="email" name="email" class="form-control" required autocomplete="email">
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2" th:text="#{forgot.submit}">リンクを送る</button>
+        </form>
+    </div>
+    <p class="mt-3 text-center"><a th:href="@{/login}" th:text="#{forgot.back}">ログイン画面に戻る</a></p>
+</main>
+</body>
+</html>

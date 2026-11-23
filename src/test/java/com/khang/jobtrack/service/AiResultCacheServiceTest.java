@@ -1,6 +1,9 @@
 package com.khang.jobtrack.service;
 
 import com.khang.jobtrack.ai.AiClient;
+import com.khang.jobtrack.ai.AiException;
+import com.khang.jobtrack.entity.Company;
+import com.khang.jobtrack.entity.User;
 import com.khang.jobtrack.entity.AiResult;
 import com.khang.jobtrack.entity.AiResultType;
 import com.khang.jobtrack.entity.Application;
@@ -16,6 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
@@ -31,6 +35,9 @@ class AiResultCacheServiceTest {
 
     @Mock
     AiResultRepository aiResultRepository;
+
+    @Mock
+    AiUsageService aiUsageService;
 
     @InjectMocks
     AiResultCacheService aiCache;
@@ -50,12 +57,13 @@ class AiResultCacheServiceTest {
         assertThat(result).isEqualTo("{\"tasks\":[]}");
         verify(aiClient, never()).generateJson(any());
         verify(aiResultRepository, never()).save(any());
+        verify(aiUsageService, never()).consume(any());  // 再利用は回数に数えない
     }
 
     @Test
     @DisplayName("保存された結果がなければAIを呼び、種類・入力・出力を保存する")
     void callsAiAndSaves() {
-        Application application = new Application();
+        Application application = applicationOf(new User());
         when(aiResultRepository.findFirstByApplicationIdAndTypeAndInputTextOrderByIdDesc(any(), any(), any()))
                 .thenReturn(Optional.empty());
         when(aiClient.generateJson("PROMPT")).thenReturn("{\"questions\":[]}");
@@ -69,5 +77,28 @@ class AiResultCacheServiceTest {
         assertThat(saved.getValue().getType()).isEqualTo(AiResultType.QUESTIONS);
         assertThat(saved.getValue().getInputText()).isEqualTo("PROMPT");
         assertThat(saved.getValue().getOutputText()).isEqualTo("{\"questions\":[]}");
+        verify(aiUsageService).consume(application.getCompany().getUser());
+    }
+
+    @Test
+    @DisplayName("1日の上限に達していたら、AIを呼ばずにエラー")
+    void stopsWhenDailyLimitReached() {
+        Application application = applicationOf(new User());
+        when(aiResultRepository.findFirstByApplicationIdAndTypeAndInputTextOrderByIdDesc(any(), any(), any()))
+                .thenReturn(Optional.empty());
+        doThrow(new AiException("ai.error.dailyLimit", 30)).when(aiUsageService).consume(any());
+
+        assertThatThrownBy(() -> aiCache.getOrGenerate(application, AiResultType.QUESTIONS, "PROMPT"))
+                .isInstanceOf(AiException.class)
+                .hasMessage("ai.error.dailyLimit");
+        verify(aiClient, never()).generateJson(any());
+    }
+
+    private static Application applicationOf(User user) {
+        Company company = new Company();
+        company.setUser(user);
+        Application application = new Application();
+        application.setCompany(company);
+        return application;
     }
 }

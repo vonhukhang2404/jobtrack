@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{settings.title} + ' | JobTrack'">設定 | JobTrack</title>
+    <th:block th:replace="~{fragments/header :: assets}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments/header :: navbar}"></header>
+<main class="container pb-5" style="max-width: 720px;">
+    <div class="jt-page-head">
+        <h1 th:text="#{settings.title}">設定</h1>
+    </div>
+
+    <div class="alert alert-danger" role="alert" th:if="${errorMessage != null}" th:text="${errorMessage}">エラー</div>
+    <div class="alert alert-secondary" role="note" th:if="${isDemo}" th:text="#{settings.demoNotice}">お試し用アカウントです</div>
+
+    <!-- プロフィール -->
+    <section class="mb-4" aria-labelledby="h-profile">
+        <h2 id="h-profile" class="jt-section-title" th:text="#{settings.profile}">プロフィール</h2>
+        <form class="jt-box p-4" th:action="@{/settings/profile}" th:object="${profileForm}" method="post">
+            <div class="mb-3">
+                <span class="form-label d-block" th:text="#{settings.email}">メールアドレス</span>
+                <span class="fw-bold" th:text="${user.email}">user@example.com</span>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" th:for="name" th:text="#{field.name}">名前</label>
+                <input type="text" th:field="*{name}" class="form-control" autocomplete="name" maxlength="50">
+                <div class="text-danger small" th:errors="*{name}"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" th:for="locale" th:text="#{settings.mailLocale}">メールの言語</label>
+                <select th:field="*{locale}" class="form-select">
+                    <option value="ja" th:text="#{lang.ja}">日本語</option>
+                    <option value="en" th:text="#{lang.en}">English</option>
+                    <option value="vi" th:text="#{lang.vi}">Tiếng Việt</option>
+                </select>
+            </div>
+            <div class="form-check mb-1">
+                <input class="form-check-input" type="checkbox" th:field="*{reminderEnabled}">
+                <label class="form-check-label" th:for="${#ids.prev('reminderEnabled')}" th:text="#{settings.reminder}">リマインド</label>
+            </div>
+            <p class="small text-muted ms-4" th:text="#{settings.reminderHelp}">説明</p>
+            <button type="submit" class="btn btn-primary px-4" th:disabled="${isDemo}" th:text="#{settings.save}">保存</button>
+        </form>
+    </section>
+
+    <!-- AI の利用 -->
+    <section class="mb-4" aria-labelledby="h-ai">
+        <h2 id="h-ai" class="jt-section-title" th:text="#{settings.ai}">AIの利用</h2>
+        <div class="jt-box p-4">
+            <p class="mb-2" th:text="#{settings.aiUsage(${aiUsed}, ${aiLimit})}">今日のAIの利用：0 / 30 回</p>
+            <div class="jt-bar" role="progressbar" th:attr="aria-valuenow=${aiUsed},aria-valuemax=${aiLimit}" aria-valuemin="0">
+                <span class="on" th:style="'width:' + ${aiLimit == 0 ? 0 : aiUsed * 100 / aiLimit} + '%'"></span>
+            </div>
+        </div>
+    </section>
+
+    <!-- パスワード -->
+    <section class="mb-4" aria-labelledby="h-password">
+        <h2 id="h-password" class="jt-section-title" th:text="#{settings.password}">パスワードの変更</h2>
+        <form class="jt-box p-4" th:action="@{/settings/password}" th:object="${passwordForm}" method="post">
+            <input type="text" class="visually-hidden" name="username" th:value="${user.email}" autocomplete="username" tabindex="-1" aria-hidden="true">
+            <div class="mb-3">
+                <label class="form-label" th:for="currentPassword" th:text="#{field.currentPassword}">今のパスワード</label>
+                <input type="password" th:field="*{currentPassword}" class="form-control" autocomplete="current-password">
+                <div class="text-danger small" th:errors="*{currentPassword}"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" th:for="newPassword" th:text="#{field.newPassword}">新しいパスワード</label>
+                <input type="password" th:field="*{newPassword}" class="form-control" autocomplete="new-password" maxlength="72">
+                <div class="text-danger small" th:errors="*{newPassword}"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" th:for="confirmPassword" th:text="#{field.confirmPassword}">確認</label>
+                <input type="password" th:field="*{confirmPassword}" class="form-control" autocomplete="new-password">
+                <div class="text-danger small" th:errors="*{confirmPassword}"></div>
+            </div>
+            <button type="submit" class="btn btn-primary px-4" th:disabled="${isDemo}" th:text="#{reset.submit}">パスワードを変更</button>
+        </form>
+    </section>
+
+    <!-- 退会 -->
+    <section id="delete" aria-labelledby="h-delete">
+        <h2 id="h-delete" class="jt-section-title jt-danger-text" th:text="#{settings.delete}">退会</h2>
+        <form class="jt-box jt-box-danger p-4" th:action="@{/settings/delete}" method="post"
+              th:attr="data-confirm=#{settings.deleteConfirm}">
+            <p th:text="#{settings.deleteText}">すべてのデータを削除します。</p>
+            <div class="alert alert-danger" role="alert" th:if="${deleteError != null}" th:text="${deleteError}">エラー</div>
+            <div class="mb-3">
+                <label class="form-label" for="delete-password" th:text="#{settings.deleteConfirmLabel}">パスワード</label>
+                <input type="password" id="delete-password" name="password" class="form-control" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="btn btn-outline-danger px-4" th:disabled="${isDemo}" th:text="#{settings.deleteSubmit}">退会する</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

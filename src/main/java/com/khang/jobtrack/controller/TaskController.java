@@ -1,5 +1,8 @@
 package com.khang.jobtrack.controller;
 
+import com.khang.jobtrack.common.TextSearch;
+import java.util.List;
+
 import com.khang.jobtrack.dto.TaskForm;
 import com.khang.jobtrack.entity.Task;
 import com.khang.jobtrack.entity.User;
@@ -14,6 +17,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.WebDataBinder;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -37,17 +41,41 @@ public class TaskController {
     }
 
     @GetMapping
-    public String list(@AuthenticationPrincipal UserDetails userDetails, Model model) {
+    public String list(@AuthenticationPrincipal UserDetails userDetails,
+                       @RequestParam(required = false) String q,
+                       @RequestParam(defaultValue = "all") String show,
+                       Model model) {
         User user = userService.findByEmail(userDetails.getUsername());
-        model.addAttribute("today", LocalDate.now());
-        model.addAttribute("tasks", taskService.findAllByUser(user));
+        LocalDate today = LocalDate.now();
+        List<Task> all = taskService.findAllByUser(user);
+        List<Task> found = all.stream()
+                .filter(t -> TextSearch.matches(q, t.getTitle(), t.getApplication().getCompany().getName(),
+                        t.getApplication().getPosition()))
+                .filter(t -> switch (show) {
+                    case "todo" -> !t.isDone();
+                    case "overdue" -> !t.isDone() && t.getDueDate().isBefore(today);
+                    case "done" -> t.isDone();
+                    default -> true;
+                })
+                .toList();
+        model.addAttribute("today", today);
+        model.addAttribute("tasks", found);
+        model.addAttribute("totalCount", all.size());
+        model.addAttribute("q", q);
+        model.addAttribute("show", show);
         return "tasks/list";
     }
 
     @GetMapping("/new")
-    public String newForm(@AuthenticationPrincipal UserDetails userDetails, Model model) {
+    public String newForm(@AuthenticationPrincipal UserDetails userDetails,
+                          @RequestParam(required = false) Long applicationId, Model model) {
         User user = userService.findByEmail(userDetails.getUsername());
-        model.addAttribute("taskForm", new TaskForm());
+        TaskForm form = new TaskForm();
+        if (applicationId != null) {
+            // 応募の詳細画面から来たとき：その応募を選んだ状態にする（本人の応募か確認してから）
+            form.setApplicationId(applicationService.findOwned(user, applicationId).getId());
+        }
+        model.addAttribute("taskForm", form);
         addFormOptions(model, user);
         return "tasks/form";
     }
@@ -55,7 +83,8 @@ public class TaskController {
     @PostMapping
     public String create(@AuthenticationPrincipal UserDetails userDetails,
                          @Valid @ModelAttribute TaskForm taskForm,
-                         BindingResult bindingResult, Model model) {
+                         BindingResult bindingResult, Model model,
+                         RedirectAttributes redirectAttributes) {
         User user = userService.findByEmail(userDetails.getUsername());
 
         if (bindingResult.hasErrors()) {
@@ -63,6 +92,7 @@ public class TaskController {
             return "tasks/form";
         }
         taskService.create(user, taskForm);
+        redirectAttributes.addFlashAttribute("messageKey", "flash.created");
         return "redirect:/tasks";
     }
 
@@ -90,7 +120,8 @@ public class TaskController {
                          @PathVariable Long id,
                          @Valid @ModelAttribute TaskForm taskForm,
                          BindingResult bindingResult,
-                         Model model) {
+                         Model model,
+                         RedirectAttributes redirectAttributes) {
         User user = userService.findByEmail(userDetails.getUsername());
 
         if (bindingResult.hasErrors()) {
@@ -100,16 +131,19 @@ public class TaskController {
         }
         taskService.update(user, id, taskForm);
 
+        redirectAttributes.addFlashAttribute("messageKey", "flash.updated");
         return "redirect:/tasks";
     }
 
     @PostMapping("/{id}/delete")
     public String delete(@AuthenticationPrincipal UserDetails userDetails,
-                         @PathVariable Long id) {
+                         @PathVariable Long id,
+                         RedirectAttributes redirectAttributes) {
         User user = userService.findByEmail(userDetails.getUsername());
 
         taskService.delete(user, id);
 
+        redirectAttributes.addFlashAttribute("messageKey", "flash.deleted");
         return "redirect:/tasks";
     }
 

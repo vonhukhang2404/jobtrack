@@ -21,4 +21,14 @@ public enum ApplicationStatus {
     public String getLabel() {
         return label;
     }
-}
+
+    /** 画面の色分け（バッジ）用のグループ：todo（未応募・エントリー）/ progress（選考中）/ offer（内定）/ closed（終了） */
+    public String getGroup() {
+        return switch (this) {
+            case NOT_APPLIED, ENTRY -> "todo";
+            case DOCUMENT, FIRST_INTERVIEW, SECOND_INTERVIEW, FINAL_INTERVIEW -> "progress";
+            case OFFER -> "offer";
+            case REJECTED, DECLINED -> "closed";
+        };
+    }
+}

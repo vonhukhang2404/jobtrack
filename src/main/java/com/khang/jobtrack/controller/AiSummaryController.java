@@ -51,7 +51,7 @@ public class AiSummaryController {
         try {
             model.addAttribute("summary", jdSummaryService.explain(user, id, language));
         } catch (AiException e) {
-            model.addAttribute("aiError", e.getMessage());
+            model.addAttribute("aiError", e); // 画面で言語に合わせて文章にする（code + args）
         }
         return "ai/summary";
     }

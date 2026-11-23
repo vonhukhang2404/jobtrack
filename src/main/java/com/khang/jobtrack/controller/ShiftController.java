@@ -14,6 +14,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.WebDataBinder;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -62,13 +63,15 @@ public class ShiftController {
     @PostMapping
     public String create(@AuthenticationPrincipal UserDetails userDetails,
                          @Valid @ModelAttribute ShiftForm shiftForm,
-                         BindingResult bindingResult) {
+                         BindingResult bindingResult,
+                         RedirectAttributes redirectAttributes) {
         checkOrder(shiftForm, bindingResult);
         if (bindingResult.hasErrors()) {
             return "shifts/form";
         }
         User user = userService.findByEmail(userDetails.getUsername());
         shiftService.create(user, shiftForm);
+        redirectAttributes.addFlashAttribute("messageKey", "flash.created");
         return "redirect:/shifts";
     }
 
@@ -93,7 +96,8 @@ public class ShiftController {
     public String update(@AuthenticationPrincipal UserDetails userDetails,
                          @PathVariable Long id,
                          @Valid @ModelAttribute ShiftForm shiftForm,
-                         BindingResult bindingResult, Model model) {
+                         BindingResult bindingResult, Model model,
+                         RedirectAttributes redirectAttributes) {
         checkOrder(shiftForm, bindingResult);
         if (bindingResult.hasErrors()) {
             model.addAttribute("shiftId", id);
@@ -101,13 +105,16 @@ public class ShiftController {
         }
         User user = userService.findByEmail(userDetails.getUsername());
         shiftService.update(user, id, shiftForm);
+        redirectAttributes.addFlashAttribute("messageKey", "flash.updated");
         return "redirect:/shifts";
     }
 
     @PostMapping("/{id}/delete")
-    public String delete(@AuthenticationPrincipal UserDetails userDetails, @PathVariable Long id) {
+    public String delete(@AuthenticationPrincipal UserDetails userDetails, @PathVariable Long id,
+                         RedirectAttributes redirectAttributes) {
         User user = userService.findByEmail(userDetails.getUsername());
         shiftService.delete(user, id);
+        redirectAttributes.addFlashAttribute("messageKey", "flash.deleted");
         return "redirect:/shifts";
     }
 

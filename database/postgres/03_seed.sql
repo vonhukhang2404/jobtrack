@@ -5,12 +5,12 @@
 -- (Tên công ty là tên giả)
 -- =====================================================================
 
-TRUNCATE TABLE part_time_shifts, ai_results, tasks, interviews, applications, companies, users
+TRUNCATE TABLE ai_usage, user_tokens, part_time_shifts, ai_results, tasks, interviews, applications, companies, users
     RESTART IDENTITY CASCADE;
 
 -- 1. users (password_hash = BCrypt của "password123")
-INSERT INTO users (id, name, email, password_hash) VALUES
-(1, 'Demo User', 'demo@jobtrack.local', '$2a$10$6KrDFGEPP4QLaXtLLyExA.3AmEQHvYZnCGUBtfuza4n7Ty1t5scP2');
+INSERT INTO users (id, name, email, password_hash, email_verified) VALUES
+(1, 'Demo User', 'demo@jobtrack.local', '$2a$10$6KrDFGEPP4QLaXtLLyExA.3AmEQHvYZnCGUBtfuza4n7Ty1t5scP2', TRUE);
 
 -- 2. companies
 INSERT INTO companies (id, user_id, name, industry, url, memo) VALUES

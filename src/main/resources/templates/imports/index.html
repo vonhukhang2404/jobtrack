@@ -21,7 +21,7 @@
     <details class="card mb-4" th:open="${companyImportForm == null}">
         <summary class="card-header" th:text="#{import.input}">資料を入力</summary>
         <div class="card-body">
-            <form th:action="@{/imports/extract}" method="post" enctype="multipart/form-data">
+            <form data-loading th:attr="data-loading-text=#{ai.loading}" th:action="@{/imports/extract}" method="post" enctype="multipart/form-data">
                 <div class="mb-3">
                     <label class="form-label" for="file" th:text="#{import.file}">ファイル（.docx / .txt、5MBまで）</label>
                     <input type="file" id="file" name="file" class="form-control" accept=".docx,.txt">
@@ -42,7 +42,7 @@
     <div class="alert alert-warning" th:if="${importWarning != null}" th:text="${importWarning}">注意</div>
 
     <!-- 確認画面 -->
-    <form th:if="${companyImportForm != null}" th:action="@{/imports}" th:object="${companyImportForm}" method="post">
+    <form data-loading th:if="${companyImportForm != null}" th:action="@{/imports}" th:object="${companyImportForm}" method="post">
         <h2 class="h5" th:text="#{import.result(${companyImportForm.items.size()})}">AIの整理結果（0 社）</h2>
         <p class="small text-muted" th:text="#{import.check}">
             AIは間違えることがあります。内容を確認・修正し、登録する企業にチェックしてください。

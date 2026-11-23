@@ -18,10 +18,13 @@ public class AiResultCacheService {
 
     private final AiClient aiClient;
     private final AiResultRepository aiResultRepository;
+    private final AiUsageService aiUsageService;
 
-    public AiResultCacheService(AiClient aiClient, AiResultRepository aiResultRepository) {
+    public AiResultCacheService(AiClient aiClient, AiResultRepository aiResultRepository,
+                                AiUsageService aiUsageService) {
         this.aiClient = aiClient;
         this.aiResultRepository = aiResultRepository;
+        this.aiUsageService = aiUsageService;
     }
 
     /**
@@ -35,6 +38,8 @@ public class AiResultCacheService {
             return cached.get().getOutputText();
         }
 
+        // 保存済みがないときだけ、1日の回数に数えてから AI を呼ぶ
+        aiUsageService.consume(application.getCompany().getUser());
         String json = aiClient.generateJson(prompt);
 
         AiResult aiResult = new AiResult();

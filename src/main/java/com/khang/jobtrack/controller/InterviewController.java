@@ -1,5 +1,9 @@
 package com.khang.jobtrack.controller;
 
+import com.khang.jobtrack.common.TextSearch;
+import java.util.Comparator;
+import java.util.List;
+
 import com.khang.jobtrack.dto.InterviewForm;
 import com.khang.jobtrack.entity.Interview;
 import com.khang.jobtrack.entity.InterviewFormat;
@@ -16,6 +20,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.WebDataBinder;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -41,17 +46,42 @@ public class InterviewController {
     }
 
     @GetMapping
-    public String list(@AuthenticationPrincipal UserDetails userDetails, Model model) {
+    public String list(@AuthenticationPrincipal UserDetails userDetails,
+                       @RequestParam(required = false) String q,
+                       @RequestParam(defaultValue = "all") String when,
+                       Model model) {
         User user = userService.findByEmail(userDetails.getUsername());
-        model.addAttribute("interviews", interviewService.findAllByUser(user));
-        model.addAttribute("now", LocalDateTime.now());
+        LocalDateTime now = LocalDateTime.now();
+        List<Interview> all = interviewService.findAllByUser(user);
+        List<Interview> found = all.stream()
+                .filter(i -> TextSearch.matches(q, i.getApplication().getCompany().getName(),
+                        i.getApplication().getPosition(), i.getNotes()))
+                .filter(i -> switch (when) {
+                    case "upcoming" -> !i.getScheduledAt().isBefore(now);
+                    case "past" -> i.getScheduledAt().isBefore(now);
+                    default -> true;
+                })
+                // これからの面接は近い順に並べる（ふだんは新しい順）
+                .sorted("upcoming".equals(when) ? Comparator.comparing(Interview::getScheduledAt) : (a, b) -> 0)
+                .toList();
+        model.addAttribute("interviews", found);
+        model.addAttribute("totalCount", all.size());
+        model.addAttribute("q", q);
+        model.addAttribute("when", when);
+        model.addAttribute("now", now);
         return "interviews/list";
     }
 
     @GetMapping("/new")
-    public String newForm(@AuthenticationPrincipal UserDetails userDetails, Model model) {
+    public String newForm(@AuthenticationPrincipal UserDetails userDetails,
+                          @RequestParam(required = false) Long applicationId, Model model) {
         User user = userService.findByEmail(userDetails.getUsername());
-        model.addAttribute("interviewForm", new InterviewForm());
+        InterviewForm form = new InterviewForm();
+        if (applicationId != null) {
+            // 応募の詳細画面から来たとき：その応募を選んだ状態にする（本人の応募か確認してから）
+            form.setApplicationId(applicationService.findOwned(user, applicationId).getId());
+        }
+        model.addAttribute("interviewForm", form);
         addFormOptions(model, user);
         return "interviews/form";
     }
@@ -59,7 +89,8 @@ public class InterviewController {
     @PostMapping
     public String create(@AuthenticationPrincipal UserDetails userDetails,
                          @Valid @ModelAttribute InterviewForm interviewForm,
-                         BindingResult bindingResult, Model model) {
+                         BindingResult bindingResult, Model model,
+                         RedirectAttributes redirectAttributes) {
         User user = userService.findByEmail(userDetails.getUsername());
 
         if (canCheckDuplicate(interviewForm, bindingResult)
@@ -71,6 +102,7 @@ public class InterviewController {
             return "interviews/form";
         }
         interviewService.create(user, interviewForm);
+        redirectAttributes.addFlashAttribute("messageKey", "flash.created");
         return "redirect:/interviews";
     }
 
@@ -98,7 +130,8 @@ public class InterviewController {
     public String update(@AuthenticationPrincipal UserDetails userDetails,
                          @PathVariable Long id,
                          @Valid @ModelAttribute InterviewForm interviewForm,
-                         BindingResult bindingResult, Model model) {
+                         BindingResult bindingResult, Model model,
+                         RedirectAttributes redirectAttributes) {
         User user = userService.findByEmail(userDetails.getUsername());
 
         if (canCheckDuplicate(interviewForm, bindingResult)
@@ -112,13 +145,16 @@ public class InterviewController {
             return "interviews/form";
         }
         interviewService.update(user, id, interviewForm);
+        redirectAttributes.addFlashAttribute("messageKey", "flash.updated");
         return "redirect:/interviews";
     }
 
     @PostMapping("/{id}/delete")
-    public String delete(@AuthenticationPrincipal UserDetails userDetails, @PathVariable Long id) {
+    public String delete(@AuthenticationPrincipal UserDetails userDetails, @PathVariable Long id,
+                         RedirectAttributes redirectAttributes) {
         User user = userService.findByEmail(userDetails.getUsername());
         interviewService.delete(user, id);
+        redirectAttributes.addFlashAttribute("messageKey", "flash.deleted");
         return "redirect:/interviews";
     }
 

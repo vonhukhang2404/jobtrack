@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ja" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{reset.title} + ' | JobTrack'">新しいパスワード | JobTrack</title>
+    <th:block th:replace="~{fragments/header :: assets}"></th:block>
+</head>
+<body>
+<div class="jt-auth-tools">
+    <div th:replace="~{fragments/header :: langTheme}"></div>
+</div>
+<main class="jt-auth">
+    <span class="jt-brand jt-head">JobTrack<span>.</span></span>
+    <h1 class="h4 mb-3 text-center" th:text="#{reset.title}">新しいパスワード</h1>
+
+    <th:block th:if="${invalidToken}">
+        <div class="alert alert-danger" role="alert" th:text="#{reset.invalid}">リンクが無効です</div>
+        <p class="text-center"><a class="btn btn-outline-primary" th:href="@{/password/forgot}" th:text="#{reset.again}">再設定のメールを送る</a></p>
+    </th:block>
+
+    <div class="jt-box p-4" th:unless="${invalidToken}">
+        <form th:action="@{/password/reset}" th:object="${passwordForm}" method="post" data-loading>
+            <input type="hidden" th:field="*{token}">
+            <div class="mb-3">
+                <label class="form-label" th:for="newPassword" th:text="#{field.newPassword}">新しいパスワード</label>
+                <input type="password" th:field="*{newPassword}" class="form-control" autocomplete="new-password" required minlength="8" maxlength="72">
+                <div class="text-danger small" th:errors="*{newPassword}"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" th:for="confirmPassword" th:text="#{field.confirmPassword}">新しいパスワード（確認）</label>
+                <input type="password" th:field="*{confirmPassword}" class="form-control" autocomplete="new-password" required>
+                <div class="text-danger small" th:errors="*{confirmPassword}"></div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2" th:text="#{reset.submit}">パスワードを変更</button>
+        </form>
+    </div>
+    <p class="mt-3 text-center"><a th:href="@{/login}" th:text="#{forgot.back}">ログイン画面に戻る</a></p>
+</main>
+</body>
+</html>

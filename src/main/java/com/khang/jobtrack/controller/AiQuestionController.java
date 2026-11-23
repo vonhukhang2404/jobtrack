@@ -67,7 +67,7 @@ public class AiQuestionController {
             questions.forEach(q -> nextExcluded.add(q.question()));
             model.addAttribute("nextExcluded", InterviewQuestionService.cleanExcluded(nextExcluded));
         } catch (AiException e) {
-            model.addAttribute("aiError", e.getMessage());
+            model.addAttribute("aiError", e); // 画面で言語に合わせて文章にする（code + args）
         }
         return "ai/questions";
     }
@@ -87,7 +87,7 @@ public class AiQuestionController {
         try {
             model.addAttribute("review", answerReviewService.review(user, id, question, intent, answer));
         } catch (AiException e) {
-            model.addAttribute("aiError", e.getMessage());
+            model.addAttribute("aiError", e); // 画面で言語に合わせて文章にする（code + args）
         }
         return "ai/review";
     }

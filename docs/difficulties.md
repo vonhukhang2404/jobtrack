@@ -567,6 +567,50 @@ Dùng để ôn lại và trả lời câu hỏi phỏng vấn「開発で苦労
 
 ---
 
+### 54. Thông báo lỗi của AI / service vẫn là tiếng Nhật
+- **Ngày:** 2026-11-23
+- **Hiện tượng:** Đổi giao diện sang EN/VI nhưng lỗi của AI（"APIキーが設定されていません"…）và lỗi đọc file .docx vẫn hiện tiếng Nhật.
+- **Nguyên nhân:** Service ném `new AiException("câu tiếng Nhật")` – service không biết người dùng đang chọn ngôn ngữ nào.
+- **Cách giải quyết:** Exception chỉ mang **mã lỗi + tham số**（interface `LocalizedError`）. Controller/template dịch bằng `#messages.msgWithParams(code, args)`. Test vẫn kiểm tra được mã lỗi.
+- **Bài học:** Tầng service không nên trả về câu chữ hiển thị; trả về mã, tầng hiển thị lo việc dịch.
+- **Câu trả lời phỏng vấn:** 「エラーはコードとパラメータだけを持たせ、画面側で利用者の言語に翻訳しています。Service は表示の言語を知らなくてよくなりました。」
+
+### 55. Xác nhận email & quên mật khẩu（Brevo）
+- **Ngày:** 2026-11-23
+- **Hiện tượng:** Ai cũng đăng ký được bằng email giả; quên mật khẩu thì không có cách lấy lại.
+- **Chọn dịch vụ:** Brevo gói Free（300 mail/ngày, không cần tên miền riêng）. Gửi bằng **HTTP API（HTTPS 443）** thay vì SMTP vì môi trường serverless thường chặn cổng SMTP. Không có `BREVO_API_KEY` → chỉ in mail ra log（dev không cần tài khoản）.
+- **Thiết kế token:** 32 byte ngẫu nhiên（`SecureRandom`）trong link; DB chỉ lưu **SHA-256**. Có hạn（xác nhận 24h, đặt lại 30 phút）, dùng 1 lần, tạo link mới thì link cũ bị vô hiệu, gửi lại tối đa 1 lần/phút.
+- **Không để lộ email đã đăng ký:** "Quên mật khẩu" và "gửi lại mail xác nhận" luôn trả cùng một màn hình.
+- **Sau khi đổi/đặt lại mật khẩu:** xoá các phiên đăng nhập khác（Spring Session JDBC: `findByPrincipalName` → `deleteById`）.
+- **Lỗi gặp phải:** Đặt tên biến model là `application` → Thymeleaf báo `Property 'name' cannot be found on null` vì `application` trùng tên đối tượng có sẵn → đổi thành `jobApplication`.
+- **Câu trả lời phỏng vấn:** 「確認メールのリンクには推測できない乱数を入れ、DB にはハッシュだけを保存しています。DB の中身が漏れても、リンクを作り直すことはできません。」
+
+### 56. Khoá đăng nhập & giới hạn AI
+- **Ngày:** 2026-11-23
+- **Khoá đăng nhập:** Sai 5 lần liên tiếp → khoá 15 phút（cột `failed_login_count`, `locked_until`）. Dùng `AuthenticationFailureHandler` để phân biệt: sai mật khẩu / chưa xác nhận email（`DisabledException`）/ đang bị khoá（`LockedException`）. Tài khoản demo không bị khoá（nếu không, 1 người có thể khoá demo của mọi người）.
+- **Giới hạn AI 30 lần/ngày:** Đếm và kiểm tra trong **1 câu SQL**: `INSERT ... ON CONFLICT DO UPDATE SET count = count + 1 WHERE count < 30 RETURNING count` → không trả dòng nào = hết lượt. Bấm 2 lần cùng lúc cũng không vượt giới hạn（không có race condition）. Kết quả lưu sẵn thì không tính.
+- **Bài học:** Kiểm tra rồi mới cập nhật bằng 2 câu SQL riêng thì có khe hở khi chạy đồng thời; gộp vào 1 câu thì DB đảm bảo.
+- **Câu trả lời phỏng vấn:** 「無料の API キーの枠を守るため、1人1日の回数に上限を付けました。数える処理と上限の確認を1つの SQL にして、同時に押されても上限を超えないようにしています。」
+
+### 57. CSP và script nội tuyến
+- **Ngày:** 2026-11-23
+- **Hiện tượng:** Bật `Content-Security-Policy: script-src 'self'` thì script đặt theme trong `<head>` bị chặn.
+- **Cách giải quyết:** Tách ra file `/js/theme-init.js`（tải đồng bộ để không nháy）. `style=""` vẫn cho phép（`'unsafe-inline'` chỉ cho style）vì Bootstrap dùng nhiều. Thêm `Referrer-Policy` để token trong URL đặt lại mật khẩu không bị gửi sang trang khác.
+- **Câu trả lời phỏng vấn:** 「CSP でページ内のスクリプトを禁止し、XSS があっても外部のスクリプトが動かないようにしました。」
+
+### 58. Tài khoản demo ai cũng sửa được → reset mỗi sáng
+- **Ngày:** 2026-11-23
+- **Cách giải quyết:** Vercel Cron（gói Hobby: 1 lần/ngày, lệch trong vòng 1 giờ）gọi `GET /internal/cron/daily` kèm `Authorization: Bearer <CRON_SECRET>`; sai/thiếu → 404. Việc làm: reset dữ liệu demo（ngày tháng tính theo **hôm nay** nên lúc nào cũng có "phỏng vấn sắp tới", "việc quá hạn", "tuần vượt 28h"）, gửi mail nhắc hạn, xoá token hết hạn và tài khoản không xác nhận sau 7 ngày. So sánh secret bằng `MessageDigest.isEqual`（thời gian so sánh không lộ nội dung）.
+- **Câu trả lời phỏng vấn:** 「デモ用アカウントは誰でも書き換えられるので、毎朝 Cron で元に戻しています。日付は今日を基準に作るので、いつ見ても機能が分かる画面になります。」
+
+### 59. Giao diện: thông báo, hộp thoại xác nhận, điện thoại
+- **Ngày:** 2026-11-23
+- **Thay đổi:** Toast sau khi thêm/sửa/xoá（flash attribute chỉ mang **key** → dịch trong template）; thay `confirm()` của trình duyệt bằng `<dialog>`（mặc định focus vào "Huỷ"）; hiệu ứng chờ khi gọi AI（khoá nút, chống bấm 2 lần）; bảng thành dạng thẻ dưới 768px（`td[data-label]::before`）; màu trạng thái（4 nhóm）; màn hình trống có nút hành động; trang chi tiết ứng tuyển; tìm kiếm/lọc/sắp xếp bằng GET（URL giữ điều kiện）; xuất CSV（BOM cho Excel, chống CSV injection）.
+- **Lỗi gặp phải:** `th:if` và `th:replace` trên cùng một thẻ → `th:replace` chạy trước nên `th:if` bị bỏ qua → bọc bằng `<th:block th:if>`. Menu trên điện thoại tràn ngang → thêm `min-width: 0` cho phần tử flex.
+- **Câu trả lời phỏng vấn:** 「スマートフォンでは表をカード表示にし、削除の確認もブラウザの confirm ではなく、画面の言語とデザインに合わせたダイアログにしました。」
+
+---
+
 <!-- Thêm mục mới theo mẫu:
 ### N. Tiêu đề
 - **Ngày:**

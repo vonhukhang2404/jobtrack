@@ -37,16 +37,16 @@ public class AnswerReviewService {
         Application application = applicationService.findOwned(user, applicationId); // 他人の応募なら404
 
         if (question == null || question.isBlank()) {
-            throw new AiException("質問がありません。想定質問の画面からやり直してください。");
+            throw new AiException("ai.error.noQuestion");
         }
         if (question.length() > MAX_QUESTION_LENGTH) {
-            throw new AiException("質問が長すぎます。");
+            throw new AiException("ai.error.questionTooLong");
         }
         if (answer == null || answer.isBlank()) {
-            throw new AiException("回答を入力してください。");
+            throw new AiException("ai.error.answerRequired");
         }
         if (answer.length() > MAX_ANSWER_LENGTH) {
-            throw new AiException("回答は" + MAX_ANSWER_LENGTH + "文字以内で入力してください。");
+            throw new AiException("ai.error.answerTooLong", MAX_ANSWER_LENGTH);
         }
 
         String prompt = buildPrompt(application.getPosition(), question.trim(),
@@ -103,16 +103,16 @@ public class AnswerReviewService {
         try {
             root = jsonMapper.readValue(json, ReviewJson.class);
         } catch (JacksonException e) {
-            throw new AiException("AIの回答を読み取れませんでした。もう一度お試しください。", e);
+            throw new AiException("ai.error.parse", e);
         }
         if (root == null) {
-            throw new AiException("AIの回答を読み取れませんでした。もう一度お試しください。");
+            throw new AiException("ai.error.parse");
         }
 
         String revised = root.revised() == null ? "" : root.revised().trim();
         AnswerReview result = new AnswerReview(clean(root.goodPoints()), clean(root.improvements()), revised);
         if (revised.isEmpty() && result.goodPoints().isEmpty() && result.improvements().isEmpty()) {
-            throw new AiException("添削を作れませんでした。もう一度お試しください。");
+            throw new AiException("ai.error.reviewFailed");
         }
         return result;
     }

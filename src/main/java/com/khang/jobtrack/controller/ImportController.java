@@ -80,10 +80,13 @@ public class ImportController {
             CompanyImportForm form = new CompanyImportForm();
             form.setItems(preview.items());
             model.addAttribute("companyImportForm", form);
-            model.addAttribute("importWarning", preview.warning());
+            if (preview.totalCount() > preview.items().size()) {
+                model.addAttribute("importWarning",
+                        msg("import.warning.partial", preview.totalCount(), preview.items().size()));
+            }
         } catch (DocumentReadException | AiException e) {
             model.addAttribute("text", text);
-            model.addAttribute("importError", e.getMessage());
+            model.addAttribute("importError", msg(e.getCode(), e.getArgs()));
         }
         return "imports/index";
     }
@@ -147,12 +150,12 @@ public class ImportController {
                     return new String(file.getBytes(), StandardCharsets.UTF_8);
                 }
             } catch (IOException e) {
-                throw new DocumentReadException(msg("import.error.read"), e);
+                throw new DocumentReadException("import.error.read", e);
             }
-            throw new DocumentReadException(msg("import.error.type"));
+            throw new DocumentReadException("import.error.type");
         }
         if (text == null || text.isBlank()) {
-            throw new DocumentReadException(msg("import.error.empty"));
+            throw new DocumentReadException("import.error.empty");
         }
         return text;
     }

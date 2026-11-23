@@ -46,7 +46,7 @@ public class GroqClient implements AiClient {
     @Override
     public String generateJson(String prompt) {
         if (apiKey == null || apiKey.isBlank()) {
-            throw new AiException("AIのAPIキーが設定されていません（環境変数 GROQ_API_KEY）");
+            throw new AiException("ai.error.noKey", "GROQ_API_KEY");
         }
 
         // {"model":..., "messages":[{"role":"user","content":prompt}], "temperature":0,
@@ -70,18 +70,17 @@ public class GroqClient implements AiClient {
                     .retrieve()
                     .body(ChatResponse.class);
         } catch (HttpClientErrorException.TooManyRequests e) {
-            throw new AiException("AIの利用回数の上限に達しました。しばらくしてから再度お試しください。", e);
+            throw new AiException("ai.error.rateLimit", e);
         } catch (HttpClientErrorException e) {
-            throw new AiException("AIへのリクエストが拒否されました（" + e.getStatusCode().value()
-                    + "）。APIキーとモデル名を確認してください。", e);
+            throw new AiException("ai.error.rejected", e, String.valueOf(e.getStatusCode().value()));
         } catch (RestClientException e) {
-            throw new AiException("AIに接続できませんでした。時間をおいて再度お試しください。", e);
+            throw new AiException("ai.error.connect", e);
         }
 
         // choices[0].message.content を取り出す
         if (response == null || response.choices() == null || response.choices().isEmpty()
                 || response.choices().get(0).message() == null) {
-            throw new AiException("AIから回答がありませんでした。");
+            throw new AiException("ai.error.empty");
         }
         return response.choices().get(0).message().content();
     }

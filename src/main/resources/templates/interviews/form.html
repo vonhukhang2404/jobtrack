@@ -23,7 +23,7 @@
             <select th:field="*{applicationId}" class="form-select">
                 <option value="" th:text="#{common.select}">選択してください</option>
                 <option th:each="a : ${applications}" th:value="${a.id}"
-                        th:text="${a.company.name} + '（' + ${a.position} + '）'">企業名（職種）</option>
+                        th:text="${a.company.name} + ' — ' + ${a.position}">企業名（職種）</option>
             </select>
             <div class="text-danger small" th:errors="*{applicationId}"></div>
         </div>

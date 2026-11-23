@@ -52,7 +52,7 @@ public class GeminiClient implements AiClient {
     @Override
     public String generateJson(String prompt) {
         if (apiKey == null || apiKey.isBlank()) {
-            throw new AiException("AIのAPIキーが設定されていません（環境変数 GEMINI_API_KEY）");
+            throw new AiException("ai.error.noKey", "GEMINI_API_KEY");
         }
 
         // リクエスト本文：{"contents":[{"parts":[{"text": prompt}]}], "generationConfig": {...}}
@@ -74,21 +74,20 @@ public class GeminiClient implements AiClient {
                     .retrieve()
                     .body(GeminiResponse.class);
         } catch (HttpClientErrorException.TooManyRequests e) {
-            throw new AiException("AIの利用回数の上限に達しました。しばらくしてから再度お試しください。", e);
+            throw new AiException("ai.error.rateLimit", e);
         } catch (HttpClientErrorException e) {
-            throw new AiException("AIへのリクエストが拒否されました（" + e.getStatusCode().value()
-                    + "）。APIキーとモデル名を確認してください。", e);
+            throw new AiException("ai.error.rejected", e, String.valueOf(e.getStatusCode().value()));
         } catch (RestClientException e) {
-            throw new AiException("AIに接続できませんでした。時間をおいて再度お試しください。", e);
+            throw new AiException("ai.error.connect", e);
         }
 
         // candidates[0].content.parts[0].text を取り出す
         if (response == null || response.candidates() == null || response.candidates().isEmpty()) {
-            throw new AiException("AIから回答がありませんでした。");
+            throw new AiException("ai.error.empty");
         }
         Content content = response.candidates().get(0).content();
         if (content == null || content.parts() == null || content.parts().isEmpty()) {
-            throw new AiException("AIから回答がありませんでした。");
+            throw new AiException("ai.error.empty");
         }
         return content.parts().get(0).text();
     }

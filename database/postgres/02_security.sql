@@ -32,7 +32,8 @@ DECLARE
     t TEXT;
 BEGIN
     FOREACH t IN ARRAY ARRAY['users', 'companies', 'applications', 'interviews', 'tasks',
-                             'ai_results', 'part_time_shifts', 'spring_session', 'spring_session_attributes']
+                             'ai_results', 'part_time_shifts', 'spring_session', 'spring_session_attributes',
+                             'user_tokens', 'ai_usage']
     LOOP
         EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
         EXECUTE format('DROP POLICY IF EXISTS app_full_access ON %I', t);

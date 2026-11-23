@@ -30,6 +30,11 @@ public class InterviewService {
                 .findByApplicationCompanyUserIdAndScheduledAtGreaterThanEqualOrderByScheduledAtAscIdAsc(user.getId(), from);
     }
 
+    /** 応募の詳細画面用（application は findOwned で本人のものと確認済み） */
+    public List<Interview> findByApplication(com.khang.jobtrack.entity.Application application) {
+        return interviewRepository.findByApplicationIdOrderByRoundAscIdAsc(application.getId());
+    }
+
     public Interview findOwned(User user, Long id) {
         return interviewRepository.findByIdAndApplicationCompanyUserId(id, user.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));

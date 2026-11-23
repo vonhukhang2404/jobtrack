@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{guide.title} + ' | JobTrack'">使い方 | JobTrack</title>
+    <th:block th:replace="~{fragments/header :: assets}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments/header :: navbar}"></header>
+<main class="container pb-5" style="max-width: 900px;">
+    <div class="jt-page-head">
+        <div>
+            <p class="jt-eyebrow" th:text="#{guide.eyebrow}">JobTrack の使い方</p>
+            <h1 th:text="#{guide.title}">使い方</h1>
+        </div>
+        <a sec:authorize="!isAuthenticated()" class="btn btn-primary" th:href="@{/login}" th:text="#{guide.start}">はじめる</a>
+    </div>
+
+    <p class="lead" th:text="#{guide.lead}">就活の予定・締切・面接・アルバイトのシフトを1か所で管理し、AIで準備を助けるアプリです。</p>
+
+    <!-- 目次 -->
+    <nav class="jt-box p-3 mb-4" th:attr="aria-label=#{guide.toc}">
+        <ol class="jt-toc mb-0">
+            <li><a href="#start" th:text="#{guide.s1.title}">はじめる</a></li>
+            <li><a href="#flow" th:text="#{guide.s2.title}">基本の流れ</a></li>
+            <li><a href="#ai" th:text="#{guide.s3.title}">AI 機能</a></li>
+            <li><a href="#import" th:text="#{guide.s4.title}">資料の取り込み</a></li>
+            <li><a href="#shift" th:text="#{guide.s5.title}">シフト</a></li>
+            <li><a href="#more" th:text="#{guide.s6.title}">そのほか</a></li>
+        </ol>
+    </nav>
+
+    <section id="start" class="jt-guide">
+        <h2 class="jt-section-title"><span class="jt-step">1</span><span th:text="#{guide.s1.title}">はじめる</span></h2>
+        <ol>
+            <li th:text="#{guide.s1.l1}">新規登録</li>
+            <li th:text="#{guide.s1.l2}">メールのリンク</li>
+            <li th:text="#{guide.s1.l3}">ログイン</li>
+        </ol>
+        <p class="small text-muted" th:text="#{guide.s1.demo}">お試し用アカウント</p>
+    </section>
+
+    <section id="flow" class="jt-guide">
+        <h2 class="jt-section-title"><span class="jt-step">2</span><span th:text="#{guide.s2.title}">基本の流れ</span></h2>
+        <ol class="jt-flow">
+            <li><strong th:text="#{nav.companies}">企業一覧</strong><span th:text="#{guide.s2.l1}">企業を登録</span></li>
+            <li><strong th:text="#{nav.applications}">応募一覧</strong><span th:text="#{guide.s2.l2}">応募を登録</span></li>
+            <li><strong th:text="#{nav.interviews} + ' / ' + #{nav.tasks}">面接 / タスク</strong><span th:text="#{guide.s2.l3}">予定を登録</span></li>
+            <li><strong th:text="#{nav.dashboard}">ダッシュボード</strong><span th:text="#{guide.s2.l4}">今日やること</span></li>
+        </ol>
+    </section>
+
+    <section id="ai" class="jt-guide">
+        <h2 class="jt-section-title"><span class="jt-step">3</span><span th:text="#{guide.s3.title}">AI 機能</span></h2>
+        <p th:text="#{guide.s3.lead}">応募の「AI」メニューから使えます。</p>
+        <ul>
+            <li><strong th:text="#{guide.s3.summary}">求人票の解説</strong> — <span th:text="#{guide.s3.summaryText}">説明</span></li>
+            <li><strong th:text="#{guide.s3.tasks}">締切の抽出</strong> — <span th:text="#{guide.s3.tasksText}">説明</span></li>
+            <li><strong th:text="#{guide.s3.questions}">想定質問と回答の添削</strong> — <span th:text="#{guide.s3.questionsText}">説明</span></li>
+        </ul>
+        <p class="small text-muted" th:text="#{guide.s3.note}">1日の上限</p>
+    </section>
+
+    <section id="import" class="jt-guide">
+        <h2 class="jt-section-title"><span class="jt-step">4</span><span th:text="#{guide.s4.title}">資料の取り込み</span></h2>
+        <p th:text="#{guide.s4.text}">合説の資料</p>
+    </section>
+
+    <section id="shift" class="jt-guide">
+        <h2 class="jt-section-title"><span class="jt-step">5</span><span th:text="#{guide.s5.title}">シフト</span></h2>
+        <p th:text="#{guide.s5.text}">週28時間</p>
+    </section>
+
+    <section id="more" class="jt-guide">
+        <h2 class="jt-section-title"><span class="jt-step">6</span><span th:text="#{guide.s6.title}">そのほか</span></h2>
+        <ul>
+            <li th:text="#{guide.s6.l1}">カレンダー</li>
+            <li th:text="#{guide.s6.l2}">CSV</li>
+            <li th:text="#{guide.s6.l3}">リマインド</li>
+            <li th:text="#{guide.s6.l4}">言語・テーマ</li>
+            <li th:text="#{guide.s6.l5}">セキュリティ</li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>

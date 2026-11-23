@@ -46,6 +46,9 @@ class CompanyImportServiceTest {
     @Mock
     TaskRepository taskRepository;
 
+    @Mock
+    AiUsageService aiUsageService;
+
     @InjectMocks
     CompanyImportService service;
 
@@ -144,7 +147,7 @@ class CompanyImportServiceTest {
         CompanyImportService.ImportPreview preview = service.extract(user, "資料", TODAY);
         List<CompanyImportForm.Item> items = preview.items();
 
-        assertThat(preview.warning()).isNull(); // totalCount と同じ数なので注意なし
+        assertThat(preview.totalCount()).isEqualTo(items.size()); // totalCount と同じ数なので注意なし
 
         CompanyImportForm.Item dmm = items.get(0);
         assertThat(dmm.getPosition()).isEqualTo("Webエンジニア、インフラ");
@@ -230,7 +233,7 @@ class CompanyImportServiceTest {
         CompanyImportService.ImportPreview preview = service.extract(user, "資料", TODAY);
 
         assertThat(preview.items()).hasSize(2);
-        assertThat(preview.warning()).contains("9 社", "2 社");
+        assertThat(preview.totalCount()).isEqualTo(9); // 画面では「9 社中 2 社」と警告する
     }
 
     @Test

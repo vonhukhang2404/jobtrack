@@ -16,10 +16,28 @@
         </div>
     </div>
 
-    <p class="text-muted" th:if="${interviews.isEmpty()}" th:text="#{interview.empty}">まだ面接が登録されていません。</p>
+    <th:block th:if="${totalCount == 0}"><div th:replace="~{fragments/header :: empty(#{interview.empty}, #{interview.emptyHint}, @{/interviews/new}, #{interview.add})}"></div></th:block>
+
+    <th:block th:if="${totalCount > 0}">
+    <form class="jt-toolbar" method="get" th:action="@{/interviews}" role="search">
+        <div class="jt-toolbar-q">
+            <label class="visually-hidden" for="q" th:text="#{search.keyword}">キーワード</label>
+            <input type="search" id="q" name="q" class="form-control" th:value="${q}" th:placeholder="#{interview.searchPlaceholder}">
+        </div>
+        <div>
+            <label class="visually-hidden" for="when" th:text="#{field.datetime}">日時</label>
+            <select id="when" name="when" class="form-select">
+                <option th:each="w : ${ {'all', 'upcoming', 'past'} }" th:value="${w}" th:selected="${w == when}"
+                        th:text="${#messages.msg('interview.when.' + w)}">すべて</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-outline-primary" th:text="#{search.submit}">検索</button>
+    </form>
+    <p class="small text-muted mb-2" th:text="#{search.count(${interviews.size()}, ${totalCount})}">4件中 4件</p>
+    <th:block th:if="${interviews.isEmpty()}"><div th:replace="~{fragments/header :: noMatch(@{/interviews})}"></div></th:block>
 
     <div class="table-wrap" th:unless="${interviews.isEmpty()}">
-        <table class="table table-hover align-middle">
+        <table class="table table-hover align-middle jt-cards">
             <thead>
             <tr>
                 <th th:text="#{field.datetime}">日時</th>
@@ -37,21 +55,21 @@
             <tr th:each="i : ${interviews}"
                 th:with="upcoming=${i.scheduledAt.isAfter(now)}"
                 th:classappend="${upcoming} ? 'table-primary' : ''">
-                <td class="text-nowrap">
+                <td class="text-nowrap" th:attr="data-label=#{field.datetime}">
                     <span th:text="${#temporals.format(i.scheduledAt, #messages.msg('fmt.dateTime'))}">2026/10/20 10:00</span>
                     <span class="badge bg-primary ms-1" th:if="${upcoming}" th:text="#{badge.planned}">予定</span>
                 </td>
-                <td class="fw-medium" th:text="${i.application.company.name}">企業名</td>
-                <td th:text="${i.application.position}">職種</td>
-                <td class="text-nowrap" th:text="#{interview.round(${i.round})}">第1次</td>
-                <td th:text="${#messages.msg('format.' + i.format.name())}">オンライン</td>
-                <td>
+                <td class="fw-medium" th:attr="data-label=#{field.companyName}"><a class="jt-link" th:href="@{/applications/{id}(id=${i.application.id})}" th:text="${i.application.company.name}">企業名</a></td>
+                <td th:text="${i.application.position}" th:attr="data-label=#{field.position}">職種</td>
+                <td class="text-nowrap" th:text="#{interview.round(${i.round})}" th:attr="data-label=#{field.round}">第1次</td>
+                <td th:text="${#messages.msg('format.' + i.format.name())}" th:attr="data-label=#{field.format}">オンライン</td>
+                <td th:attr="data-label=#{field.result}">
                     <span class="badge"
                           th:classappend="${i.result.name() == 'PASSED'} ? 'bg-success' : (${i.result.name() == 'FAILED'} ? 'bg-secondary' : 'bg-warning text-dark')"
                           th:text="${#messages.msg('result.' + i.result.name())}">結果待ち</span>
                 </td>
-                <td th:text="${i.notes}" style="white-space: pre-wrap;">メモ</td>
-                <td class="text-nowrap">
+                <td th:text="${i.notes}" style="white-space: pre-wrap;" th:attr="data-label=#{field.memo}">メモ</td>
+                <td class="jt-actions text-nowrap" th:attr="data-label=#{common.actions}">
                     <a th:href="@{/interviews/{id}/edit(id=${i.id})}" class="btn btn-sm btn-outline-secondary" th:text="#{common.edit}">編集</a>
                     <a th:href="@{/applications/{id}/ai-questions(id=${i.application.id})}" class="btn btn-sm btn-outline-primary"
                        th:title="#{ai.questions.hint}" th:text="#{ai.questions.short}">質問</a>
@@ -64,6 +82,7 @@
             </tbody>
         </table>
     </div>
+    </th:block>
 </main>
 </body>
 </html>

@@ -48,9 +48,9 @@ public class DocxTextExtractor {
                 }
             }
         } catch (IOException e) {
-            throw new DocumentReadException("Wordファイルを読み込めませんでした。", e);
+            throw new DocumentReadException("import.error.docxRead", e);
         }
-        throw new DocumentReadException("Wordファイル（.docx）ではないようです。");
+        throw new DocumentReadException("import.error.notDocx");
     }
 
     private byte[] readLimited(InputStream in) throws IOException {
@@ -61,7 +61,7 @@ public class DocxTextExtractor {
         while ((n = in.read(buf)) != -1) {
             total += n;
             if (total > MAX_XML_BYTES) {
-                throw new DocumentReadException("ファイルが大きすぎます。");
+                throw new DocumentReadException("import.error.tooLarge");
             }
             out.write(buf, 0, n);
         }
@@ -80,7 +80,7 @@ public class DocxTextExtractor {
             DocumentBuilder builder = factory.newDocumentBuilder();
             return builder.parse(new ByteArrayInputStream(xml));
         } catch (ParserConfigurationException | SAXException | IOException e) {
-            throw new DocumentReadException("Wordファイルの内容を読み取れませんでした。", e);
+            throw new DocumentReadException("import.error.docxContent", e);
         }
     }
 

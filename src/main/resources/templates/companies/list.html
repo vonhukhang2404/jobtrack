@@ -13,10 +13,28 @@
         <a th:href="@{/companies/new}" class="btn btn-primary" th:text="#{company.add}">＋ 企業を追加</a>
     </div>
 
-    <p class="text-muted" th:if="${companies.isEmpty()}" th:text="#{company.empty}">まだ企業が登録されていません。</p>
+    <th:block th:if="${totalCount == 0}"><div th:replace="~{fragments/header :: empty(#{company.empty}, #{company.emptyHint}, @{/companies/new}, #{company.add})}"></div></th:block>
+
+    <th:block th:if="${totalCount > 0}">
+    <form class="jt-toolbar" method="get" th:action="@{/companies}" role="search">
+        <div class="jt-toolbar-q">
+            <label class="visually-hidden" for="q" th:text="#{search.keyword}">キーワード</label>
+            <input type="search" id="q" name="q" class="form-control" th:value="${q}" th:placeholder="#{company.searchPlaceholder}">
+        </div>
+        <div>
+            <label class="visually-hidden" for="sort" th:text="#{search.sort}">並べ替え</label>
+            <select id="sort" name="sort" class="form-select">
+                <option value="new" th:selected="${sort == 'new'}" th:text="#{company.sort.new}">新しい順</option>
+                <option value="name" th:selected="${sort == 'name'}" th:text="#{company.sort.name}">企業名順</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-outline-primary" th:text="#{search.submit}">検索</button>
+    </form>
+    <p class="small text-muted mb-2" th:text="#{search.count(${companies.size()}, ${totalCount})}">5件中 5件</p>
+    <th:block th:if="${companies.isEmpty()}"><div th:replace="~{fragments/header :: noMatch(@{/companies})}"></div></th:block>
 
     <div class="table-wrap" th:unless="${companies.isEmpty()}">
-        <table class="table table-hover align-middle">
+        <table class="table table-hover align-middle jt-cards">
             <thead>
             <tr>
                 <th th:text="#{field.companyName}">企業名</th>
@@ -28,11 +46,11 @@
             </thead>
             <tbody>
             <tr th:each="c : ${companies}">
-                <td class="fw-medium" th:text="${c.name}">企業名</td>
-                <td th:text="${c.industry}">業界</td>
-                <td><a th:if="${c.url}" th:href="${c.url}" th:text="${c.url}" target="_blank" rel="noopener">URL</a></td>
-                <td th:text="${c.memo}" style="white-space: pre-wrap;">メモ</td>
-                <td class="text-nowrap">
+                <td class="fw-medium" th:text="${c.name}" th:attr="data-label=#{field.companyName}">企業名</td>
+                <td th:text="${c.industry}" th:attr="data-label=#{field.industry}">業界</td>
+                <td th:attr="data-label='URL'"><a th:if="${c.safeUrl}" th:href="${c.safeUrl}" th:text="${c.safeUrl}" target="_blank" rel="noopener noreferrer">URL</a></td>
+                <td th:text="${c.memo}" style="white-space: pre-wrap;" th:attr="data-label=#{field.memo}">メモ</td>
+                <td class="jt-actions text-nowrap" th:attr="data-label=#{common.actions}">
                     <a th:href="@{/companies/{id}/edit(id=${c.id})}" class="btn btn-sm btn-outline-secondary" th:text="#{common.edit}">編集</a>
                     <form th:action="@{/companies/{id}/delete(id=${c.id})}" method="post" class="d-inline"
                           th:attr="data-confirm=#{company.confirmDelete}">
@@ -43,6 +61,7 @@
             </tbody>
         </table>
     </div>
+    </th:block>
 </main>
 </body>
 </html>

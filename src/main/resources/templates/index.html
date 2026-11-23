@@ -60,7 +60,7 @@
                         <p class="jt-small" th:text="${#temporals.format(i.scheduledAt, 'EEEE')}">木曜日</p>
                     </div>
                     <div class="flex-grow-1" style="min-width: 0">
-                        <p class="m-0 fw-bold" th:text="${i.application.company.name}">企業名</p>
+                        <p class="m-0 fw-bold"><a class="jt-link" th:href="@{/applications/{id}(id=${i.application.id})}" th:text="${i.application.company.name}">企業名</a></p>
                         <p class="m-0 mt-1 small text-muted"
                            th:text="#{dash.ivDetail(${#temporals.format(i.scheduledAt, 'HH:mm')}, ${i.round}, ${#messages.msg('format.' + i.format.name())})}">15:00〜 ／ 第1次面接 ／ オンライン</p>
                         <p class="m-0 mt-2 small jt-danger-text" th:if="${st.first and nextInterviewDays != null}"

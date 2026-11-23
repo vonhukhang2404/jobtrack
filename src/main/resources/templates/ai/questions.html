@@ -34,12 +34,12 @@
         </ul>
     </div>
 
-    <form th:action="@{/applications/{id}/ai-questions(id=${jobApplication.id})}" method="post" class="mb-3">
+    <form data-loading th:attr="data-loading-text=#{ai.loading}" th:action="@{/applications/{id}/ai-questions(id=${jobApplication.id})}" method="post" class="mb-3">
         <button type="submit" class="btn btn-primary" th:text="#{ai.questions.run}">想定質問を作る</button>
         <div class="form-text" th:text="#{ai.privacy.memo}">求人票と面接メモをAIに送信します。メモに個人情報を書かないでください。</div>
     </form>
 
-    <div class="alert alert-danger" th:if="${aiError != null}" th:text="${aiError}">エラー</div>
+    <div class="alert alert-danger" role="alert" th:if="${aiError != null}" th:text="${#messages.msgWithParams(aiError.code, aiError.args)}">エラー</div>
 
     <!-- 想定質問 -->
     <div th:if="${questions != null}">
@@ -59,7 +59,7 @@
                 <!-- 自分の回答をAIに添削してもらう -->
                 <details class="mt-3">
                     <summary class="small text-primary" th:text="#{ai.questions.writeAnswer}">自分の回答を書いて添削してもらう</summary>
-                    <form th:action="@{/applications/{id}/ai-questions/review(id=${jobApplication.id})}"
+                    <form data-loading th:attr="data-loading-text=#{ai.loading}" th:action="@{/applications/{id}/ai-questions/review(id=${jobApplication.id})}"
                           method="post" class="mt-2">
                         <input type="hidden" name="question" th:value="${q.question()}">
                         <input type="hidden" name="intent" th:value="${q.intent()}">
@@ -72,7 +72,7 @@
         </div>
 
         <!-- 別の質問を作る：これまでの質問を送って、違う質問を作らせる -->
-        <form th:action="@{/applications/{id}/ai-questions(id=${jobApplication.id})}" method="post" class="mb-3">
+        <form data-loading th:attr="data-loading-text=#{ai.loading}" th:action="@{/applications/{id}/ai-questions(id=${jobApplication.id})}" method="post" class="mb-3">
             <input type="hidden" name="excluded" th:each="ex : ${nextExcluded}" th:value="${ex}">
             <button type="submit" class="btn btn-outline-primary" th:text="#{ai.questions.more}">別の質問を作る</button>
             <span class="form-text ms-2" th:text="#{ai.questions.moreHint}">今の質問とは違う質問を作ります。</span>

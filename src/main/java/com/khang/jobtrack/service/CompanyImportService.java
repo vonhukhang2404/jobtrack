@@ -42,11 +42,14 @@ public class CompanyImportService {
     private final CompanyRepository companyRepository;
     private final ApplicationRepository applicationRepository;
     private final TaskRepository taskRepository;
+    private final AiUsageService aiUsageService;
     private final JsonMapper jsonMapper = JsonMapper.builder().build();
 
     public CompanyImportService(AiClient aiClient, CompanyRepository companyRepository,
-                                ApplicationRepository applicationRepository, TaskRepository taskRepository) {
+                                ApplicationRepository applicationRepository, TaskRepository taskRepository,
+                                AiUsageService aiUsageService) {
         this.aiClient = aiClient;
+        this.aiUsageService = aiUsageService;
         this.companyRepository = companyRepository;
         this.applicationRepository = applicationRepository;
         this.taskRepository = taskRepository;
@@ -58,8 +61,8 @@ public class CompanyImportService {
                                    String eventTime, String eventFormat, List<String> features) {
     }
 
-    /** 確認画面に出すもの：企業の一覧と、注意メッセージ（なければ null） */
-    public record ImportPreview(List<CompanyImportForm.Item> items, String warning) {
+    /** 確認画面に出すもの：企業の一覧と、AIが数えた資料の企業数（一覧より多ければ警告） */
+    public record ImportPreview(List<CompanyImportForm.Item> items, int totalCount) {
     }
 
     /** AIの回答を読んだ結果：企業の一覧と、AIが数えた資料の企業数（不明なら 0） */
@@ -77,23 +80,20 @@ public class CompanyImportService {
 
     public ImportPreview extract(User user, String text, LocalDate today) {
         if (text == null || text.isBlank()) {
-            throw new AiException("資料の内容がありません。ファイルを選ぶか、文章を貼り付けてください。");
+            throw new AiException("import.error.empty");
         }
         if (text.length() > MAX_TEXT_LENGTH) {
-            throw new AiException("資料が長すぎます（" + MAX_TEXT_LENGTH + "文字まで）。必要な部分だけにしてください。");
+            throw new AiException("ai.error.importTooLong", MAX_TEXT_LENGTH);
         }
+        aiUsageService.consume(user);
         String json = aiClient.generateJson(buildPrompt(text.trim(), today));
         ParseResult parsed = parse(json, today);
         if (parsed.companies().isEmpty()) {
-            throw new AiException("資料から企業の情報が見つかりませんでした。");
+            throw new AiException("ai.error.noCompanies");
         }
         // AIが途中の企業を省略することがあるので、AI自身が数えた企業数と比べて知らせる
-        String warning = null;
-        if (parsed.totalCount() > parsed.companies().size()) {
-            warning = "資料には " + parsed.totalCount() + " 社ありますが、" + parsed.companies().size()
-                    + " 社しか整理できませんでした。足りない企業は、その部分だけを貼り付けて、もう一度取り込んでください。";
-        }
-        return new ImportPreview(toFormItems(user, parsed.companies()), warning);
+        // totalCount > items.size() のとき、画面で「一部しか整理できなかった」と警告する
+        return new ImportPreview(toFormItems(user, parsed.companies()), parsed.totalCount());
     }
 
     /**
@@ -142,7 +142,7 @@ public class CompanyImportService {
         try {
             root = jsonMapper.readValue(json, ImportJson.class);
         } catch (JacksonException e) {
-            throw new AiException("AIの回答を読み取れませんでした。もう一度お試しください。", e);
+            throw new AiException("ai.error.parse", e);
         }
 
         List<CompanyCandidate> result = new ArrayList<>();

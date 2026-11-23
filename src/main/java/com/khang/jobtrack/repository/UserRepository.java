@@ -10,4 +10,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByEmail(String email);
 
     boolean existsByEmail(String email);
+
+    /** 毎朝のリマインドメールの対象（メール確認済み・リマインド ON） */
+    java.util.List<User> findByEmailVerifiedTrueAndReminderEnabledTrue();
 }

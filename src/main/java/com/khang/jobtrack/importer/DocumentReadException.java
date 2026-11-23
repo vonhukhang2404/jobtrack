@@ -1,12 +1,25 @@
 package com.khang.jobtrack.importer;
 
-/** アップロードされたファイルを読めなかった（メッセージは画面に表示する） */
-public class DocumentReadException extends RuntimeException {
-    public DocumentReadException(String message) {
-        super(message);
+import com.khang.jobtrack.common.LocalizedError;
+
+/** アップロードされたファイルを読めなかった（メッセージは messages*.properties のキー） */
+public class DocumentReadException extends RuntimeException implements LocalizedError {
+
+    public DocumentReadException(String code) {
+        super(code);
     }
 
-    public DocumentReadException(String message, Throwable cause) {
-        super(message, cause);
+    public DocumentReadException(String code, Throwable cause) {
+        super(code, cause);
+    }
+
+    @Override
+    public String getCode() {
+        return getMessage();
+    }
+
+    @Override
+    public Object[] getArgs() {
+        return new Object[0];
     }
 }

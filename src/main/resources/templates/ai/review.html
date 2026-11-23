@@ -26,7 +26,7 @@
     </div>
 
     <!-- 自分の回答（直して、もう一度添削できる） -->
-    <form th:action="@{/applications/{id}/ai-questions/review(id=${jobApplication.id})}" method="post" class="mb-4">
+    <form data-loading th:attr="data-loading-text=#{ai.loading}" th:action="@{/applications/{id}/ai-questions/review(id=${jobApplication.id})}" method="post" class="mb-4">
         <input type="hidden" name="question" th:value="${question}">
         <input type="hidden" name="intent" th:value="${intent}">
         <label class="form-label" for="answer" th:text="#{ai.review.yourAnswer}">自分の回答</label>
@@ -36,7 +36,7 @@
         <div class="form-text" th:text="#{ai.privacy.answer}">回答をAIに送信します。名前や連絡先などの個人情報は書かないでください。</div>
     </form>
 
-    <div class="alert alert-danger" th:if="${aiError != null}" th:text="${aiError}">エラー</div>
+    <div class="alert alert-danger" role="alert" th:if="${aiError != null}" th:text="${#messages.msgWithParams(aiError.code, aiError.args)}">エラー</div>
 
     <!-- 添削結果 -->
     <div th:if="${review != null}">

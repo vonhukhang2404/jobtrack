@@ -15,12 +15,28 @@
             <a th:href="@{/tasks/new}" class="btn btn-primary" th:text="#{task.add}">＋ タスクを追加</a>
         </div>
     </div>
-    <div class="alert alert-success" th:if="${message != null}" th:text="${message}">登録しました</div>
+    <th:block th:if="${totalCount == 0}"><div th:replace="~{fragments/header :: empty(#{task.empty}, #{task.emptyHint}, @{/tasks/new}, #{task.add})}"></div></th:block>
 
-    <p class="text-muted" th:if="${tasks.isEmpty()}" th:text="#{task.empty}">まだタスクが登録されていません。</p>
+    <th:block th:if="${totalCount > 0}">
+    <form class="jt-toolbar" method="get" th:action="@{/tasks}" role="search">
+        <div class="jt-toolbar-q">
+            <label class="visually-hidden" for="q" th:text="#{search.keyword}">キーワード</label>
+            <input type="search" id="q" name="q" class="form-control" th:value="${q}" th:placeholder="#{task.searchPlaceholder}">
+        </div>
+        <div>
+            <label class="visually-hidden" for="show" th:text="#{field.status}">状態</label>
+            <select id="show" name="show" class="form-select">
+                <option th:each="o : ${ {'all', 'todo', 'overdue', 'done'} }" th:value="${o}" th:selected="${o == show}"
+                        th:text="${#messages.msg('task.show.' + o)}">すべて</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-outline-primary" th:text="#{search.submit}">検索</button>
+    </form>
+    <p class="small text-muted mb-2" th:text="#{search.count(${tasks.size()}, ${totalCount})}">6件中 6件</p>
+    <th:block th:if="${tasks.isEmpty()}"><div th:replace="~{fragments/header :: noMatch(@{/tasks})}"></div></th:block>
 
     <div class="table-wrap" th:unless="${tasks.isEmpty()}">
-        <table class="table table-hover align-middle">
+        <table class="table table-hover align-middle jt-cards">
             <thead>
             <tr>
                 <th style="width: 6rem;" th:text="#{task.done}">完了</th>
@@ -36,7 +52,7 @@
             <tr th:each="t : ${tasks}"
                 th:with="overdue=${!t.done and t.dueDate.isBefore(today)}"
                 th:classappend="${overdue} ? 'table-danger' : (${t.done} ? 'text-muted' : '')">
-                <td>
+                <td th:attr="data-label=#{task.done}">
                     <form th:action="@{/tasks/{id}/toggle(id=${t.id})}" method="post" class="m-0">
                         <button type="submit" class="btn btn-sm"
                                 th:classappend="${t.done} ? 'btn-success' : 'btn-outline-secondary'"
@@ -44,14 +60,14 @@
                                 th:text="${t.done} ? #{task.doneMark} : #{task.todoMark}">未</button>
                     </form>
                 </td>
-                <td>
+                <td th:attr="data-label=#{field.task}">
                     <span th:text="${t.title}" th:classappend="${t.done} ? 'text-decoration-line-through' : ''">タスク名</span>
                     <span class="badge bg-danger ms-1" th:if="${overdue}" th:text="#{badge.overdue}">期限切れ</span>
                 </td>
-                <td th:text="${t.application.company.name}">企業名</td>
-                <td th:text="${t.application.position}">職種</td>
-                <td class="text-nowrap" th:text="${#temporals.format(t.dueDate, #messages.msg('fmt.date'))}">締切</td>
-                <td class="text-nowrap">
+                <td th:attr="data-label=#{field.companyName}"><a class="jt-link" th:href="@{/applications/{id}(id=${t.application.id})}" th:text="${t.application.company.name}">企業名</a></td>
+                <td th:text="${t.application.position}" th:attr="data-label=#{field.position}">職種</td>
+                <td class="text-nowrap" th:text="${#temporals.format(t.dueDate, #messages.msg('fmt.date'))}" th:attr="data-label=#{field.dueDate}">締切</td>
+                <td class="jt-actions text-nowrap" th:attr="data-label=#{common.actions}">
                     <a th:href="@{/tasks/{id}/edit(id=${t.id})}" class="btn btn-sm btn-outline-secondary" th:text="#{common.edit}">編集</a>
                     <form th:action="@{/tasks/{id}/delete(id=${t.id})}" method="post" class="d-inline"
                           th:attr="data-confirm=#{task.confirmDelete}">
@@ -62,6 +78,7 @@
             </tbody>
         </table>
     </div>
+    </th:block>
 </main>
 </body>
 </html>

@@ -32,7 +32,7 @@
     </details>
 
     <!-- 言語を選んで解説（AIの出力の言語。画面の言語とは別） -->
-    <form th:if="${jobApplication.jdText != null and !jobApplication.jdText.isBlank()}"
+    <form data-loading th:attr="data-loading-text=#{ai.loading}" th:if="${jobApplication.jdText != null and !jobApplication.jdText.isBlank()}"
           th:action="@{/applications/{id}/ai-summary(id=${jobApplication.id})}" method="post" class="mb-3">
         <span class="me-2" th:text="#{ai.summary.language}">解説の言語：</span>
         <button th:each="lang : ${languages}" type="submit" name="language" th:value="${lang}"
@@ -42,7 +42,7 @@
         <div class="form-text" th:text="#{ai.privacy.jd}">求人票の本文だけをAIに送信します。個人情報は送信しません。</div>
     </form>
 
-    <div class="alert alert-danger" th:if="${aiError != null}" th:text="${aiError}">エラー</div>
+    <div class="alert alert-danger" role="alert" th:if="${aiError != null}" th:text="${#messages.msgWithParams(aiError.code, aiError.args)}">エラー</div>
 
     <!-- 解説 -->
     <div th:if="${summary != null}">

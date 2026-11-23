@@ -1,6 +1,7 @@
 package com.khang.jobtrack.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public class CompanyForm {
@@ -13,6 +14,8 @@ public class CompanyForm {
     private String industry;
 
     @Size(max = 255, message = "{valid.max255}")
+    // http:// か https:// だけ（javascript: などのリンクで、押した人の画面でスクリプトが動かないように）
+    @Pattern(regexp = "^$|^(?i)https?://\\S+$", message = "{valid.url}")
     private String url;
 
     private String memo;

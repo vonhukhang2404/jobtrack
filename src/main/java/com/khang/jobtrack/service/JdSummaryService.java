@@ -37,7 +37,7 @@ public class JdSummaryService {
         Application application = applicationService.findOwned(user, applicationId); // 他人の応募なら404
         String jdText = application.getJdText();
         if (jdText == null || jdText.isBlank()) {
-            throw new AiException("この応募には求人票が登録されていません。応募の編集画面で求人票を貼り付けてください。");
+            throw new AiException("ai.error.noJd");
         }
         String prompt = buildPrompt(jdText, language);
         String json = aiCache.getOrGenerate(application, AiResultType.JD_SUMMARY, prompt);
@@ -80,10 +80,10 @@ public class JdSummaryService {
         try {
             root = jsonMapper.readValue(json, SummaryJson.class);
         } catch (JacksonException e) {
-            throw new AiException("AIの回答を読み取れませんでした。もう一度お試しください。", e);
+            throw new AiException("ai.error.parse", e);
         }
         if (root == null) {
-            throw new AiException("AIの回答を読み取れませんでした。もう一度お試しください。");
+            throw new AiException("ai.error.parse");
         }
 
         String summary = root.summary() == null ? "" : root.summary().trim();
@@ -92,7 +92,7 @@ public class JdSummaryService {
 
         if (summary.isEmpty() && result.work().isEmpty() && result.skills().isEmpty()
                 && result.conditions().isEmpty() && result.prepare().isEmpty()) {
-            throw new AiException("求人票から解説を作れませんでした。求人票の内容を確認してください。");
+            throw new AiException("ai.error.summaryFailed");
         }
         return result;
     }

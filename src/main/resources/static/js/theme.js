@@ -1,7 +1,11 @@
-// ライト / ダーク の切り替え
-//   - 選んだテーマは localStorage に保存（ブラウザごと）
-//   - 最初の表示は <head> 内の小さなスクリプトで設定済み（ちらつき防止）
+// JobTrack の画面の小さな動き（ライブラリなし）
+//   1. ライト / ダークの切り替え（localStorage に保存）
+//   2. 言語切り替えのリンクで、今の URL のパラメータを残す（例：パスワード再設定の token）
+//   3. 削除などの確認：ブラウザの confirm() ではなく、画面の言語・デザインに合わせたダイアログ
+//   4. 送信中の表示：<form data-loading> のボタンを押せなくして、くるくるを出す（AI は数秒〜数十秒かかる）
+//   5. お試し用アカウントの入力ボタン、6. 通知（トースト）を数秒で消す
 (function () {
+    // ---------- 1. テーマ ----------
     function current() {
         return document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light';
     }
@@ -18,19 +22,105 @@
         var btn = e.target.closest('[data-jt-theme-toggle]');
         if (btn) {
             apply(current() === 'dark' ? 'light' : 'dark');
+            return;
+        }
+        // ---------- 5. お試し用アカウント ----------
+        var demo = e.target.closest('[data-demo-fill]');
+        if (demo) {
+            var email = document.getElementById('email');
+            var password = document.getElementById('password');
+            if (email && password) {
+                email.value = demo.getAttribute('data-demo-email');
+                password.value = demo.getAttribute('data-demo-password');
+                password.focus();
+            }
         }
     });
 
-    // 削除などの確認ダイアログ：<form data-confirm="文言">（文言は画面の言語で出す）
+    // ---------- 3. 確認ダイアログ ----------
+    var confirmedForm = null;
+
+    function openConfirm(form) {
+        var dialog = document.getElementById('jt-confirm');
+        if (!dialog || typeof dialog.showModal !== 'function') {
+            return window.confirm(form.getAttribute('data-confirm'));   // 古いブラウザ
+        }
+        dialog.querySelector('[data-confirm-text]').textContent = form.getAttribute('data-confirm');
+        dialog.returnValue = '';
+        dialog.onclose = function () {
+            if (dialog.returnValue === 'ok') {
+                confirmedForm = form;
+                if (typeof form.requestSubmit === 'function') { form.requestSubmit(); } else { form.submit(); }
+            }
+        };
+        dialog.showModal();
+        dialog.querySelector('[value="cancel"]').focus();   // 誤操作を防ぐため「キャンセル」に合わせる
+        return false;
+    }
+
     document.addEventListener('submit', function (e) {
         var form = e.target;
-        var text = form.getAttribute && form.getAttribute('data-confirm');
-        if (text && !window.confirm(text)) {
-            e.preventDefault();
+        if (form.hasAttribute('data-confirm') && confirmedForm !== form) {
+            if (!openConfirm(form)) {
+                e.preventDefault();
+                return;
+            }
         }
+        confirmedForm = null;
+        // ---------- 4. 送信中 ----------
+        if (form.hasAttribute('data-loading')) {
+            if (form.getAttribute('aria-busy') === 'true') {   // 二重送信を防ぐ
+                e.preventDefault();
+                return;
+            }
+            form.setAttribute('aria-busy', 'true');
+            var button = e.submitter || form.querySelector('[type="submit"]');
+            if (button) {
+                var text = form.getAttribute('data-loading-text');
+                var spinner = document.createElement('span');
+                spinner.className = 'spinner-border spinner-border-sm me-2';
+                spinner.setAttribute('aria-hidden', 'true');
+                if (text) { button.textContent = text; }
+                button.prepend(spinner);
+                // disabled にするとボタンの name/value が送られないので、次の描画で無効にする
+                setTimeout(function () { button.disabled = true; }, 0);
+            }
+            var note = form.querySelector('[data-loading-note]');
+            if (note) { note.hidden = false; }
+        }
+    });
+
+    // 戻るボタンでページが復元されたとき、送信中の表示を戻す
+    window.addEventListener('pageshow', function (e) {
+        if (!e.persisted) { return; }
+        document.querySelectorAll('form[aria-busy="true"]').forEach(function (form) {
+            form.removeAttribute('aria-busy');
+            form.querySelectorAll('[type="submit"]').forEach(function (b) {
+                b.disabled = false;
+                var s = b.querySelector('.spinner-border');
+                if (s) { s.remove(); }
+            });
+        });
     });
 
     document.addEventListener('DOMContentLoaded', function () {
         apply(current());
+
+        // ---------- 2. 言語切り替え：今のパラメータを残して lang だけ変える ----------
+        document.querySelectorAll('.jt-seg a[lang]').forEach(function (a) {
+            var url = new URL(window.location.href);
+            url.searchParams.set('lang', a.getAttribute('lang'));
+            a.setAttribute('href', url.pathname + url.search + url.hash);
+        });
+
+        // ---------- 6. トースト：6秒後に消す（マウスを乗せている間は消さない） ----------
+        document.querySelectorAll('.jt-toast').forEach(function (toast) {
+            var hide = function () { toast.classList.add('jt-toast-hide'); };
+            var timer = setTimeout(hide, 6000);
+            toast.addEventListener('mouseenter', function () { clearTimeout(timer); });
+            toast.addEventListener('mouseleave', function () { timer = setTimeout(hide, 2000); });
+            var close = toast.querySelector('[data-toast-close]');
+            if (close) { close.addEventListener('click', hide); }
+        });
     });
 })();

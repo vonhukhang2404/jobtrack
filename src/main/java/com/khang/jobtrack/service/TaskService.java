@@ -24,6 +24,11 @@ public class TaskService {
         return taskRepository.findByApplicationCompanyUserIdOrderByDoneAscDueDateAscIdAsc(user.getId());
     }
 
+    /** 応募の詳細画面用（application は findOwned で本人のものと確認済み） */
+    public List<Task> findByApplication(com.khang.jobtrack.entity.Application application) {
+        return taskRepository.findByApplicationIdOrderByDoneAscDueDateAscIdAsc(application.getId());
+    }
+
     public Task findOwned(User user, Long id) {
         return taskRepository.findByIdAndApplicationCompanyUserId(id, user.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));

@@ -61,7 +61,7 @@ public class InterviewQuestionService {
         boolean hasJd = jdText != null && !jdText.isBlank();
         boolean hasNotes = interviews.stream().anyMatch(i -> i.getNotes() != null && !i.getNotes().isBlank());
         if (!hasJd && !hasNotes) {
-            throw new AiException("求人票か面接のメモを登録してください。どちらもないと質問を作れません。");
+            throw new AiException("ai.error.needJdOrMemo");
         }
 
         String prompt = buildPrompt(application.getPosition(), jdText, interviews, excluded);
@@ -170,7 +170,7 @@ public class InterviewQuestionService {
         try {
             root = jsonMapper.readValue(json, QuestionsJson.class);
         } catch (JacksonException e) {
-            throw new AiException("AIの回答を読み取れませんでした。もう一度お試しください。", e);
+            throw new AiException("ai.error.parse", e);
         }
 
         List<InterviewQuestion> result = new ArrayList<>();
@@ -187,7 +187,7 @@ public class InterviewQuestionService {
             }
         }
         if (result.isEmpty()) {
-            throw new AiException("想定質問を作れませんでした。もう一度お試しください。");
+            throw new AiException("ai.error.questionsFailed");
         }
         return result;
     }

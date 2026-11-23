@@ -47,7 +47,7 @@ public class AiTaskService {
         Application application = applicationService.findOwned(user, applicationId); // 他人の応募なら404
         String jdText = application.getJdText();
         if (jdText == null || jdText.isBlank()) {
-            throw new AiException("この応募には求人票が登録されていません。応募の編集画面で求人票を貼り付けてください。");
+            throw new AiException("ai.error.noJd");
         }
         String prompt = buildPrompt(jdText, today);
         String json = aiCache.getOrGenerate(application, AiResultType.AUTO_FILL, prompt); // キャッシュ or AI
@@ -129,7 +129,7 @@ public class AiTaskService {
         try {
             root = jsonMapper.readValue(json, AiTaskJson.class);
         } catch (JacksonException e) {
-            throw new AiException("AIの回答を読み取れませんでした。もう一度お試しください。", e);
+            throw new AiException("ai.error.parse", e);
         }
 
         // ② "tasks" がない → 空のリスト

@@ -7,38 +7,69 @@
 </head>
 <body>
 <div class="jt-auth-tools">
+    <a class="jt-ghost jt-ghost-plain" th:href="@{/guide}" th:text="#{nav.guide}">使い方</a>
     <div th:replace="~{fragments/header :: langTheme}"></div>
 </div>
 <main class="jt-auth">
     <span class="jt-brand jt-head">JobTrack<span>.</span></span>
 
-    <!-- Sai email/mật khẩu: Spring chuyển về /login?error -->
-    <div th:if="${param.error}" class="alert alert-danger" th:text="#{login.error}">
-        メールアドレスまたはパスワードが正しくありません。
-    </div>
-    <!-- Đăng xuất xong: /login?logout -->
-    <div th:if="${param.logout}" class="alert alert-success" th:text="#{login.loggedOut}">
-        ログアウトしました。
-    </div>
-    <div th:if="${param.registered}" class="alert alert-success" th:text="#{login.registered}">
-        登録が完了しました。ログインしてください。
-    </div>
+    <!-- Kết quả từ các bước trước（?error, ?logout, ...） -->
+    <div th:if="${param.error}" class="alert alert-danger" role="alert" th:text="#{login.error}">メールアドレスまたはパスワードが正しくありません。</div>
+    <div th:if="${param.locked}" class="alert alert-danger" role="alert" th:text="#{login.locked}">ロック中</div>
+    <div th:if="${param.unverified}" class="alert alert-danger" role="alert" th:text="#{login.unverified}">未確認</div>
+    <div th:if="${param.verifyInvalid}" class="alert alert-danger" role="alert" th:text="#{login.verifyInvalid}">無効</div>
+    <div th:if="${param.mailFailed}" class="alert alert-danger" role="alert" th:text="#{login.mailFailed}">送信失敗</div>
+    <div th:if="${param.logout}" class="alert alert-success" role="status" th:text="#{login.loggedOut}">ログアウトしました。</div>
+    <div th:if="${param.verifySent}" class="alert alert-success" role="status" th:text="#{login.verifySent}">確認メールを送りました</div>
+    <div th:if="${param.verified}" class="alert alert-success" role="status" th:text="#{login.verified}">確認しました</div>
+    <div th:if="${param.resent}" class="alert alert-success" role="status" th:text="#{login.resent}">再送しました</div>
+    <div th:if="${param.reset}" class="alert alert-success" role="status" th:text="#{login.reset}">変更しました</div>
+    <div th:if="${param.deleted}" class="alert alert-success" role="status" th:text="#{login.deleted}">退会しました</div>
 
     <div class="jt-box p-4">
-        <form th:action="@{/login}" method="post">
+        <form th:action="@{/login}" method="post" data-loading>
             <div class="mb-3">
                 <label class="form-label" for="email" th:text="#{field.email}">メールアドレス</label>
                 <input type="email" id="email" name="email" class="form-control" required autocomplete="username">
             </div>
-            <div class="mb-3">
+            <div class="mb-2">
                 <label class="form-label" for="password" th:text="#{field.password}">パスワード</label>
                 <input type="password" id="password" name="password" class="form-control" required autocomplete="current-password">
             </div>
+            <p class="text-end small mb-3"><a th:href="@{/password/forgot}" th:text="#{login.forgot}">パスワードを忘れた方</a></p>
             <button type="submit" class="btn btn-primary w-100 py-2" th:text="#{login.submit}">ログイン</button>
         </form>
     </div>
 
-    <p class="mt-3 text-center"><a th:href="@{/register}" th:text="#{login.toRegister}">新規登録はこちら</a></p>
+    <!-- Chưa xác nhận email → gửi lại mail -->
+    <div class="jt-box p-3 mt-3" th:if="${param.unverified != null or param.verifyInvalid != null or param.mailFailed != null or param.verifySent != null}">
+        <p class="small mb-2" th:text="#{login.resendLead}">メールが届かない場合は、もう一度送ります。</p>
+        <form th:action="@{/verify/resend}" method="post" class="d-flex gap-2" data-loading>
+            <label class="visually-hidden" for="resend-email" th:text="#{field.email}">メールアドレス</label>
+            <input type="email" id="resend-email" name="email" class="form-control" required autocomplete="email">
+            <button type="submit" class="btn btn-outline-primary text-nowrap" th:text="#{login.resend}">確認メールを再送</button>
+        </form>
+    </div>
+
+    <!-- Tài khoản dùng thử -->
+    <div class="jt-box jt-demo p-3 mt-3">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+                <p class="fw-bold mb-1" th:text="#{login.demoTitle}">お試し用アカウント</p>
+                <p class="small mb-1 text-muted" th:text="#{login.demoText}">登録しなくても試せます。</p>
+                <code class="small">demo@jobtrack.local / password123</code>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-primary text-nowrap"
+                    data-demo-fill data-demo-email="demo@jobtrack.local" data-demo-password="password123"
+                    th:text="#{login.demoFill}">入力する</button>
+        </div>
+    </div>
+
+    <p class="mt-3 text-center">
+        <a th:href="@{/register}" th:text="#{login.toRegister}">新規登録はこちら</a>
+        <span class="text-muted mx-2">·</span>
+        <a th:href="@{/guide}" th:text="#{login.guide}">使い方を見る</a>
+    </p>
 </main>
 </body>
 </html>
