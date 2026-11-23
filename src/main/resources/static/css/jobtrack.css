@@ -11,23 +11,23 @@
     --jt-shu: #C0533A;           /* 朱（アクセント） */
     --jt-shu-text: #8F3424;      /* 朱の文字色（白背景で 4.5:1 以上） */
     --jt-surface: #FFFFFF;       /* カード・表の背景 */
-    --jt-divider: #EDE7DB;
-    --jt-bar-track: #EFEAE0;
+    --jt-divider: #E6EAF0;
+    --jt-bar-track: #EAEEF3;
     --jt-bar-on: #1F3A5F;
-    --jt-bar-off: #A9A293;
+    --jt-bar-off: #A2AAB6;
     --jt-header-bg: #1F3A5F;
     --jt-header-text: #F7F4EE;
     --jt-header-muted: #DCE3EC;
     --jt-header-ctrl: #5D7598;
     --jt-alert-border: #E8C9BF;
 
-    --bs-body-bg: #F7F4EE;       /* 和紙 */
-    --bs-body-bg-rgb: 247, 244, 238;
+    --bs-body-bg: #FFFFFF;       /* 白（ヘッダーの藍が引き立つ） */
+    --bs-body-bg-rgb: 255, 255, 255;
     --bs-body-color: #1C1C1C;
     --bs-body-color-rgb: 28, 28, 28;
-    --bs-secondary-color: #5C564B;
-    --bs-tertiary-bg: #EFEAE0;
-    --bs-border-color: #D9D2C3;
+    --bs-secondary-color: #5A6270;
+    --bs-tertiary-bg: #F3F5F8;
+    --bs-border-color: #D7DCE3;
     --bs-primary: #1F3A5F;
     --bs-primary-rgb: 31, 58, 95;
     --bs-primary-text-emphasis: #1F3A5F;
@@ -213,7 +213,7 @@ h1, h2, .h1, .h2, .h3, .h4, .jt-head {
 .jt-bar { flex: 1; height: 8px; background: var(--jt-bar-track); border-radius: 4px; overflow: hidden; }
 .jt-bar > span { display: block; height: 8px; background: var(--jt-bar-off); }
 .jt-bar > span.on { background: var(--jt-bar-on); }
-.jt-box .jt-bar { flex: none; }
+.jt-bar.jt-bar-block { flex: none; }   /* 設定画面の AI 利用回数（横いっぱい） */
 .jt-bar-count { width: 24px; text-align: right; font-weight: 700; }
 .jt-tasks { list-style: none; margin: 0; padding: 0; }
 .jt-tasks li { display: flex; gap: 1rem; align-items: center; padding: 1rem 1.25rem; border-bottom: 1px solid var(--jt-divider); }
@@ -257,7 +257,7 @@ h1, h2, .h1, .h2, .h3, .h4, .jt-head {
 
 /* ---------- 追加：通知・確認ダイアログ・バッジ・検索・空の状態・詳細 ---------- */
 :root, [data-bs-theme="light"] {
-    --jt-badge-todo-bg: #EFEAE0;   --jt-badge-todo-fg: #4A4438;
+    --jt-badge-todo-bg: #EEF1F5;   --jt-badge-todo-fg: #3F4652;
     --jt-badge-progress-bg: #E3EAF3; --jt-badge-progress-fg: #1F3A5F;
     --jt-badge-offer-bg: #E2F0E6;  --jt-badge-offer-fg: #1E5B33;
     --jt-badge-closed-bg: #F1E4E0; --jt-badge-closed-fg: #8F3424;
