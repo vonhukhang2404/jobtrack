@@ -23,12 +23,12 @@
             <input type="hidden" th:field="*{token}">
             <div class="mb-3">
                 <label class="form-label" th:for="newPassword" th:text="#{field.newPassword}">新しいパスワード</label>
-                <input type="password" th:field="*{newPassword}" class="form-control" autocomplete="new-password" required minlength="8" maxlength="72">
+                <input type="password" th:errorclass="is-invalid" th:field="*{newPassword}" class="form-control" autocomplete="new-password" required minlength="8" maxlength="72">
                 <div class="text-danger small" th:errors="*{newPassword}"></div>
             </div>
             <div class="mb-3">
                 <label class="form-label" th:for="confirmPassword" th:text="#{field.confirmPassword}">新しいパスワード（確認）</label>
-                <input type="password" th:field="*{confirmPassword}" class="form-control" autocomplete="new-password" required>
+                <input type="password" th:errorclass="is-invalid" th:field="*{confirmPassword}" class="form-control" autocomplete="new-password" required>
                 <div class="text-danger small" th:errors="*{confirmPassword}"></div>
             </div>
             <button type="submit" class="btn btn-primary w-100 py-2" th:text="#{reset.submit}">パスワードを変更</button>

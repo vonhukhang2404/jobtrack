@@ -14,7 +14,7 @@
     </div>
 
     <!-- 警告①：シフトと面接の重複 -->
-    <div class="alert alert-danger" role="alert" th:if="${conflicts != null and !conflicts.isEmpty()}">
+    <div class="alert alert-danger jt-alert-soft" role="alert" th:if="${conflicts != null and !conflicts.isEmpty()}">
         <div class="fw-bold mb-1"><span class="jt-tag" th:text="#{dash.notice}">注意</span><span th:text="#{shift.conflictTitle}">シフトと面接の時間が重なっています</span></div>
         <ul class="mb-0">
             <li th:each="c : ${conflicts}"

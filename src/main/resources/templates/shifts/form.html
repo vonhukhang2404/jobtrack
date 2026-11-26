@@ -16,24 +16,24 @@
           th:object="${shiftForm}" method="post">
         <div class="mb-3">
             <label class="form-label" th:for="workplace"><span th:text="#{field.workplace}">勤務先</span> <span class="text-danger">*</span></label>
-            <input type="text" th:field="*{workplace}" class="form-control" th:placeholder="#{shift.placeholder}">
+            <input type="text" th:errorclass="is-invalid" th:field="*{workplace}" class="form-control" th:placeholder="#{shift.placeholder}">
             <div class="text-danger small" th:errors="*{workplace}"></div>
         </div>
         <div class="row">
             <div class="col-sm-6 mb-3">
                 <label class="form-label" th:for="startAt"><span th:text="#{field.startAt}">開始</span> <span class="text-danger">*</span></label>
-                <input type="datetime-local" th:field="*{startAt}" class="form-control">
+                <input type="datetime-local" th:errorclass="is-invalid" th:field="*{startAt}" class="form-control">
                 <div class="text-danger small" th:errors="*{startAt}"></div>
             </div>
             <div class="col-sm-6 mb-3">
                 <label class="form-label" th:for="endAt"><span th:text="#{field.endAt}">終了</span> <span class="text-danger">*</span></label>
-                <input type="datetime-local" th:field="*{endAt}" class="form-control">
+                <input type="datetime-local" th:errorclass="is-invalid" th:field="*{endAt}" class="form-control">
                 <div class="text-danger small" th:errors="*{endAt}"></div>
             </div>
         </div>
         <div class="mb-3">
             <label class="form-label" th:for="memo" th:text="#{field.memo}">メモ</label>
-            <textarea th:field="*{memo}" rows="3" class="form-control"></textarea>
+            <textarea th:errorclass="is-invalid" th:field="*{memo}" rows="3" class="form-control"></textarea>
         </div>
         <button type="submit" class="btn btn-primary px-4"
                 th:text="${shiftId == null} ? #{common.register} : #{common.update}">登録する</button>

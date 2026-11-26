@@ -20,7 +20,7 @@
           th:object="${interviewForm}" method="post">
         <div class="mb-3">
             <label class="form-label" th:for="applicationId"><span th:text="#{field.application}">応募</span> <span class="text-danger">*</span></label>
-            <select th:field="*{applicationId}" class="form-select">
+            <select th:errorclass="is-invalid" th:field="*{applicationId}" class="form-select">
                 <option value="" th:text="#{common.select}">選択してください</option>
                 <option th:each="a : ${applications}" th:value="${a.id}"
                         th:text="${a.company.name} + ' — ' + ${a.position}">企業名（職種）</option>
@@ -31,12 +31,12 @@
         <div class="row">
             <div class="col-sm-4 mb-3">
                 <label class="form-label" th:for="round"><span th:text="#{interview.roundLabel}">何次面接</span> <span class="text-danger">*</span></label>
-                <input type="number" min="1" th:field="*{round}" class="form-control">
+                <input type="number" min="1" th:errorclass="is-invalid" th:field="*{round}" class="form-control">
                 <div class="text-danger small" th:errors="*{round}"></div>
             </div>
             <div class="col-sm-8 mb-3">
                 <label class="form-label" th:for="scheduledAt"><span th:text="#{field.datetime}">日時</span> <span class="text-danger">*</span></label>
-                <input type="datetime-local" th:field="*{scheduledAt}" class="form-control">
+                <input type="datetime-local" th:errorclass="is-invalid" th:field="*{scheduledAt}" class="form-control">
                 <div class="text-danger small" th:errors="*{scheduledAt}"></div>
             </div>
         </div>
@@ -44,14 +44,14 @@
         <div class="row">
             <div class="col-6 mb-3">
                 <label class="form-label" th:for="format"><span th:text="#{field.format}">形式</span> <span class="text-danger">*</span></label>
-                <select th:field="*{format}" class="form-select">
+                <select th:errorclass="is-invalid" th:field="*{format}" class="form-select">
                     <option th:each="f : ${formats}" th:value="${f}" th:text="${#messages.msg('format.' + f.name())}">オンライン</option>
                 </select>
                 <div class="text-danger small" th:errors="*{format}"></div>
             </div>
             <div class="col-6 mb-3">
                 <label class="form-label" th:for="result"><span th:text="#{field.result}">結果</span> <span class="text-danger">*</span></label>
-                <select th:field="*{result}" class="form-select">
+                <select th:errorclass="is-invalid" th:field="*{result}" class="form-select">
                     <option th:each="r : ${results}" th:value="${r}" th:text="${#messages.msg('result.' + r.name())}">結果待ち</option>
                 </select>
                 <div class="text-danger small" th:errors="*{result}"></div>
@@ -60,7 +60,7 @@
 
         <div class="mb-3">
             <label class="form-label" th:for="notes" th:text="#{interview.notesLabel}">メモ（聞かれたこと・反省点）</label>
-            <textarea th:field="*{notes}" rows="6" class="form-control" th:placeholder="#{interview.notesPlaceholder}"></textarea>
+            <textarea th:errorclass="is-invalid" th:field="*{notes}" rows="6" class="form-control" th:placeholder="#{interview.notesPlaceholder}"></textarea>
         </div>
 
         <button type="submit" class="btn btn-primary px-4"

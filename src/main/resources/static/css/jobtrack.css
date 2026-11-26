@@ -188,7 +188,21 @@ html:not([data-jt-theme]) .jt-next-matcha,
 .list-group { --bs-list-group-bg: var(--jt-surface); --bs-list-group-border-color: var(--jt-divider); --bs-list-group-color: var(--bs-body-color); }
 .form-control, .form-select { background-color: var(--jt-surface); }
 .alert { border-radius: 4px; }
-.alert-danger { --bs-alert-bg: var(--jt-surface); --bs-alert-border-color: var(--jt-alert-border); --bs-alert-color: var(--bs-body-color); }
+/* エラー：赤い背景＋左の赤い線＋「!」で、ひと目で分かるように */
+.alert-danger { --bs-alert-bg: var(--bs-danger-bg-subtle); --bs-alert-border-color: var(--bs-danger-border-subtle);
+    --bs-alert-color: var(--bs-danger-text-emphasis); border-left: 4px solid var(--bs-danger);
+    display: flex; align-items: flex-start; gap: .6rem; font-weight: 500; }
+.alert-danger::before { content: "!"; flex: none; display: inline-flex; align-items: center; justify-content: center;
+    width: 1.35rem; height: 1.35rem; margin-top: .1rem; border-radius: 50%; background: var(--bs-danger); color: var(--jt-surface);
+    font-weight: 700; font-size: .85rem; line-height: 1; }
+/* 注意のお知らせ（ダッシュボード・シフト）は今までどおり白地 */
+.alert-danger.jt-alert-soft { --bs-alert-bg: var(--jt-surface); --bs-alert-border-color: var(--jt-alert-border);
+    --bs-alert-color: var(--bs-body-color); border-left-width: 1px; border-left-color: var(--jt-alert-border); font-weight: 400; }
+.alert-danger.jt-alert-soft::before { content: none; }
+/* 入力が間違っている欄：赤い枠＋薄い赤の背景 */
+:root, [data-bs-theme], [data-jt-theme] { --bs-form-invalid-border-color: var(--bs-danger); --bs-form-invalid-color: var(--bs-danger-text-emphasis); }
+.form-control.is-invalid, .form-select.is-invalid { border-width: 2px; background-color: var(--bs-danger-bg-subtle); }
+.form-control.is-invalid:focus, .form-select.is-invalid:focus { box-shadow: 0 0 0 .2rem rgba(var(--bs-danger-rgb), .25); }
 .alert-danger .alert-link { color: var(--jt-shu-text); }
 .badge.bg-danger { background-color: var(--jt-shu) !important; }
 

@@ -18,7 +18,7 @@
     </div>
 
     <!-- シフトと面接の重複 -->
-    <div class="alert alert-danger d-flex flex-wrap justify-content-between align-items-center gap-2" role="alert"
+    <div class="alert alert-danger jt-alert-soft d-flex flex-wrap justify-content-between align-items-center gap-2" role="alert"
          th:if="${conflictCount != null and conflictCount > 0}">
         <span><span class="jt-tag" th:text="#{dash.notice}">注意</span><span th:text="#{dash.conflict(${conflictCount})}">シフトと面接の時間が重なっている予定が 1 件あります。</span></span>
         <a th:href="@{/shifts}" class="alert-link fw-bold" th:text="#{dash.conflictLink}">シフトを確認する</a>

@@ -19,7 +19,7 @@
           th:object="${applicationForm}" method="post">
         <div class="mb-3">
             <label class="form-label" th:for="companyId"><span th:text="#{field.company}">企業</span> <span class="text-danger">*</span></label>
-            <select th:field="*{companyId}" class="form-select">
+            <select th:errorclass="is-invalid" th:field="*{companyId}" class="form-select">
                 <option value="" th:text="#{common.select}">選択してください</option>
                 <option th:each="c : ${companies}" th:value="${c.id}" th:text="${c.name}">企業名</option>
             </select>
@@ -27,23 +27,23 @@
         </div>
         <div class="mb-3">
             <label class="form-label" th:for="position"><span th:text="#{field.position}">職種</span> <span class="text-danger">*</span></label>
-            <input type="text" th:field="*{position}" class="form-control">
+            <input type="text" th:errorclass="is-invalid" th:field="*{position}" class="form-control">
             <div class="text-danger small" th:errors="*{position}"></div>
         </div>
         <div class="mb-3">
             <label class="form-label" th:for="status"><span th:text="#{field.status}">ステータス</span> <span class="text-danger">*</span></label>
-            <select th:field="*{status}" class="form-select">
+            <select th:errorclass="is-invalid" th:field="*{status}" class="form-select">
                 <option th:each="s : ${statuses}" th:value="${s}" th:text="${#messages.msg('status.' + s.name())}">ステータス</option>
             </select>
             <div class="text-danger small" th:errors="*{status}"></div>
         </div>
         <div class="mb-3">
             <label class="form-label" th:for="appliedAt" th:text="#{field.appliedAt}">応募日</label>
-            <input type="date" th:field="*{appliedAt}" class="form-control">
+            <input type="date" th:errorclass="is-invalid" th:field="*{appliedAt}" class="form-control">
         </div>
         <div class="mb-3">
             <label class="form-label" th:for="jdText" th:text="#{field.jdText}">求人票</label>
-            <textarea th:field="*{jdText}" rows="6" class="form-control"></textarea>
+            <textarea th:errorclass="is-invalid" th:field="*{jdText}" rows="6" class="form-control"></textarea>
             <div class="text-danger small" th:errors="*{jdText}"></div>
         </div>
         <button type="submit" class="btn btn-primary px-4"

@@ -20,7 +20,7 @@
           th:object="${taskForm}" method="post">
         <div class="mb-3">
             <label class="form-label" th:for="applicationId"><span th:text="#{field.application}">応募</span> <span class="text-danger">*</span></label>
-            <select th:field="*{applicationId}" class="form-select">
+            <select th:errorclass="is-invalid" th:field="*{applicationId}" class="form-select">
                 <option value="" th:text="#{common.select}">選択してください</option>
                 <option th:each="a : ${applications}" th:value="${a.id}"
                         th:text="${a.company.name} + ' — ' + ${a.position}">企業名（職種）</option>
@@ -29,12 +29,12 @@
         </div>
         <div class="mb-3">
             <label class="form-label" th:for="title"><span th:text="#{field.task}">タスク</span> <span class="text-danger">*</span></label>
-            <input type="text" th:field="*{title}" class="form-control" th:placeholder="#{task.placeholder}">
+            <input type="text" th:errorclass="is-invalid" th:field="*{title}" class="form-control" th:placeholder="#{task.placeholder}">
             <div class="text-danger small" th:errors="*{title}"></div>
         </div>
         <div class="mb-3">
             <label class="form-label" th:for="dueDate"><span th:text="#{field.dueDate}">締切</span> <span class="text-danger">*</span></label>
-            <input type="date" th:field="*{dueDate}" class="form-control">
+            <input type="date" th:errorclass="is-invalid" th:field="*{dueDate}" class="form-control">
             <div class="text-danger small" th:errors="*{dueDate}"></div>
         </div>
         <div class="form-check mb-3" th:if="${taskId != null}">
