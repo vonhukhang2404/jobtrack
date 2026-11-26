@@ -24,6 +24,35 @@
         <a th:href="@{/shifts}" class="alert-link fw-bold" th:text="#{dash.conflictLink}">シフトを確認する</a>
     </div>
 
+    <!-- よく使う機能（アイコンのタイル） -->
+    <section class="jt-quick" aria-labelledby="h-quick">
+        <h2 id="h-quick" class="visually-hidden" th:text="#{dash.quick.title}">よく使う機能</h2>
+        <a class="jt-quick-item" th:href="@{/companies/new}">
+            <span class="jt-quick-ico"><svg th:replace="~{fragments/icons :: icon('company')}"></svg></span>
+            <span><strong th:text="#{dash.quick.company}">企業を登録</strong><small th:text="#{dash.quick.companyText}">説明</small></span>
+        </a>
+        <a class="jt-quick-item" th:href="@{/applications/new}">
+            <span class="jt-quick-ico"><svg th:replace="~{fragments/icons :: icon('application')}"></svg></span>
+            <span><strong th:text="#{dash.quick.application}">応募を登録</strong><small th:text="#{dash.quick.applicationText}">説明</small></span>
+        </a>
+        <a class="jt-quick-item" th:href="@{/interviews/new}">
+            <span class="jt-quick-ico"><svg th:replace="~{fragments/icons :: icon('interview')}"></svg></span>
+            <span><strong th:text="#{dash.quick.interview}">面接を登録</strong><small th:text="#{dash.quick.interviewText}">説明</small></span>
+        </a>
+        <a class="jt-quick-item" th:href="@{/shifts/new}">
+            <span class="jt-quick-ico"><svg th:replace="~{fragments/icons :: icon('shift')}"></svg></span>
+            <span><strong th:text="#{dash.quick.shift}">シフトを登録</strong><small th:text="#{dash.quick.shiftText}">説明</small></span>
+        </a>
+        <a class="jt-quick-item jt-quick-ai" th:href="@{/imports}">
+            <span class="jt-quick-ico"><svg th:replace="~{fragments/icons :: icon('ai')}"></svg></span>
+            <span><strong th:text="#{dash.quick.import}">資料をAIで取り込む</strong><small th:text="#{dash.quick.importText}">説明</small></span>
+        </a>
+        <a class="jt-quick-item" th:href="@{/calendar.ics}">
+            <span class="jt-quick-ico"><svg th:replace="~{fragments/icons :: icon('calendar')}"></svg></span>
+            <span><strong th:text="#{dash.quick.calendar}">カレンダーに追加</strong><small th:text="#{dash.quick.calendarText}">説明</small></span>
+        </a>
+    </section>
+
     <!-- 1. 件数のサマリー -->
     <section class="jt-kpis" th:attr="aria-label=#{dash.summary}">
         <a th:href="@{/companies}" class="jt-kpi">

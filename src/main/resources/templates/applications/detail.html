@@ -56,14 +56,17 @@
         <h2 id="h-ai" class="jt-section-title" th:text="#{application.aiTools}">AIで準備する</h2>
         <div class="jt-ai-grid">
             <a class="jt-box jt-ai-card" th:href="@{/applications/{id}/ai-summary(id=${jobApplication.id})}">
+                <span class="jt-quick-ico"><svg th:replace="~{fragments/icons :: icon('book')}"></svg></span>
                 <strong th:text="#{ai.summary.title}">求人票の解説</strong>
                 <span class="small text-muted" th:text="#{ai.summary.hint}">説明</span>
             </a>
             <a class="jt-box jt-ai-card" th:href="@{/applications/{id}/ai-tasks(id=${jobApplication.id})}">
+                <span class="jt-quick-ico"><svg th:replace="~{fragments/icons :: icon('flag')}"></svg></span>
                 <strong th:text="#{ai.tasks.title}">締切を抽出</strong>
                 <span class="small text-muted" th:text="#{ai.tasks.hint}">説明</span>
             </a>
             <a class="jt-box jt-ai-card" th:href="@{/applications/{id}/ai-questions(id=${jobApplication.id})}">
+                <span class="jt-quick-ico"><svg th:replace="~{fragments/icons :: icon('question')}"></svg></span>
                 <strong th:text="#{ai.questions.title}">想定質問</strong>
                 <span class="small text-muted" th:text="#{ai.questions.hint}">説明</span>
             </a>

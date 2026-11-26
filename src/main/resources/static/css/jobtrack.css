@@ -108,15 +108,38 @@ h1, h2, .h1, .h2, .h3, .h4, .jt-head {
 
 /* ---------- ヘッダー（藍） ---------- */
 .jt-header { background: var(--jt-header-bg); color: var(--jt-header-text); margin-bottom: 2rem; }
-.jt-header .container { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.5rem; min-height: 64px; }
+.jt-header > .container { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1.5rem; min-height: 64px; }
+
+/* ---------- 機能のタブ（航空会社のサイトのような、アイコン付きの大きなタブ） ---------- */
+.jt-tabs-wrap { padding-top: .25rem; }
+.jt-tabs { display: flex; gap: 4px; margin: 0 auto; padding-bottom: 0; list-style: none;
+    overflow-x: auto; scrollbar-width: none; }
+.jt-tabs::-webkit-scrollbar { display: none; }
+.jt-tabs li { flex: 1 1 0; min-width: 0; }
+.jt-tabs a { display: flex; align-items: center; justify-content: center; gap: .5rem; height: 52px; padding: 0 .6rem;
+    border-radius: 10px 10px 0 0; background: rgba(255, 255, 255, .10); color: var(--jt-header-muted);
+    font-size: .9rem; font-weight: 500; text-decoration: none; white-space: nowrap; transition: background-color .15s, color .15s; }
+.jt-tabs a:hover { background: rgba(255, 255, 255, .2); color: var(--jt-header-text); }
+.jt-tabs a.active { background: var(--bs-body-bg); color: var(--jt-ai); font-weight: 700; box-shadow: inset 0 3px 0 var(--jt-shu); }
+.jt-tabs .jt-ico { width: 20px; height: 20px; flex: none; }
+.jt-tabs a:focus-visible { outline: 2px solid var(--jt-header-text); outline-offset: -4px; }
+
+/* ---------- よく使う機能（アイコンのタイル） ---------- */
+.jt-quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; margin-bottom: 1.5rem; }
+.jt-quick-item { display: flex; align-items: center; gap: .85rem; padding: .95rem 1.1rem; background: var(--jt-surface);
+    border: 1px solid var(--bs-border-color); border-radius: 10px; color: inherit; text-decoration: none;
+    transition: transform .12s, box-shadow .12s, border-color .12s; }
+.jt-quick-item:hover { color: inherit; border-color: var(--jt-ai); box-shadow: 0 6px 18px rgba(0, 0, 0, .08); transform: translateY(-1px); }
+.jt-quick-item strong { display: block; font-size: .95rem; }
+.jt-quick-item small { display: block; margin-top: .1rem; font-size: .78rem; color: var(--bs-secondary-color); }
+.jt-quick-ico { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px;
+    border-radius: 12px; background: var(--bs-primary-bg-subtle); color: var(--jt-ai); }
+.jt-quick-ai .jt-quick-ico { background: var(--bs-danger-bg-subtle); color: var(--jt-shu-text); }
+.jt-ai-card .jt-quick-ico { margin-bottom: .35rem; }
+@media (prefers-reduced-motion: reduce) { .jt-quick-item { transition: none; } .jt-quick-item:hover { transform: none; } }
 .jt-brand { font-family: 'Shippori Mincho', serif; font-weight: 700; font-size: 1.375rem; letter-spacing: .04em;
             color: var(--jt-header-text) !important; text-decoration: none; }
 .jt-brand span { color: var(--jt-shu); }
-.jt-nav { display: flex; flex-wrap: wrap; gap: 2px; flex: 1; margin: 0; padding: 0; list-style: none; }
-.jt-nav a { display: block; padding: .65rem .75rem; font-size: .875rem; color: var(--jt-header-muted);
-            text-decoration: none; border-bottom: 2px solid transparent; }
-.jt-nav a:hover { color: var(--jt-header-text); }
-.jt-nav a.active { color: var(--jt-header-text); border-bottom-color: var(--jt-shu); }
 .jt-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .5rem 0; }
 .jt-seg { display: inline-flex; border: 1px solid var(--jt-header-ctrl); border-radius: 4px; overflow: hidden; }
 .jt-seg a { min-width: 40px; min-height: 36px; display: inline-flex; align-items: center; justify-content: center;
@@ -250,34 +273,26 @@ html:not([data-jt-theme]) .jt-next-matcha,
     --jt-header-text: var(--bs-body-color); --jt-header-bg: var(--bs-body-bg); }
 
 /* ---------- レスポンシブ ---------- */
-.jt-nav a { white-space: nowrap; padding-left: .6rem; padding-right: .6rem; }
-/* ベトナム語はメニューの文字が長いので、すき間を少しつめる */
-html[lang="vi"] .jt-nav a { padding-left: .45rem; padding-right: .45rem; }
 @media (max-width: 1399.98px) {
     .jt-user { display: none; }   /* 幅が狭いときはメールアドレスを隠してメニューを1行に */
     /* 「使い方」はアイコンだけ（文言は読み上げ用に残す） */
     .jt-ghost .jt-label-xl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
-/* メニューは折り返さない（言語によって文字の長さが違っても 2 段にならない） */
-.jt-header nav { min-width: 0; }
-.jt-nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-.jt-nav::-webkit-scrollbar { display: none; }
-@media (max-width: 1199.98px) {
-    /* 横に入りきらない幅では、メニューをロゴの下の 2 行目に置く */
-    .jt-header nav { order: 3; flex: 0 0 100% !important; }
-    .jt-header .container { row-gap: 0; }
-    .jt-tools { margin-left: auto; }
-}
 @media (max-width: 991.98px) {
     .jt-header { margin-bottom: 1.25rem; }
-    .jt-header .container { gap: 0 .75rem; padding-top: .35rem; }
+    .jt-header > .container { gap: 0 .75rem; padding-top: .35rem; }
     .jt-tools { margin-left: auto; padding: .35rem 0; }
-    /* メニューは2行目に。横スクロールで1行に収める */
-    .jt-header nav { order: 3; flex: 0 0 100% !important; min-width: 0; }
-    .jt-nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -.25rem; }
-    .jt-nav::-webkit-scrollbar { display: none; }
+}
+@media (max-width: 991.98px) {
+    .jt-quick { grid-template-columns: 1fr 1fr; }
+    .jt-tabs li { flex: 1 0 84px; }
+    .jt-tabs a { flex-direction: column; gap: 2px; height: 58px; font-size: .72rem; padding: 0 .35rem; }
+    .jt-tabs .jt-ico { width: 22px; height: 22px; }
 }
 @media (max-width: 575.98px) {
+    .jt-quick { grid-template-columns: 1fr 1fr; gap: .5rem; }
+    .jt-quick-item { flex-direction: column; align-items: flex-start; gap: .5rem; padding: .8rem; }
+    .jt-quick-item small { display: none; }
     .jt-page-head h1 { font-size: 1.6rem; }
     .jt-kpi { border-right: 0; border-bottom: 1px solid var(--jt-divider); }
     .jt-brand { font-size: 1.2rem; }

@@ -51,17 +51,6 @@
     <div class="container">
         <a class="jt-brand" th:href="@{/}">JobTrack<span>.</span></a>
 
-        <nav style="flex: 1" th:attr="aria-label=#{nav.menu}" sec:authorize="isAuthenticated()">
-            <ul class="jt-nav">
-                <li><a th:href="@{/}" th:classappend="${currentPath == '/'} ? 'active'" th:text="#{nav.dashboard}">ダッシュボード</a></li>
-                <li><a th:href="@{/companies}" th:classappend="${currentPath != null and currentPath.startsWith('/companies')} ? 'active'" th:text="#{nav.companies}">企業一覧</a></li>
-                <li><a th:href="@{/applications}" th:classappend="${currentPath != null and currentPath.startsWith('/applications')} ? 'active'" th:text="#{nav.applications}">応募一覧</a></li>
-                <li><a th:href="@{/interviews}" th:classappend="${currentPath != null and currentPath.startsWith('/interviews')} ? 'active'" th:text="#{nav.interviews}">面接</a></li>
-                <li><a th:href="@{/tasks}" th:classappend="${currentPath != null and currentPath.startsWith('/tasks')} ? 'active'" th:text="#{nav.tasks}">タスク</a></li>
-                <li><a th:href="@{/shifts}" th:classappend="${currentPath != null and currentPath.startsWith('/shifts')} ? 'active'" th:text="#{nav.shifts}">シフト</a></li>
-                <li><a th:href="@{/imports}" th:classappend="${currentPath != null and currentPath.startsWith('/imports')} ? 'active'" th:text="#{nav.imports}">取り込み</a></li>
-            </ul>
-        </nav>
 
         <div class="jt-tools">
             <div th:replace="~{fragments/header :: langTheme}"></div>
@@ -84,6 +73,26 @@
             </form>
         </div>
     </div>
+
+    <!-- 機能のタブ（アイコン＋文字）。今いる画面のタブは、下のページとつながって見える -->
+    <nav class="jt-tabs-wrap" th:attr="aria-label=#{nav.menu}" sec:authorize="isAuthenticated()">
+        <ul class="container jt-tabs">
+            <li><a th:href="@{/}" th:classappend="${currentPath == '/'} ? 'active'" th:attr="aria-current=${currentPath == '/'} ? 'page'">
+                <svg th:replace="~{fragments/icons :: icon('home')}"></svg><span th:text="#{nav.dashboard}">ダッシュボード</span></a></li>
+            <li><a th:href="@{/companies}" th:with="on=${currentPath != null and currentPath.startsWith('/companies')}" th:classappend="${on} ? 'active'" th:attr="aria-current=${on} ? 'page'">
+                <svg th:replace="~{fragments/icons :: icon('company')}"></svg><span th:text="#{nav.companies}">企業一覧</span></a></li>
+            <li><a th:href="@{/applications}" th:with="on=${currentPath != null and currentPath.startsWith('/applications')}" th:classappend="${on} ? 'active'" th:attr="aria-current=${on} ? 'page'">
+                <svg th:replace="~{fragments/icons :: icon('application')}"></svg><span th:text="#{nav.applications}">応募一覧</span></a></li>
+            <li><a th:href="@{/interviews}" th:with="on=${currentPath != null and currentPath.startsWith('/interviews')}" th:classappend="${on} ? 'active'" th:attr="aria-current=${on} ? 'page'">
+                <svg th:replace="~{fragments/icons :: icon('interview')}"></svg><span th:text="#{nav.interviews}">面接</span></a></li>
+            <li><a th:href="@{/tasks}" th:with="on=${currentPath != null and currentPath.startsWith('/tasks')}" th:classappend="${on} ? 'active'" th:attr="aria-current=${on} ? 'page'">
+                <svg th:replace="~{fragments/icons :: icon('task')}"></svg><span th:text="#{nav.tasks}">タスク</span></a></li>
+            <li><a th:href="@{/shifts}" th:with="on=${currentPath != null and currentPath.startsWith('/shifts')}" th:classappend="${on} ? 'active'" th:attr="aria-current=${on} ? 'page'">
+                <svg th:replace="~{fragments/icons :: icon('shift')}"></svg><span th:text="#{nav.shifts}">シフト</span></a></li>
+            <li><a th:href="@{/imports}" th:with="on=${currentPath != null and currentPath.startsWith('/imports')}" th:classappend="${on} ? 'active'" th:attr="aria-current=${on} ? 'page'">
+                <svg th:replace="~{fragments/icons :: icon('import')}"></svg><span th:text="#{nav.imports}">取り込み</span></a></li>
+        </ul>
+    </nav>
 
     <!-- 登録・更新・削除のあとの通知（トースト）。画面の読み上げソフトにも伝える -->
     <div class="jt-toast" role="status" aria-live="polite" th:if="${message != null or messageKey != null}">
