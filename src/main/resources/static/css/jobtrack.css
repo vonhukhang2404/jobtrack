@@ -251,10 +251,22 @@ html:not([data-jt-theme]) .jt-next-matcha,
 
 /* ---------- レスポンシブ ---------- */
 .jt-nav a { white-space: nowrap; padding-left: .6rem; padding-right: .6rem; }
+/* ベトナム語はメニューの文字が長いので、すき間を少しつめる */
+html[lang="vi"] .jt-nav a { padding-left: .45rem; padding-right: .45rem; }
 @media (max-width: 1399.98px) {
     .jt-user { display: none; }   /* 幅が狭いときはメールアドレスを隠してメニューを1行に */
     /* 「使い方」はアイコンだけ（文言は読み上げ用に残す） */
     .jt-ghost .jt-label-xl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+/* メニューは折り返さない（言語によって文字の長さが違っても 2 段にならない） */
+.jt-header nav { min-width: 0; }
+.jt-nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.jt-nav::-webkit-scrollbar { display: none; }
+@media (max-width: 1199.98px) {
+    /* 横に入りきらない幅では、メニューをロゴの下の 2 行目に置く */
+    .jt-header nav { order: 3; flex: 0 0 100% !important; }
+    .jt-header .container { row-gap: 0; }
+    .jt-tools { margin-left: auto; }
 }
 @media (max-width: 991.98px) {
     .jt-header { margin-bottom: 1.25rem; }
