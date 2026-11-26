@@ -72,7 +72,8 @@ class AccountWebTest {
     @DisplayName("登録 → 確認メールのリンク → 確認済み。リンクは1回だけ")
     void registerAndVerify() throws Exception {
         mvc.perform(post("/register").with(csrf())
-                        .param("name", "テスト").param("email", "  WebTest@Example.com ").param("password", "password-123"))
+                        .param("name", "テスト").param("email", "  WebTest@Example.com ").param("password", "password-123")
+                        .param("confirmPassword", "password-123"))
                 .andExpect(redirectedUrl("/login?verifySent"));
 
         var user = userRepository.findByEmail("webtest@example.com").orElseThrow();   // 小文字・空白なしで保存
@@ -86,6 +87,18 @@ class AccountWebTest {
         mvc.perform(get("/verify").param("token", m.group(1))).andExpect(redirectedUrl("/login?verified"));
         assertThat(userRepository.findByEmail("webtest@example.com").orElseThrow().isEmailVerified()).isTrue();
         mvc.perform(get("/verify").param("token", m.group(1))).andExpect(redirectedUrl("/login?verifyInvalid"));
+    }
+
+    @Test
+    @DisplayName("登録：確認用のパスワードが違うと登録しない")
+    void registerRejectsMismatchedPassword() throws Exception {
+        mvc.perform(post("/register").with(csrf())
+                        .param("name", "テスト").param("email", "mismatch@example.com")
+                        .param("password", "password-123").param("confirmPassword", "password-124"))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeHasFieldErrors("registerForm", "confirmPassword"));
+        assertThat(userRepository.findByEmail("mismatch@example.com")).isEmpty();
+        org.mockito.Mockito.verifyNoInteractions(mailService);
     }
 
     @Test

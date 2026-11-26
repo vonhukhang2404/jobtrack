@@ -52,6 +52,10 @@ public class RegisterController {
             result.rejectValue("email", "valid.email.duplicate");
         }
 
+        if (!registerForm.confirmMatches()) {
+            result.rejectValue("confirmPassword", "valid.password.mismatch");
+        }
+
         if (result.hasErrors()) {
             return "register";
         }

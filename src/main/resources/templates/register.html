@@ -30,6 +30,11 @@
                 <input type="password" th:field="*{password}" class="form-control" autocomplete="new-password">
                 <div class="text-danger small" th:errors="*{password}"></div>
             </div>
+            <div class="mb-3">
+                <label class="form-label" th:for="confirmPassword" th:text="#{register.confirmPassword}">パスワード（確認）</label>
+                <input type="password" th:field="*{confirmPassword}" class="form-control" autocomplete="new-password">
+                <div class="text-danger small" th:errors="*{confirmPassword}"></div>
+            </div>
             <button type="submit" class="btn btn-primary w-100 py-2" th:text="#{register.submit}">登録</button>
         </form>
     </div>

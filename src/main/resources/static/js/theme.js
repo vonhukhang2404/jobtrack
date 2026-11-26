@@ -1,27 +1,28 @@
 // JobTrack の画面の小さな動き（ライブラリなし）
-//   1. ライト / ダークの切り替え（localStorage に保存）
+//   1. テーマの切り替え：白 → 抹茶ラテ → 墨（localStorage に保存）
 //   2. 言語切り替えのリンクで、今の URL のパラメータを残す（例：パスワード再設定の token）
 //   3. 削除などの確認：ブラウザの confirm() ではなく、画面の言語・デザインに合わせたダイアログ
 //   4. 送信中の表示：<form data-loading> のボタンを押せなくして、くるくるを出す（AI は数秒〜数十秒かかる）
 //   5. お試し用アカウントの入力ボタン、6. 通知（トースト）を数秒で消す
 (function () {
-    // ---------- 1. テーマ ----------
+    // ---------- 1. テーマ（白 → 抹茶ラテ → 墨 → 白 …）----------
+    var THEMES = ['light', 'matcha', 'dark'];
+
     function current() {
-        return document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light';
+        var t = document.documentElement.getAttribute('data-jt-theme');
+        return THEMES.indexOf(t) >= 0 ? t : 'light';
     }
 
     function apply(theme) {
-        document.documentElement.setAttribute('data-bs-theme', theme);
+        document.documentElement.setAttribute('data-bs-theme', theme === 'dark' ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-jt-theme', theme);
         try { localStorage.setItem('jt-theme', theme); } catch (e) { /* 保存できなくても表示は切り替える */ }
-        document.querySelectorAll('[data-jt-theme-toggle]').forEach(function (btn) {
-            btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
-        });
     }
 
     document.addEventListener('click', function (e) {
         var btn = e.target.closest('[data-jt-theme-toggle]');
         if (btn) {
-            apply(current() === 'dark' ? 'light' : 'dark');
+            apply(THEMES[(THEMES.indexOf(current()) + 1) % THEMES.length]);
             return;
         }
         // ---------- 5. お試し用アカウント ----------

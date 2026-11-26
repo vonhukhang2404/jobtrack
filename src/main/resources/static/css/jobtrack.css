@@ -130,7 +130,12 @@ h1, h2, .h1, .h2, .h3, .h4, .jt-head {
 .jt-user { font-size: .8125rem; color: var(--jt-header-muted); }
 /* テーマ切替ボタン：今のテーマに合わせてアイコン・文言を出し分け */
 .jt-icon-text { display: inline-flex; align-items: center; gap: .4rem; }
-[data-bs-theme="dark"] .jt-only-light, [data-bs-theme="light"] .jt-only-dark { display: none !important; }
+/* テーマのボタン：今のテーマの「次」だけを表示（白 → 抹茶ラテ → 墨） */
+.jt-next-matcha, .jt-next-dark, .jt-next-light { display: none !important; }
+html:not([data-jt-theme]) .jt-next-matcha,
+[data-jt-theme="light"] .jt-next-matcha,
+[data-jt-theme="matcha"] .jt-next-dark,
+[data-jt-theme="dark"] .jt-next-light { display: inline-flex !important; }
 
 /* ---------- ページ見出し ---------- */
 .jt-page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem;
@@ -360,3 +365,46 @@ h1, h2, .h1, .h2, .h3, .h4, .jt-head {
 }
 .jt-guide .jt-section-title { justify-content: flex-start; align-items: center; }
 .jt-demo code { color: var(--bs-body-color); word-break: break-all; }
+
+/* =====================================================================
+   抹茶ラテ（ライトの一種：data-bs-theme="light" + data-jt-theme="matcha"）
+   背景はミルクを入れた抹茶の淡い緑、ヘッダーとボタンは濃い抹茶色。朱のアクセントはそのまま。
+   ===================================================================== */
+[data-jt-theme="matcha"] {
+    --jt-ai: #3E5B34;            /* 濃茶 */
+    --jt-ai-hover: #324A2A;
+    --jt-shu-text: #8A3423;
+    --jt-surface: #FAFBF4;       /* ミルク */
+    --jt-divider: #DCE4CB;
+    --jt-bar-track: #DFE6CF;
+    --jt-bar-on: #3E5B34;
+    --jt-bar-off: #9DAA87;
+    --jt-header-bg: #3E5B34;
+    --jt-header-text: #F6F8EE;
+    --jt-header-muted: #DCE7CF;
+    --jt-header-ctrl: #6F8A60;
+    --jt-alert-border: #E3C7B9;
+
+    --bs-body-bg: #E9EFDB;       /* 抹茶ラテ */
+    --bs-body-bg-rgb: 233, 239, 219;
+    --bs-body-color: #1E2619;
+    --bs-body-color-rgb: 30, 38, 25;
+    --bs-secondary-color: #4F5B45;
+    --bs-tertiary-bg: #E1E9D0;
+    --bs-border-color: #C9D5B3;
+    --bs-primary: #3E5B34;
+    --bs-primary-rgb: 62, 91, 52;
+    --bs-primary-text-emphasis: #324A2A;
+    --bs-primary-bg-subtle: #DDE8D2;
+    --bs-primary-border-subtle: #B5C8A6;
+    --bs-link-color: #3E5B34;
+    --bs-link-color-rgb: 62, 91, 52;
+    --bs-link-hover-color: #2A3F24;
+    --bs-link-hover-color-rgb: 42, 63, 36;
+    --bs-focus-ring-color: rgba(62, 91, 52, .3);
+
+    --jt-badge-todo-bg: #E2E8D4;     --jt-badge-todo-fg: #3D4733;
+    --jt-badge-progress-bg: #D7E4CE; --jt-badge-progress-fg: #2F4A27;
+    --jt-badge-offer-bg: #F3E7C8;    --jt-badge-offer-fg: #6A4E10;
+    --jt-badge-closed-bg: #F1E2DC;   --jt-badge-closed-fg: #8A3423;
+}

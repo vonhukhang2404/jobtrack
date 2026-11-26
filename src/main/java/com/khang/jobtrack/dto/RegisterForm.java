@@ -19,6 +19,21 @@ public class RegisterForm {
     @Size(min = 8, max = 72, message = "{valid.password.size}")
     private String password;
 
+    /** 確認用にもう一度入力したパスワード（打ち間違いでログインできなくなるのを防ぐ） */
+    private String confirmPassword;
+
+    public boolean confirmMatches() {
+        return password != null && password.equals(confirmPassword);
+    }
+
+    public String getConfirmPassword() {
+        return confirmPassword;
+    }
+
+    public void setConfirmPassword(String confirmPassword) {
+        this.confirmPassword = confirmPassword;
+    }
+
     public String getName() {
         return name;
     }
