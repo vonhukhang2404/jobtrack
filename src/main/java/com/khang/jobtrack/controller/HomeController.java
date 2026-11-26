@@ -3,6 +3,7 @@ package com.khang.jobtrack.controller;
 import com.khang.jobtrack.entity.User;
 import com.khang.jobtrack.service.DashboardService;
 import com.khang.jobtrack.service.InterviewService;
+import com.khang.jobtrack.service.OnboardingService;
 import com.khang.jobtrack.service.ShiftService;
 import com.khang.jobtrack.service.UserService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -25,9 +26,12 @@ public class HomeController {
     private final DashboardService dashboardService;
     private final InterviewService interviewService;
     private final ShiftService shiftService;
+    private final OnboardingService onboardingService;
 
     public HomeController(UserService userService, DashboardService dashboardService,
-                          InterviewService interviewService, ShiftService shiftService) {
+                          InterviewService interviewService, ShiftService shiftService,
+                          OnboardingService onboardingService) {
+        this.onboardingService = onboardingService;
         this.userService = userService;
         this.dashboardService = dashboardService;
         this.interviewService = interviewService;
@@ -57,6 +61,7 @@ public class HomeController {
                     ChronoUnit.DAYS.between(today, upcomingInterviews.get(0).getScheduledAt().toLocalDate()));
         }
         model.addAttribute("conflictCount", shiftService.findConflicts(user).size());
+        model.addAttribute("onboarding", onboardingService.progress(user));   // はじめの一歩
 
         return "index";
     }

@@ -449,3 +449,90 @@ html:not([data-jt-theme]) .jt-next-matcha,
     --jt-badge-offer-bg: #F3E7C8;    --jt-badge-offer-fg: #6A4E10;
     --jt-badge-closed-bg: #F1E2DC;   --jt-badge-closed-fg: #8A3423;
 }
+
+/* =====================================================================
+   はじめの一歩（ステップ）・目的別ガイド
+   ===================================================================== */
+.jt-onb { padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; border-radius: 12px; }
+.jt-onb-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: .75rem 2rem; margin-bottom: 1rem; }
+.jt-onb-meter { min-width: 200px; flex: 0 1 260px; display: flex; flex-direction: column; gap: .35rem; }
+.jt-onb-meter .jt-bar span.on { transition: width .6s cubic-bezier(.2, .8, .2, 1); }
+
+.jt-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: .5rem; counter-reset: none; }
+.jt-steps li { position: relative; }
+/* ステップをつなぐ線 */
+.jt-steps li:not(:last-child)::after { content: ""; position: absolute; top: 31px; left: calc(50% + 26px); right: calc(-50% + 26px);
+    height: 2px; background: var(--bs-border-color); }
+.jt-steps li.is-done:not(:last-child)::after { background: var(--jt-ai); }
+.jt-step-link { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .2rem; padding: .5rem .25rem .75rem;
+    border-radius: 10px; color: inherit; text-decoration: none; height: 100%; transition: background-color .15s; }
+a.jt-step-link:hover { background: var(--bs-tertiary-bg); color: inherit; }
+.jt-step-dot { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px;
+    margin-bottom: .3rem; border-radius: 50%; border: 2px solid var(--bs-border-color); background: var(--jt-surface); color: var(--bs-secondary-color);
+    transition: transform .2s, background-color .2s, border-color .2s; }
+.jt-step-dot .jt-ico { width: 22px; height: 22px; }
+.jt-step-num { font-size: .7rem; font-weight: 700; letter-spacing: .08em; color: var(--bs-secondary-color); }
+.jt-step-link strong { font-size: .88rem; line-height: 1.35; }
+.jt-step-link small { font-size: .74rem; color: var(--bs-secondary-color); line-height: 1.4; }
+.is-done .jt-step-dot { background: var(--jt-ai); border-color: var(--jt-ai); color: var(--jt-surface); }
+.is-done strong { color: var(--bs-secondary-color); }
+.is-next .jt-step-dot { border-color: var(--jt-shu); color: var(--jt-shu-text); background: var(--bs-danger-bg-subtle);
+    animation: jt-pulse 2.2s ease-in-out infinite; }
+.jt-step-next { margin-top: .35rem; padding: 2px 10px; border-radius: 999px; font-size: .72rem; font-weight: 700;
+    background: var(--jt-shu); color: #FFFFFF; }
+@keyframes jt-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(192, 83, 58, .35); } 50% { box-shadow: 0 0 0 8px rgba(192, 83, 58, 0); } }
+/* 使い方のページ：番号つきで全部同じ見た目 */
+.jt-steps-guide .jt-step-dot { border-color: var(--jt-ai); color: var(--jt-ai); }
+.jt-goal-where { display: inline-flex; align-items: center; gap: .4rem; padding: 3px 10px 3px 6px; border-radius: 999px;
+    background: var(--bs-primary-bg-subtle); color: var(--jt-ai); font-weight: 600; font-size: .85rem; white-space: nowrap; }
+.jt-goal-where .jt-ico { width: 18px; height: 18px; }
+@media (max-width: 991.98px) {
+    .jt-steps { grid-template-columns: repeat(3, 1fr); row-gap: 1rem; }
+    .jt-steps li:nth-child(3n)::after { display: none; }
+}
+@media (max-width: 575.98px) {
+    /* スマホは縦に並べて、左に線 */
+    .jt-steps { grid-template-columns: 1fr; gap: 0; }
+    .jt-steps li::after { display: none; }
+    .jt-step-link { flex-direction: row; flex-wrap: wrap; align-items: center; text-align: left; column-gap: .75rem; padding: .5rem; }
+    .jt-step-dot { width: 40px; height: 40px; margin: 0; }
+    .jt-step-num { display: none; }
+    .jt-step-link strong { flex: 1; }
+    .jt-step-link small { flex-basis: 100%; padding-left: calc(40px + .75rem); margin-top: -.35rem; }
+    .jt-step-next { margin: 0; }
+}
+
+/* =====================================================================
+   アニメーション（なめらかに。動きを減らす設定の人には出さない）
+   ===================================================================== */
+/* ページの切り替え：対応ブラウザ（Chrome / Edge）では前後の画面をふわっと切り替える。ヘッダーは固定 */
+@view-transition { navigation: auto; }
+.jt-header { view-transition-name: jt-header; }
+::view-transition-old(root) { animation: jt-fade-out .16s ease-in both; }
+::view-transition-new(root) { animation: jt-fade-up .26s cubic-bezier(.2, .8, .2, 1) both; }
+/* 対応していないブラウザでは、本文だけ下からふわっと出す */
+@supports not (view-transition-name: none) {
+    main { animation: jt-fade-up .3s cubic-bezier(.2, .8, .2, 1) both; }
+}
+@keyframes jt-fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes jt-fade-out { to { opacity: 0; } }
+/* タイル・カードを少しずつ順番に表示 */
+.jt-quick-item, .jt-steps li, .jt-kpi, .jt-ai-card { animation: jt-fade-up .35s cubic-bezier(.2, .8, .2, 1) both; }
+.jt-quick-item:nth-child(2), .jt-steps li:nth-child(2), .jt-kpi:nth-child(2), .jt-ai-card:nth-child(2) { animation-delay: .04s; }
+.jt-quick-item:nth-child(3), .jt-steps li:nth-child(3), .jt-kpi:nth-child(3), .jt-ai-card:nth-child(3) { animation-delay: .08s; }
+.jt-quick-item:nth-child(4), .jt-steps li:nth-child(4), .jt-kpi:nth-child(4) { animation-delay: .12s; }
+.jt-quick-item:nth-child(5), .jt-steps li:nth-child(5) { animation-delay: .16s; }
+.jt-quick-item:nth-child(6), .jt-steps li:nth-child(6) { animation-delay: .2s; }
+/* ボタン・行・カードの変化をなめらかに */
+.btn, .jt-box, .jt-kpi, .table > tbody > tr > *, .form-control, .form-select, .jt-badge, .jt-ai-card, .jt-tabs a .jt-ico { transition: background-color .18s, border-color .18s, color .18s, box-shadow .18s, transform .18s; }
+.btn:active { transform: scale(.97); }
+.jt-tabs a:hover .jt-ico { transform: translateY(-1px); }
+.jt-ai-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 0, 0, .08); }
+/* テーマを切り替えた瞬間だけ、色をなめらかに変える（theme.js が付け外し） */
+html.jt-theme-anim, html.jt-theme-anim *, html.jt-theme-anim *::before, html.jt-theme-anim *::after {
+    transition: background-color .35s ease, color .35s ease, border-color .35s ease, fill .35s ease !important; }
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition { navigation: none; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}

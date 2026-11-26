@@ -13,7 +13,16 @@
         return THEMES.indexOf(t) >= 0 ? t : 'light';
     }
 
-    function apply(theme) {
+    var animTimer;
+
+    function apply(theme, animate) {
+        var root = document.documentElement;
+        if (animate) {
+            // 色が一瞬で変わらないように、切り替えのあいだだけ transition を付ける
+            root.classList.add('jt-theme-anim');
+            clearTimeout(animTimer);
+            animTimer = setTimeout(function () { root.classList.remove('jt-theme-anim'); }, 450);
+        }
         document.documentElement.setAttribute('data-bs-theme', theme === 'dark' ? 'dark' : 'light');
         document.documentElement.setAttribute('data-jt-theme', theme);
         try { localStorage.setItem('jt-theme', theme); } catch (e) { /* 保存できなくても表示は切り替える */ }
@@ -22,7 +31,7 @@
     document.addEventListener('click', function (e) {
         var btn = e.target.closest('[data-jt-theme-toggle]');
         if (btn) {
-            apply(THEMES[(THEMES.indexOf(current()) + 1) % THEMES.length]);
+            apply(THEMES[(THEMES.indexOf(current()) + 1) % THEMES.length], true);
             return;
         }
         // ---------- 5. お試し用アカウント ----------

@@ -24,6 +24,37 @@
         <a th:href="@{/shifts}" class="alert-link fw-bold" th:text="#{dash.conflictLink}">シフトを確認する</a>
     </div>
 
+    <!-- はじめの一歩：おすすめの順番と、終わった手順のチェック（全部終わったら表示しない） -->
+    <section class="jt-onb jt-box" th:if="${onboarding != null and !onboarding.complete}" aria-labelledby="h-onb">
+        <div class="jt-onb-head">
+            <div>
+                <h2 id="h-onb" class="jt-section-title mb-1" th:text="#{onb.title}">はじめの一歩</h2>
+                <p class="small text-muted mb-0" th:text="#{onb.lead}">上から順に進めると、すべての機能が使えます。</p>
+            </div>
+            <div class="jt-onb-meter">
+                <span class="small fw-bold" th:text="#{onb.progress(${onboarding.doneCount}, ${onboarding.steps.size()})}">2 / 6 完了</span>
+                <div class="jt-bar jt-bar-block" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+                     th:attr="aria-valuenow=${onboarding.percent()}"><span class="on" th:style="'width:' + ${onboarding.percent()} + '%'"></span></div>
+            </div>
+        </div>
+        <ol class="jt-steps">
+            <li th:each="st, it : ${onboarding.steps}"
+                th:classappend="${st.done} ? 'is-done' : (${onboarding.next != null and onboarding.next.key == st.key} ? 'is-next')">
+                <a th:href="@{${st.href}}" class="jt-step-link">
+                    <span class="jt-step-dot">
+                        <svg th:if="${st.done}" class="jt-ico" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 12.5 4 4 8-9"/></svg>
+                        <th:block th:unless="${st.done}"><svg th:replace="~{fragments/icons :: icon(${st.icon})}"></svg></th:block>
+                    </span>
+                    <span class="jt-step-num" th:text="${it.count}">1</span>
+                    <strong th:text="${#messages.msg('onb.step.' + st.key)}">企業を登録</strong>
+                    <small th:text="${#messages.msg('onb.step.' + st.key + 'Text')}">説明</small>
+                    <span class="jt-step-next" th:if="${onboarding.next != null and onboarding.next.key == st.key}" th:text="#{onb.next}">次はこれ →</span>
+                    <span class="visually-hidden" th:if="${st.done}" th:text="#{onb.done}">完了</span>
+                </a>
+            </li>
+        </ol>
+    </section>
+
     <!-- よく使う機能（アイコンのタイル） -->
     <section class="jt-quick" aria-labelledby="h-quick">
         <h2 id="h-quick" class="visually-hidden" th:text="#{dash.quick.title}">よく使う機能</h2>
