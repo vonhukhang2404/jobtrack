@@ -48,8 +48,8 @@
             <tr th:each="c : ${companies}">
                 <td class="fw-medium" th:text="${c.name}" th:attr="data-label=#{field.companyName}">企業名</td>
                 <td th:text="${c.industry}" th:attr="data-label=#{field.industry}">業界</td>
-                <td th:attr="data-label='URL'"><a th:if="${c.safeUrl}" th:href="${c.safeUrl}" th:text="${c.safeUrl}" target="_blank" rel="noopener noreferrer">URL</a></td>
-                <td th:text="${c.memo}" style="white-space: pre-wrap;" th:attr="data-label=#{field.memo}">メモ</td>
+                <td th:attr="data-label='URL'"><a th:if="${c.safeUrl}" class="jt-ellipsis" th:href="${c.safeUrl}" th:text="${c.safeUrl}" th:title="${c.safeUrl}" target="_blank" rel="noopener noreferrer">URL</a></td>
+                <td th:attr="data-label=#{field.memo}"><span class="jt-clamp" th:if="${c.memo != null}" th:text="${c.memo}" th:title="${c.memo}">メモ</span></td>
                 <td class="jt-actions text-nowrap" th:attr="data-label=#{common.actions}">
                     <a th:href="@{/companies/{id}/edit(id=${c.id})}" class="btn btn-sm btn-outline-secondary" th:text="#{common.edit}">編集</a>
                     <form th:action="@{/companies/{id}/delete(id=${c.id})}" method="post" class="d-inline"

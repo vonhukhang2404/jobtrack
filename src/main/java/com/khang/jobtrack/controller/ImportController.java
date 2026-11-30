@@ -1,5 +1,6 @@
 package com.khang.jobtrack.controller;
 
+import com.khang.jobtrack.validation.InputLimits;
 import com.khang.jobtrack.ai.AiException;
 import com.khang.jobtrack.dto.CompanyImportForm;
 import com.khang.jobtrack.entity.User;
@@ -121,6 +122,15 @@ public class ImportController {
             }
             if (item.getTaskTitle() != null && item.getTaskTitle().length() > 100) {
                 bindingResult.rejectValue("items[" + i + "].taskTitle", "valid.max100");
+            }
+            if (!InputLimits.inRange(item.getEventDate())) {
+                bindingResult.rejectValue("items[" + i + "].eventDate", "valid.date.range");
+            }
+            if (item.getMemo() != null && item.getMemo().length() > InputLimits.MEMO) {
+                bindingResult.rejectValue("items[" + i + "].memo", "valid.max2000");
+            }
+            if (item.getJdText() != null && item.getJdText().length() > InputLimits.JD_TEXT) {
+                bindingResult.rejectValue("items[" + i + "].jdText", "valid.max20000");
             }
         }
         if (!anySelected) {

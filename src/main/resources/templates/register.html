@@ -15,22 +15,22 @@
         <form th:action="@{/register}" th:object="${registerForm}" method="post">
             <div class="mb-3">
                 <label class="form-label" th:for="name" th:text="#{field.name}">名前</label>
-                <input type="text" th:errorclass="is-invalid" th:field="*{name}" class="form-control" autocomplete="name">
+                <input type="text" th:errorclass="is-invalid" th:field="*{name}" maxlength="50" class="form-control" autocomplete="name">
                 <div class="text-danger small" th:errors="*{name}"></div>
             </div>
             <div class="mb-3">
                 <label class="form-label" th:for="email" th:text="#{field.email}">メールアドレス</label>
-                <input type="email" th:errorclass="is-invalid" th:field="*{email}" class="form-control" autocomplete="email">
+                <input type="email" th:errorclass="is-invalid" th:field="*{email}" maxlength="254" class="form-control" autocomplete="email">
                 <div class="text-danger small" th:errors="*{email}"></div>
             </div>
             <div class="mb-3">
                 <label class="form-label" th:for="password" th:text="#{register.password}">パスワード（8文字以上）</label>
-                <input type="password" th:errorclass="is-invalid" th:field="*{password}" class="form-control" autocomplete="new-password">
+                <input type="password" th:errorclass="is-invalid" th:field="*{password}" maxlength="72" class="form-control" autocomplete="new-password">
                 <div class="text-danger small" th:errors="*{password}"></div>
             </div>
             <div class="mb-3">
                 <label class="form-label" th:for="confirmPassword" th:text="#{register.confirmPassword}">パスワード（確認）</label>
-                <input type="password" th:errorclass="is-invalid" th:field="*{confirmPassword}" class="form-control" autocomplete="new-password">
+                <input type="password" th:errorclass="is-invalid" th:field="*{confirmPassword}" maxlength="72" class="form-control" autocomplete="new-password">
                 <div class="text-danger small" th:errors="*{confirmPassword}"></div>
             </div>
             <button type="submit" class="btn btn-primary w-100 py-2" th:text="#{register.submit}">登録</button>

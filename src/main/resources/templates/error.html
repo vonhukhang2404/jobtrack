@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<!-- 共通のエラー画面。Spring Boot は error/404.html → error/4xx.html → この error.html の順に探す -->
+<html lang="ja" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{error.title} + ' | JobTrack'">エラー | JobTrack</title>
+    <th:block th:replace="~{fragments/header :: assets}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments/header :: navbar}"></header>
+<main class="container text-center py-5" style="max-width: 600px;">
+    <p class="jt-head display-4 jt-ai-text" th:text="${status}">500</p>
+    <!-- 400番台（入力・URL がおかしい）とサーバーのエラーで文言を分ける -->
+    <th:block th:if="${status != null and status >= 400 and status < 500}">
+        <h1 class="h4" th:text="#{error.bad}">入力内容またはURLが正しくありません。</h1>
+        <p class="text-muted" th:text="#{error.badRetry}">前の画面に戻って、もう一度お試しください。</p>
+    </th:block>
+    <th:block th:unless="${status != null and status >= 400 and status < 500}">
+        <h1 class="h4" th:text="#{error.text}">エラーが発生しました。</h1>
+        <p class="text-muted" th:text="#{error.retry}">しばらくしてから再度お試しください。</p>
+    </th:block>
+    <a th:href="@{/}" class="btn btn-primary" th:text="#{error.home}">トップへ戻る</a>
+</main>
+</body>
+</html>

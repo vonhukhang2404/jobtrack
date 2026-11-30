@@ -1,5 +1,7 @@
 package com.khang.jobtrack.dto;
 
+import com.khang.jobtrack.validation.InputLimits;
+import com.khang.jobtrack.validation.DateRange;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -15,13 +17,16 @@ public class ShiftForm {
 
     @NotNull(message = "{valid.startAt.required}")
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
+    @DateRange
     private LocalDateTime startAt;
 
     // 「終了が開始より後か」はControllerでチェックする
     @NotNull(message = "{valid.endAt.required}")
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
+    @DateRange
     private LocalDateTime endAt;
 
+    @Size(max = InputLimits.MEMO, message = "{valid.max2000}")
     private String memo;
 
     public String getWorkplace() {

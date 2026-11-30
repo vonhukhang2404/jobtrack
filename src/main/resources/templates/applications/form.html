@@ -27,7 +27,7 @@
         </div>
         <div class="mb-3">
             <label class="form-label" th:for="position"><span th:text="#{field.position}">職種</span> <span class="text-danger">*</span></label>
-            <input type="text" th:errorclass="is-invalid" th:field="*{position}" class="form-control">
+            <input type="text" th:errorclass="is-invalid" th:field="*{position}" maxlength="100" class="form-control">
             <div class="text-danger small" th:errors="*{position}"></div>
         </div>
         <div class="mb-3">
@@ -39,11 +39,11 @@
         </div>
         <div class="mb-3">
             <label class="form-label" th:for="appliedAt" th:text="#{field.appliedAt}">応募日</label>
-            <input type="date" th:errorclass="is-invalid" th:field="*{appliedAt}" class="form-control">
+            <input type="date" th:errorclass="is-invalid" th:field="*{appliedAt}" min="2000-01-01" max="2100-12-31" class="form-control">
         </div>
         <div class="mb-3">
             <label class="form-label" th:for="jdText" th:text="#{field.jdText}">求人票</label>
-            <textarea th:errorclass="is-invalid" th:field="*{jdText}" rows="6" class="form-control"></textarea>
+            <textarea th:errorclass="is-invalid" th:field="*{jdText}" maxlength="20000" rows="6" class="form-control"></textarea>
             <div class="text-danger small" th:errors="*{jdText}"></div>
         </div>
         <button type="submit" class="btn btn-primary px-4"

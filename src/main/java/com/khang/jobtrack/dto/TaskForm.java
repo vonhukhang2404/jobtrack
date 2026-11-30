@@ -1,5 +1,6 @@
 package com.khang.jobtrack.dto;
 
+import com.khang.jobtrack.validation.DateRange;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -18,6 +19,7 @@ public class TaskForm {
 
     @NotNull(message = "{valid.dueDate.required}")
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    @DateRange
     private LocalDate dueDate;
 
     private boolean done;

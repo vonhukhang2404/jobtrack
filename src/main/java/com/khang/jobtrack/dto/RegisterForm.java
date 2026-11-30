@@ -1,5 +1,7 @@
 package com.khang.jobtrack.dto;
 
+import com.khang.jobtrack.validation.InputLimits;
+import com.khang.jobtrack.validation.MaxBytes;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -17,6 +19,7 @@ public class RegisterForm {
 
     @NotBlank(message = "{valid.password.size}")
     @Size(min = 8, max = 72, message = "{valid.password.size}")
+    @MaxBytes(InputLimits.PASSWORD_BYTES)
     private String password;
 
     /** 確認用にもう一度入力したパスワード（打ち間違いでログインできなくなるのを防ぐ） */

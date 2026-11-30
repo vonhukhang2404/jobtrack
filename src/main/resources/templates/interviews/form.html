@@ -31,12 +31,12 @@
         <div class="row">
             <div class="col-sm-4 mb-3">
                 <label class="form-label" th:for="round"><span th:text="#{interview.roundLabel}">何次面接</span> <span class="text-danger">*</span></label>
-                <input type="number" min="1" th:errorclass="is-invalid" th:field="*{round}" class="form-control">
+                <input type="number" min="1" th:errorclass="is-invalid" th:field="*{round}" max="20" class="form-control">
                 <div class="text-danger small" th:errors="*{round}"></div>
             </div>
             <div class="col-sm-8 mb-3">
                 <label class="form-label" th:for="scheduledAt"><span th:text="#{field.datetime}">日時</span> <span class="text-danger">*</span></label>
-                <input type="datetime-local" th:errorclass="is-invalid" th:field="*{scheduledAt}" class="form-control">
+                <input type="datetime-local" th:errorclass="is-invalid" th:field="*{scheduledAt}" min="2000-01-01T00:00" max="2100-12-31T23:59" class="form-control">
                 <div class="text-danger small" th:errors="*{scheduledAt}"></div>
             </div>
         </div>
@@ -60,7 +60,7 @@
 
         <div class="mb-3">
             <label class="form-label" th:for="notes" th:text="#{interview.notesLabel}">メモ（聞かれたこと・反省点）</label>
-            <textarea th:errorclass="is-invalid" th:field="*{notes}" rows="6" class="form-control" th:placeholder="#{interview.notesPlaceholder}"></textarea>
+            <textarea th:errorclass="is-invalid" th:field="*{notes}" maxlength="2000" rows="6" class="form-control" th:placeholder="#{interview.notesPlaceholder}"></textarea>
         </div>
 
         <button type="submit" class="btn btn-primary px-4"

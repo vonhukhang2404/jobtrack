@@ -65,11 +65,11 @@
                                    th:field="*{items[__${stat.index}__].selected}" th:attr="aria-label=#{ai.tasks.register}">
                         </td>
                         <td>
-                            <input type="text" class="form-control" th:errorclass="is-invalid" th:field="*{items[__${stat.index}__].title}">
+                            <input type="text" class="form-control" th:errorclass="is-invalid" th:field="*{items[__${stat.index}__].title}" maxlength="100">
                             <div class="text-danger small" th:errors="*{items[__${stat.index}__].title}"></div>
                         </td>
                         <td>
-                            <input type="date" class="form-control" th:errorclass="is-invalid" th:field="*{items[__${stat.index}__].dueDate}">
+                            <input type="date" class="form-control" th:errorclass="is-invalid" th:field="*{items[__${stat.index}__].dueDate}" min="2000-01-01" max="2100-12-31">
                             <div class="text-danger small" th:errors="*{items[__${stat.index}__].dueDate}"></div>
                         </td>
                     </tr>

@@ -25,7 +25,8 @@
                 <div class="mb-3">
                     <label class="form-label" for="file" th:text="#{import.file}">ファイル（.docx / .txt、5MBまで）</label>
                     <div class="jt-file">
-                        <input type="file" id="file" name="file" class="jt-file-input" accept=".docx,.txt" data-jt-file>
+                        <input type="file" id="file" name="file" class="jt-file-input" accept=".docx,.txt" data-jt-file
+                               data-max-bytes="5242880" th:attr="data-too-big=#{import.error.tooLargeHint}">
                         <label for="file" class="btn btn-outline-primary btn-sm" th:text="#{import.choose}">ファイルを選ぶ</label>
                         <span class="jt-file-name small" th:text="#{import.noFile}">選択されていません</span>
                     </div>
@@ -67,17 +68,17 @@
                 <div class="row g-2">
                     <div class="col-md-5">
                         <label class="form-label small" th:for="${'items' + stat.index + '.name'}" th:text="#{field.companyName}">企業名</label>
-                        <input type="text" class="form-control form-control-sm" th:errorclass="is-invalid" th:field="*{items[__${stat.index}__].name}">
+                        <input type="text" class="form-control form-control-sm" th:errorclass="is-invalid" th:field="*{items[__${stat.index}__].name}" maxlength="100">
                         <div class="text-danger small" th:errors="*{items[__${stat.index}__].name}"></div>
                     </div>
                     <div class="col-md-3">
                         <label class="form-label small" th:for="${'items' + stat.index + '.industry'}" th:text="#{field.industry}">業界</label>
-                        <input type="text" class="form-control form-control-sm" th:errorclass="is-invalid" th:field="*{items[__${stat.index}__].industry}">
+                        <input type="text" class="form-control form-control-sm" th:errorclass="is-invalid" th:field="*{items[__${stat.index}__].industry}" maxlength="50">
                         <div class="text-danger small" th:errors="*{items[__${stat.index}__].industry}"></div>
                     </div>
                     <div class="col-md-4">
                         <label class="form-label small" th:for="${'items' + stat.index + '.position'}" th:text="#{import.position}">職種（応募）</label>
-                        <input type="text" class="form-control form-control-sm" th:errorclass="is-invalid" th:field="*{items[__${stat.index}__].position}">
+                        <input type="text" class="form-control form-control-sm" th:errorclass="is-invalid" th:field="*{items[__${stat.index}__].position}" maxlength="100">
                         <div class="text-danger small" th:errors="*{items[__${stat.index}__].position}"></div>
                         <div class="form-text" th:unless="${item.existingPositions.isEmpty()}"
                              th:text="#{import.existingPositions(${#strings.listJoin(item.existingPositions, ' / ')})}">
@@ -88,21 +89,21 @@
                     </div>
                     <div class="col-md-3">
                         <label class="form-label small" th:for="${'items' + stat.index + '.eventDate'}" th:text="#{import.eventDate}">説明会の日付（空ならタスクなし）</label>
-                        <input type="date" class="form-control form-control-sm" th:errorclass="is-invalid" th:field="*{items[__${stat.index}__].eventDate}">
+                        <input type="date" class="form-control form-control-sm" th:errorclass="is-invalid" th:field="*{items[__${stat.index}__].eventDate}" min="2000-01-01" max="2100-12-31">
                     </div>
                     <div class="col-md-9">
                         <label class="form-label small" th:for="${'items' + stat.index + '.taskTitle'}" th:text="#{import.taskTitle}">タスク名</label>
-                        <input type="text" class="form-control form-control-sm" th:errorclass="is-invalid" th:field="*{items[__${stat.index}__].taskTitle}">
+                        <input type="text" class="form-control form-control-sm" th:errorclass="is-invalid" th:field="*{items[__${stat.index}__].taskTitle}" maxlength="100">
                         <div class="text-danger small" th:errors="*{items[__${stat.index}__].taskTitle}"></div>
                     </div>
                     <div class="col-12">
                         <label class="form-label small" th:for="${'items' + stat.index + '.memo'}" th:text="#{import.memo}">企業のメモ</label>
-                        <textarea rows="3" class="form-control form-control-sm" th:errorclass="is-invalid" th:field="*{items[__${stat.index}__].memo}"></textarea>
+                        <textarea rows="3" class="form-control form-control-sm" th:errorclass="is-invalid" th:field="*{items[__${stat.index}__].memo}" maxlength="2000"></textarea>
                     </div>
                     <div class="col-12">
                         <details>
                             <summary class="small text-muted" th:text="#{import.jdText}">応募の求人票に入る内容（解説・想定質問に使えます）</summary>
-                            <textarea rows="5" class="form-control form-control-sm mt-1" th:errorclass="is-invalid" th:field="*{items[__${stat.index}__].jdText}"
+                            <textarea rows="5" class="form-control form-control-sm mt-1" th:errorclass="is-invalid" th:field="*{items[__${stat.index}__].jdText}" maxlength="20000"
                                       th:attr="aria-label=#{field.jdText}"></textarea>
                         </details>
                     </div>

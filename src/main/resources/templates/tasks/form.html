@@ -29,12 +29,12 @@
         </div>
         <div class="mb-3">
             <label class="form-label" th:for="title"><span th:text="#{field.task}">タスク</span> <span class="text-danger">*</span></label>
-            <input type="text" th:errorclass="is-invalid" th:field="*{title}" class="form-control" th:placeholder="#{task.placeholder}">
+            <input type="text" th:errorclass="is-invalid" th:field="*{title}" maxlength="100" class="form-control" th:placeholder="#{task.placeholder}">
             <div class="text-danger small" th:errors="*{title}"></div>
         </div>
         <div class="mb-3">
             <label class="form-label" th:for="dueDate"><span th:text="#{field.dueDate}">締切</span> <span class="text-danger">*</span></label>
-            <input type="date" th:errorclass="is-invalid" th:field="*{dueDate}" class="form-control">
+            <input type="date" th:errorclass="is-invalid" th:field="*{dueDate}" min="2000-01-01" max="2100-12-31" class="form-control">
             <div class="text-danger small" th:errors="*{dueDate}"></div>
         </div>
         <div class="form-check mb-3" th:if="${taskId != null}">

@@ -16,22 +16,22 @@
           th:object="${companyForm}" method="post">
         <div class="mb-3">
             <label class="form-label" th:for="name"><span th:text="#{field.companyName}">企業名</span> <span class="text-danger">*</span></label>
-            <input type="text" th:errorclass="is-invalid" th:field="*{name}" class="form-control">
+            <input type="text" th:errorclass="is-invalid" th:field="*{name}" maxlength="100" class="form-control">
             <div class="text-danger small" th:errors="*{name}"></div>
         </div>
         <div class="mb-3">
             <label class="form-label" th:for="industry" th:text="#{field.industry}">業界</label>
-            <input type="text" th:errorclass="is-invalid" th:field="*{industry}" class="form-control">
+            <input type="text" th:errorclass="is-invalid" th:field="*{industry}" maxlength="50" class="form-control">
             <div class="text-danger small" th:errors="*{industry}"></div>
         </div>
         <div class="mb-3">
             <label class="form-label" th:for="url">URL</label>
-            <input type="url" th:errorclass="is-invalid" th:field="*{url}" class="form-control">
+            <input type="url" th:errorclass="is-invalid" th:field="*{url}" maxlength="255" class="form-control">
             <div class="text-danger small" th:errors="*{url}"></div>
         </div>
         <div class="mb-3">
             <label class="form-label" th:for="memo" th:text="#{field.memo}">メモ</label>
-            <textarea th:errorclass="is-invalid" th:field="*{memo}" rows="4" class="form-control"></textarea>
+            <textarea th:errorclass="is-invalid" th:field="*{memo}" maxlength="2000" rows="4" class="form-control"></textarea>
         </div>
         <button type="submit" class="btn btn-primary px-4"
                 th:text="${companyId == null} ? #{common.register} : #{common.update}">登録する</button>

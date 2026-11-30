@@ -555,3 +555,21 @@ html.jt-theme-anim, html.jt-theme-anim *, html.jt-theme-anim *::before, html.jt-
 .jt-file-input:focus-visible + label { outline: 2px solid var(--bs-primary); outline-offset: 2px; }
 .jt-file-name { color: var(--bs-secondary-color); word-break: break-all; }
 .jt-file-name.has-file { color: var(--bs-body-color); font-weight: 500; }
+.jt-file-name.is-error { color: var(--bs-danger); font-weight: 600; }
+
+/* 文字数カウンター（上限の 90% を超えたら赤） */
+.jt-count { font-size: .75rem; color: var(--bs-secondary-color); text-align: right; margin-top: .25rem; font-variant-numeric: tabular-nums; }
+.jt-count.is-near { color: var(--bs-danger); font-weight: 600; }
+/* 長い 1 語（URL や空白なしの文字列）で画面が横に広がらないように、本文はどこでも折り返せるようにする。
+   ボタン・バッジ・タブは折り返さない（短い語が途中で切れないように） */
+main { overflow-wrap: anywhere; }
+main .btn, main .badge, main .jt-tabs, main .form-select, main input { overflow-wrap: normal; }
+/* PC の表：長い文字列の列に押されて他の列が 1 文字幅にならないように、各列に最低幅をつける */
+@media (min-width: 768px) {
+    main .table td { min-width: 5rem; }
+}
+/* 長い URL は 1 行で「…」（全文はマウスを乗せると表示） */
+.jt-ellipsis { display: inline-block; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+@media (max-width: 767.98px) { .jt-ellipsis { max-width: 100%; } }
+/* 一覧のメモは 3 行まで（全文は編集画面・マウスを乗せると表示） */
+.jt-clamp { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }

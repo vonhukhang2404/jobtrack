@@ -1,5 +1,7 @@
 package com.khang.jobtrack.dto;
 
+import com.khang.jobtrack.validation.InputLimits;
+import com.khang.jobtrack.validation.DateRange;
 import com.khang.jobtrack.entity.ApplicationStatus;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -20,8 +22,10 @@ public class ApplicationForm {
     private ApplicationStatus status = ApplicationStatus.NOT_APPLIED;
 
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    @DateRange
     private LocalDate appliedAt;
 
+    @Size(max = InputLimits.JD_TEXT, message = "{valid.max20000}")
     private String jdText;
 
     public Long getCompanyId() {

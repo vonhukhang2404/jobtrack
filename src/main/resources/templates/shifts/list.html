@@ -69,7 +69,7 @@
                     <span class="badge bg-danger ms-1" th:if="${conflict}" th:text="#{shift.conflictBadge}">面接と重複</span>
                 </td>
                 <td th:text="${s.workplace}" th:attr="data-label=#{field.workplace}">ローソン</td>
-                <td th:text="${s.memo}" style="white-space: pre-wrap;" th:attr="data-label=#{field.memo}">メモ</td>
+                <td th:attr="data-label=#{field.memo}"><span class="jt-clamp" th:if="${s.memo != null}" th:text="${s.memo}" th:title="${s.memo}">メモ</span></td>
                 <td class="jt-actions text-nowrap" th:attr="data-label=#{common.actions}">
                     <a th:href="@{/shifts/{id}/edit(id=${s.id})}" class="btn btn-sm btn-outline-secondary" th:text="#{common.edit}">編集</a>
                     <form th:action="@{/shifts/{id}/delete(id=${s.id})}" method="post" class="d-inline"

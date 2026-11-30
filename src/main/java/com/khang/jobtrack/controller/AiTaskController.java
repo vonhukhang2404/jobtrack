@@ -1,5 +1,6 @@
 package com.khang.jobtrack.controller;
 
+import com.khang.jobtrack.validation.InputLimits;
 import com.khang.jobtrack.ai.AiException;
 import com.khang.jobtrack.ai.TaskSuggestion;
 import com.khang.jobtrack.dto.AiTaskForm;
@@ -96,6 +97,8 @@ public class AiTaskController {
             }
             if (item.getDueDate() == null) {
                 bindingResult.rejectValue("items[" + i + "].dueDate", "valid.dueDate.required");
+            } else if (!InputLimits.inRange(item.getDueDate())) {
+                bindingResult.rejectValue("items[" + i + "].dueDate", "valid.date.range");
             }
         }
         if (bindingResult.hasErrors()) {

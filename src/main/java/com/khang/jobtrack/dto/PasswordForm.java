@@ -1,5 +1,7 @@
 package com.khang.jobtrack.dto;
 
+import com.khang.jobtrack.validation.InputLimits;
+import com.khang.jobtrack.validation.MaxBytes;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -11,6 +13,7 @@ public class PasswordForm {
 
     @NotBlank(message = "{valid.password.size}")
     @Size(min = 8, max = 72, message = "{valid.password.size}")
+    @MaxBytes(InputLimits.PASSWORD_BYTES)
     private String newPassword;
 
     private String confirmPassword;

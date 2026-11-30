@@ -1,5 +1,6 @@
 package com.khang.jobtrack.dto;
 
+import com.khang.jobtrack.validation.InputLimits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -18,6 +19,7 @@ public class CompanyForm {
     @Pattern(regexp = "^$|^(?i)https?://\\S+$", message = "{valid.url}")
     private String url;
 
+    @Size(max = InputLimits.MEMO, message = "{valid.max2000}")
     private String memo;
 
     public String getName() {

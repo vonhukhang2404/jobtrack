@@ -146,12 +146,39 @@
             if (close) { close.addEventListener('click', hide); }
         });
 
+        // ---------- 文字数カウンター：上限のある長い入力欄の下に「123 / 2000」を出す ----------
+        document.querySelectorAll('textarea[maxlength]').forEach(function (area) {
+            var max = parseInt(area.getAttribute('maxlength'), 10);
+            if (!max) { return; }
+            var counter = document.createElement('div');
+            counter.className = 'jt-count';
+            counter.setAttribute('aria-live', 'polite');
+            area.insertAdjacentElement('afterend', counter);
+            function update() {
+                var n = area.value.length;
+                counter.textContent = n.toLocaleString() + ' / ' + max.toLocaleString();
+                counter.classList.toggle('is-near', n >= max * 0.9);
+            }
+            area.addEventListener('input', update);
+            update();
+        });
+
         // ---------- 7. ファイル選択：選んだファイル名を横に表示 ----------
         document.querySelectorAll('[data-jt-file]').forEach(function (input) {
             var name = input.parentNode.querySelector('.jt-file-name');
             var empty = name ? name.textContent : '';
+            var maxBytes = parseInt(input.getAttribute('data-max-bytes') || '0', 10);
             input.addEventListener('change', function () {
                 var f = input.files && input.files[0];
+                // 大きすぎるファイルは送る前に止める（サーバーまで届くと何も表示されないため）
+                if (f && maxBytes && f.size > maxBytes) {
+                    input.value = '';
+                    name.textContent = input.getAttribute('data-too-big') + '（' + f.name + '）';
+                    name.classList.remove('has-file');
+                    name.classList.add('is-error');
+                    return;
+                }
+                name.classList.remove('is-error');
                 name.textContent = f ? f.name : empty;
                 name.classList.toggle('has-file', !!f);
             });

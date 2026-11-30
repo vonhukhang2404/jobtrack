@@ -631,6 +631,27 @@ Dùng để ôn lại và trả lời câu hỏi phỏng vấn「開発で苦労
 
 ---
 
+### 62. Kiểm tra nhập liệu bất thường (fuzz test) → 10 lỗi, trong đó 5 lỗi 500
+- **Ngày:** 2026-11-30
+- **Cách làm:** Script Playwright gửi thẳng 91 request "xấu" lên server (bỏ qua `required`/`maxlength` của trình duyệt): rỗng, quá dài, ngày vô lý, số tràn int, ký tự NUL, XSS, emoji, ID của người khác (IDOR), file quá lớn/sai loại. Thêm dữ liệu dài tối đa rồi chụp màn hình để xem vỡ layout.
+- **Lỗi tìm thấy và cách sửa:**
+  | Lỗi | Nguyên nhân | Cách sửa |
+  |---|---|---|
+  | Ký tự NUL (`\u0000`) → 500 | PostgreSQL không lưu được NUL | `NulCharFilter` xoá NUL ở mọi input (cả form đăng nhập) |
+  | Mật khẩu tiếng Nhật 30 chữ → 500 | BCrypt chỉ nhận tối đa **72 byte** (「あ」= 3 byte) | `@MaxBytes(72)` → báo lỗi dưới ô nhập |
+  | `items[999999]` → 500 | Vượt giới hạn tự mở rộng list của Spring (256) | `BadRequestAdvice` trả 400 |
+  | Mọi lỗi 400/500 hiện trang Whitelabel tiếng Anh | Trang lỗi đặt ở `error/error.html`, nhưng Spring Boot tìm `error.html` | Chuyển file, tách lời nhắn 4xx/5xx |
+  | Memo/求人票 không giới hạn (đã lưu được 200.000 ký tự) | Thiếu `@Size` cho cột TEXT | memo 2000, 求人票 20000 (= giới hạn gửi AI) |
+  | Năm 0001, vòng phỏng vấn 2.147.483.647, ca làm 72 giờ | Không kiểm tra khoảng giá trị | `@DateRange` (2000–2100), `@Max(20)`, ca ≤ 24 giờ |
+  | Chuỗi dài không dấu cách → trang tràn ngang tới 898.205px | Trình duyệt không tự ngắt từ dài | `overflow-wrap:anywhere`, memo trong bảng 3 dòng, URL 1 dòng "…" |
+  | File 7MB → trang trắng | Lỗi xảy ra ở Tomcat trước controller | Chặn bằng JS khi chọn file |
+- **Đã an toàn từ trước:** IDOR (sửa/xoá/xem dữ liệu người khác → 404), XSS (Thymeleaf escape), SQL injection (JPA tham số hoá), CSRF.
+- **Thêm cho người dùng:** `maxlength`/`min`/`max` trên form, bộ đếm ký tự「123 / 2000」(đỏ khi ≥90%).
+- **Bài học:** Kiểm tra ở trình duyệt chỉ để tiện cho người dùng; server phải tự kiểm tra lại mọi thứ. Giới hạn của DB và thư viện (TEXT, BCrypt 72 byte, NUL) cần được phản ánh vào validation.
+- **Câu trả lời phỏng vấn:** 「ブラウザのチェックを通さずにリクエストを直接送る自動テストで、91パターンのおかしな入力を試しました。NUL文字や全角の長いパスワード（BCryptは72バイトまで）で500エラーになる箇所が見つかったので、入力の入り口で弾くようにして、テストも追加しました。」
+
+---
+
 <!-- Thêm mục mới theo mẫu:
 ### N. Tiêu đề
 - **Ngày:**

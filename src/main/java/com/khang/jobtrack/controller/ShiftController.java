@@ -1,5 +1,6 @@
 package com.khang.jobtrack.controller;
 
+import com.khang.jobtrack.validation.InputLimits;
 import com.khang.jobtrack.dto.ShiftForm;
 import com.khang.jobtrack.entity.PartTimeShift;
 import com.khang.jobtrack.entity.User;
@@ -118,11 +119,15 @@ public class ShiftController {
         return "redirect:/shifts";
     }
 
-    // 終了は開始より後（両方入力済みのときだけチェック）
+    // 終了は開始より後、長さは 24 時間まで（両方入力済みのときだけチェック）
     private void checkOrder(ShiftForm form, BindingResult bindingResult) {
-        if (form.getStartAt() != null && form.getEndAt() != null
-                && !form.getEndAt().isAfter(form.getStartAt())) {
+        if (form.getStartAt() == null || form.getEndAt() == null) {
+            return;
+        }
+        if (!form.getEndAt().isAfter(form.getStartAt())) {
             bindingResult.rejectValue("endAt", "valid.shift.order");
+        } else if (form.getEndAt().isAfter(form.getStartAt().plusHours(InputLimits.SHIFT_MAX_HOURS))) {
+            bindingResult.rejectValue("endAt", "valid.shift.tooLong");
         }
     }
 }
