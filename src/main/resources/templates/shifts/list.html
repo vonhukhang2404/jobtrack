@@ -41,7 +41,7 @@
                     <span th:text="#{shift.weekOf(${#temporals.format(w.weekStart(), #messages.msg('fmt.date'))})}">2026/11/02 の週（月〜日）</span>
                     <span class="badge bg-danger ms-1" th:if="${w.over()}" th:text="#{shift.over28}">28時間超過</span>
                 </span>
-                <span class="fw-bold" th:text="#{shift.hours(${#numbers.formatDecimal(w.hours(), 1, 1)})}">12.0 時間</span>
+                <span class="fw-bold text-nowrap" th:text="#{shift.hours(${#numbers.formatDecimal(w.hours(), 1, 1)})}">12.0 時間</span>
             </li>
         </ul>
     </div>

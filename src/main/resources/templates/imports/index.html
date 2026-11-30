@@ -24,7 +24,11 @@
             <form data-loading th:attr="data-loading-text=#{ai.loading}" th:action="@{/imports/extract}" method="post" enctype="multipart/form-data">
                 <div class="mb-3">
                     <label class="form-label" for="file" th:text="#{import.file}">ファイル（.docx / .txt、5MBまで）</label>
-                    <input type="file" id="file" name="file" class="form-control" accept=".docx,.txt">
+                    <div class="jt-file">
+                        <input type="file" id="file" name="file" class="jt-file-input" accept=".docx,.txt" data-jt-file>
+                        <label for="file" class="btn btn-outline-primary btn-sm" th:text="#{import.choose}">ファイルを選ぶ</label>
+                        <span class="jt-file-name small" th:text="#{import.noFile}">選択されていません</span>
+                    </div>
                 </div>
                 <div class="mb-3">
                     <label class="form-label" for="text" th:text="#{import.paste}">または、文章を貼り付け</label>

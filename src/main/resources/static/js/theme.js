@@ -136,5 +136,16 @@
             var close = toast.querySelector('[data-toast-close]');
             if (close) { close.addEventListener('click', hide); }
         });
+
+        // ---------- 7. ファイル選択：選んだファイル名を横に表示 ----------
+        document.querySelectorAll('[data-jt-file]').forEach(function (input) {
+            var name = input.parentNode.querySelector('.jt-file-name');
+            var empty = name ? name.textContent : '';
+            input.addEventListener('change', function () {
+                var f = input.files && input.files[0];
+                name.textContent = f ? f.name : empty;
+                name.classList.toggle('has-file', !!f);
+            });
+        });
     });
 })();

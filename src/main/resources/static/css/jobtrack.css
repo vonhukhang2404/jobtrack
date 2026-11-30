@@ -402,6 +402,8 @@ html:not([data-jt-theme]) .jt-seg-theme [data-jt-theme-set="light"],
     .table.jt-cards td { display: grid; grid-template-columns: 7.5rem 1fr; gap: .5rem; padding: .3rem 0; border: 0;
         background: transparent; box-shadow: none; }
     .table.jt-cards td::before { content: attr(data-label); font-size: .8125rem; color: var(--bs-secondary-color); }
+    /* セルの中身（日時＋バッジなど）は全部右の列に。バッジは横に伸ばさない */
+    .table.jt-cards td > * { grid-column: 2; justify-self: start; }
     .table.jt-cards td.jt-actions { display: flex; flex-wrap: wrap; gap: .4rem; white-space: normal; padding-top: .6rem; }
     .table.jt-cards td.jt-actions::before { content: none; }
     .table.jt-cards td.jt-actions .btn { min-height: 36px; }
@@ -543,3 +545,10 @@ html.jt-theme-anim, html.jt-theme-anim *, html.jt-theme-anim *::before, html.jt-
     @view-transition { navigation: none; }
     *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ファイル選択：ブラウザ標準の「Choose File」は言語が変わらないので、自前のボタンにする */
+.jt-file { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; position: relative; }
+.jt-file-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.jt-file-input:focus-visible + label { outline: 2px solid var(--bs-primary); outline-offset: 2px; }
+.jt-file-name { color: var(--bs-secondary-color); word-break: break-all; }
+.jt-file-name.has-file { color: var(--bs-body-color); font-weight: 500; }
