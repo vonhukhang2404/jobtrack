@@ -611,6 +611,16 @@ Dùng để ôn lại và trả lời câu hỏi phỏng vấn「開発で苦労
 
 ---
 
+### 60. Nút đổi theme khó hiểu + header điện thoại bị 3 dòng
+- **Ngày:** 2026-11-30
+- **Hiện tượng:** Nút theme là 1 nút xoay vòng, icon hiển thị theme *tiếp theo* → người dùng tưởng icon "sai sáng/tối", không biết đang ở theme thứ 3 (matcha). Trên điện thoại (390px) nút ログアウト rơi xuống dòng thứ 3; ô cảnh báo trùng lịch ở trang シフト bị bóp hẹp; thông tin tài khoản demo bị ngắt giữa chữ.
+- **Nguyên nhân:** 1 nút cho 3 trạng thái không cho thấy trạng thái hiện tại. `.alert-danger` dùng `display:flex` (cho icon "!") nên ô cảnh báo mềm cũng bị chia cột.
+- **Cách giải quyết:** Đổi thành 3 nút rõ ràng (☀ / 🍵 / ☾), nút đang chọn được tô đậm, có `aria-pressed`. Nút đăng xuất chỉ hiện icon trên điện thoại (chữ vẫn còn cho trình đọc màn hình). `.jt-alert-soft { display:block }`, `text-nowrap` cho email/mật khẩu demo. Chụp tự động 30 màn hình × 3 theme × 2 kích thước (Playwright) để kiểm tra, không có tràn ngang.
+- **Bài học:** Công tắc có hơn 2 trạng thái → dùng segmented control, không dùng nút xoay vòng. Kiểm tra giao diện bằng ảnh chụp tự động thay vì xem tay từng trang.
+- **Câu trả lời phỏng vấn:** 「テーマ切り替えは最初1つのボタンで順番に変わる方式でしたが、今どのテーマかが分かりにくかったので、3つのボタンを並べて選択中を強調する形に変えました。全画面を3テーマ×PC・スマホで自動スクリーンショットして確認しています。」
+
+---
+
 <!-- Thêm mục mới theo mẫu:
 ### N. Tiêu đề
 - **Ngày:**
