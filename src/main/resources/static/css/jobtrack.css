@@ -158,8 +158,8 @@ h1, h2, .h1, .h2, .h3, .h4, .jt-head {
     padding: 0 .5rem; border: 0; background: transparent; color: var(--jt-header-muted); cursor: pointer; }
 .jt-seg button:hover, .jt-seg a:hover { color: var(--jt-header-text); }
 .jt-seg button + button, .jt-seg a + a { border-left: 1px solid var(--jt-header-ctrl); }
-/* テーマボタン：今のテーマのアイコン＋名前だけを表示する */
-.jt-theme-btn { display: inline-flex; align-items: center; }
+/* テーマボタン：今のテーマのアイコンだけを表示する（? ボタンと同じ正方形） */
+.jt-theme-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 38px; padding: 0 .5rem; }
 .jt-theme-btn .jt-theme-now { display: none; align-items: center; gap: .4rem; }
 html:not([data-jt-theme]) .jt-theme-now[data-for="light"], [data-jt-theme="light"] .jt-theme-now[data-for="light"],
 [data-jt-theme="matcha"] .jt-theme-now[data-for="matcha"], [data-jt-theme="dark"] .jt-theme-now[data-for="dark"] { display: inline-flex; }
