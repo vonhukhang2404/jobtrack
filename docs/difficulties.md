@@ -621,6 +621,16 @@ Dùng để ôn lại và trả lời câu hỏi phỏng vấn「開発で苦労
 
 ---
 
+### 61. Header chung cho trang đăng nhập → lỗi "Cannot create a session after the response has been committed"
+- **Ngày:** 2026-11-30
+- **Hiện tượng:** Trang đăng nhập/đăng ký dùng thanh chuyển ngôn ngữ/theme khác với trong app → gộp lại dùng chung header. Sau đó trang /login (chưa có session) bị lỗi 500 trong test.
+- **Nguyên nhân:** Thymeleaf gửi HTML dần dần. Header to hơn → bộ đệm đầy, phần đầu trang đã gửi cho trình duyệt. Khi tới `<form>`, Spring Security mới cần tạo session để lưu token CSRF, nhưng response đã "commit" nên không thể gửi cookie session nữa.
+- **Cách giải quyết:** `spring.thymeleaf.servlet.produce-partial-output-while-processing=false` → tạo xong cả trang rồi mới gửi.
+- **Bài học:** Lỗi chỉ xuất hiện với người dùng *chưa có session* (khách mới) — nếu chỉ thử bằng tài khoản đã đăng nhập sẽ không thấy. Test tự động bắt được trước khi lên prod.
+- **Câu trả lời phỏng vấn:** 「ヘッダーを共通化したら、未ログインのページで CSRF トークン用のセッションが作れないエラーが出ました。Thymeleaf がページを少しずつ送るため、フォームに着く前にレスポンスが確定していたのが原因で、ページ全体を作ってから送る設定に変えました。自動テストで本番前に気づけました。」
+
+---
+
 <!-- Thêm mục mới theo mẫu:
 ### N. Tiêu đề
 - **Ngày:**

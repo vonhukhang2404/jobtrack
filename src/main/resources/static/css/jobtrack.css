@@ -272,7 +272,8 @@ html:not([data-jt-theme]) .jt-seg-theme [data-jt-theme-set="light"],
 .jt-empty { padding: 1.25rem; margin: 0; color: var(--bs-secondary-color); }
 
 /* ---------- ログイン ---------- */
-.jt-auth { max-width: 420px; margin: 0 auto; padding: 4rem 1rem; }
+.jt-auth { max-width: 420px; margin: 0 auto; padding: 2.5rem 1rem 4rem; }
+.jt-auth h1 { font-family: var(--jt-head-font); font-size: 1.6rem; font-weight: 700; margin-bottom: 1.25rem !important; }
 .jt-auth .jt-brand { color: var(--bs-body-color) !important; font-size: 2rem; display: block; text-align: center; margin-bottom: 1.5rem; }
 .jt-auth-tools { display: flex; justify-content: flex-end; gap: .5rem; padding: 1rem; }
 .jt-auth-tools .jt-seg, .jt-auth-tools .jt-ghost { --jt-header-ctrl: var(--bs-border-color); --jt-header-muted: var(--bs-secondary-color);

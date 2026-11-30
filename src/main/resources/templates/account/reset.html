@@ -6,11 +6,9 @@
     <th:block th:replace="~{fragments/header :: assets}"></th:block>
 </head>
 <body>
-<div class="jt-auth-tools">
-    <div th:replace="~{fragments/header :: langTheme}"></div>
-</div>
+<!-- ログイン前の画面も、アプリ内と同じヘッダー（言語・テーマの切り替えも同じ見た目） -->
+<header th:replace="~{fragments/header :: navbar}"></header>
 <main class="jt-auth">
-    <span class="jt-brand jt-head">JobTrack<span>.</span></span>
     <h1 class="h4 mb-3 text-center" th:text="#{reset.title}">新しいパスワード</h1>
 
     <th:block th:if="${invalidToken}">
