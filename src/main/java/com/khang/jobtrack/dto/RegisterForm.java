@@ -4,6 +4,7 @@ import com.khang.jobtrack.validation.InputLimits;
 import com.khang.jobtrack.validation.MaxBytes;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public class RegisterForm {
@@ -17,7 +18,7 @@ public class RegisterForm {
     @Size(max = 254, message = "{valid.email.format}")
     private String email;
 
-    @NotBlank(message = "{valid.password.size}")
+    @NotNull(message = "{valid.password.size}") // 空欄は @Size(min = 8) だけでエラーにする（同じ文言が 2 回出ないように）
     @Size(min = 8, max = 72, message = "{valid.password.size}")
     @MaxBytes(InputLimits.PASSWORD_BYTES)
     private String password;

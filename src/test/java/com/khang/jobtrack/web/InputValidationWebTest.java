@@ -110,6 +110,18 @@ class InputValidationWebTest {
     }
 
     @Test
+    @DisplayName("パスワードが空欄のとき、エラー文は 1 回だけ")
+    void emptyPasswordSingleError() throws Exception {
+        String html = mvc.perform(post("/register").with(csrf()).param("name", "テスト").param("email", "empty@example.com")
+                        .param("password", "").param("confirmPassword", ""))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        int first = html.indexOf("パスワードは8文字以上");
+        assertThat(first).isPositive();
+        assertThat(html.indexOf("パスワードは8文字以上", first + 1)).isEqualTo(-1);
+    }
+
+    @Test
     @DisplayName("ありえない番号の一覧項目は 400（500 にしない）")
     void hugeListIndexIsBadRequest() throws Exception {
         mvc.perform(as(post("/applications/" + applicationId + "/ai-tasks"))
