@@ -158,10 +158,13 @@ h1, h2, .h1, .h2, .h3, .h4, .jt-head {
     padding: 0 .5rem; border: 0; background: transparent; color: var(--jt-header-muted); cursor: pointer; }
 .jt-seg button:hover, .jt-seg a:hover { color: var(--jt-header-text); }
 .jt-seg button + button, .jt-seg a + a { border-left: 1px solid var(--jt-header-ctrl); }
-html:not([data-jt-theme]) .jt-seg-theme [data-jt-theme-set="light"],
-[data-jt-theme="light"] .jt-seg-theme [data-jt-theme-set="light"],
-[data-jt-theme="matcha"] .jt-seg-theme [data-jt-theme-set="matcha"],
-[data-jt-theme="dark"] .jt-seg-theme [data-jt-theme-set="dark"] { background: var(--jt-header-text); color: var(--jt-header-bg); }
+/* テーマボタン：今のテーマのアイコン＋名前だけを表示する */
+.jt-theme-btn { display: inline-flex; align-items: center; }
+.jt-theme-btn .jt-theme-now { display: none; align-items: center; gap: .4rem; }
+html:not([data-jt-theme]) .jt-theme-now[data-for="light"], [data-jt-theme="light"] .jt-theme-now[data-for="light"],
+[data-jt-theme="matcha"] .jt-theme-now[data-for="matcha"], [data-jt-theme="dark"] .jt-theme-now[data-for="dark"] { display: inline-flex; }
+.jt-theme-btn svg { transition: transform .45s ease; }
+.jt-theme-btn:active svg { transform: rotate(-30deg) scale(.9); }
 
 /* ---------- ページ見出し ---------- */
 .jt-page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem;

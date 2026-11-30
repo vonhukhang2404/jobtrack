@@ -26,16 +26,25 @@
         document.documentElement.setAttribute('data-bs-theme', theme === 'dark' ? 'dark' : 'light');
         document.documentElement.setAttribute('data-jt-theme', theme);
         try { localStorage.setItem('jt-theme', theme); } catch (e) { /* 保存できなくても表示は切り替える */ }
-        document.querySelectorAll('[data-jt-theme-set]').forEach(function (b) {
-            b.setAttribute('aria-pressed', b.getAttribute('data-jt-theme-set') === theme ? 'true' : 'false');
-        });
+        label(theme);
     }
 
+    // ボタンの説明（読み上げ・ツールチップ）を「テーマ：今のテーマ → 次のテーマ」にする
+    function label(theme) {
+        var next = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+        document.querySelectorAll('[data-jt-theme-toggle]').forEach(function (b) {
+            var text = b.getAttribute('data-label') + ': ' + b.getAttribute('data-name-' + theme)
+                + ' → ' + b.getAttribute('data-name-' + next);
+            b.setAttribute('title', text);
+            b.setAttribute('aria-label', text);
+        });
+    }
+    document.addEventListener('DOMContentLoaded', function () { label(current()); });
+
     document.addEventListener('click', function (e) {
-        var btn = e.target.closest('[data-jt-theme-set]');
-        if (btn) {
-            var theme = btn.getAttribute('data-jt-theme-set');
-            if (THEMES.indexOf(theme) >= 0 && theme !== current()) { apply(theme, true); }
+        // ---------- テーマ：押すたびに次のテーマへ ----------
+        if (e.target.closest('[data-jt-theme-toggle]')) {
+            apply(THEMES[(THEMES.indexOf(current()) + 1) % THEMES.length], true);
             return;
         }
         // ---------- 5. お試し用アカウント ----------
