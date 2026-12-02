@@ -32,28 +32,31 @@ File MySQL cũ（`database/schema.sql`…）giữ lại để tham khảo.
 
 ## Các bước
 
+> **Đã xong toàn bộ（11/30）**: dev + prod trên Supabase, deploy Vercel（https://jobtrack-gray-delta.vercel.app）, mail Brevo, Vercel Cron hằng ngày.
+
+
 ### A. Supabase（dev）
-- [ ] supabase.com → đăng nhập bằng GitHub → **New project**: tên `jobtrack-dev`, region **Northeast Asia (Tokyo)**, Database password: bấm Generate → lưu vào nơi an toàn（**không dán vào chat / Git**）
-- [ ] **SQL Editor** → chạy lần lượt `01_schema.sql` → `02_security.sql`（đổi `CHANGE_ME` thành mật khẩu mới cho `jobtrack_app`, không lưu file đã đổi）→ `03_seed.sql`
-- [ ] **Connect** → **Session pooler** → lấy host / port / project-ref
-- [ ] IntelliJ（Run Configuration + template JUnit）: thay `DB_PASSWORD` cũ bằng
+- [x] supabase.com → đăng nhập bằng GitHub → **New project**: tên `jobtrack-dev`, region **Northeast Asia (Tokyo)**, Database password: bấm Generate → lưu vào nơi an toàn（**không dán vào chat / Git**）
+- [x] **SQL Editor** → chạy lần lượt `01_schema.sql` → `02_security.sql`（đổi `CHANGE_ME` thành mật khẩu mới cho `jobtrack_app`, không lưu file đã đổi）→ `03_seed.sql`
+- [x] **Connect** → **Session pooler** → lấy host / port / project-ref
+- [x] IntelliJ（Run Configuration + template JUnit）: thay `DB_PASSWORD` cũ bằng
       `DB_URL=jdbc:postgresql://<host>:5432/postgres?sslmode=require`
       `DB_USERNAME=jobtrack_app.<project-ref>`
       `DB_PASSWORD=<mật khẩu jobtrack_app>`
-- [ ] Maven → **Reload project**（pom.xml thay đổi）→ Rebuild → test → chạy app → đăng nhập demo
+- [x] Maven → **Reload project**（pom.xml thay đổi）→ Rebuild → test → chạy app → đăng nhập demo
 
 ### B. Supabase（prod）
-- [ ] Tạo `jobtrack-prod` giống A（seed: tuỳ chọn, có thể chỉ tạo tài khoản mới）
+- [x] Tạo `jobtrack-prod` giống A（seed: tuỳ chọn, có thể chỉ tạo tài khoản mới）
 
 ### C. Vercel
-- [ ] vercel.com → đăng nhập bằng GitHub → **Add New Project** → chọn repo `jobtrack` → Framework: **Container**（tự nhận Dockerfile）
-- [ ] Environment Variables: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`（của prod）, `GROQ_API_KEY`, `PORT=8080`
-- [ ] Settings → Functions → Region: **Tokyo (hnd1)**（gần Supabase Tokyo）
-- [ ] Deploy → mở URL → đăng nhập → thử các màn hình + AI
+- [x] vercel.com → đăng nhập bằng GitHub → **Add New Project** → chọn repo `jobtrack` → Framework: **Container**（tự nhận Dockerfile）
+- [x] Environment Variables: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`（của prod）, `GROQ_API_KEY`, `PORT=8080`
+- [x] Settings → Functions → Region: **Tokyo (hnd1)**（gần Supabase Tokyo）
+- [x] Deploy → mở URL → đăng nhập → thử các màn hình + AI
 
 ### D. Hoàn thiện
-- [ ] README（起動方法・使用技術・デモURL）, difficulties.md
-- [ ] Commit + push
+- [x] README（起動方法・使用技術・デモURL）, difficulties.md
+- [x] Commit + push
 
 ## Câu hỏi phỏng vấn nên chuẩn bị
 

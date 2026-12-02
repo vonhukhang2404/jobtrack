@@ -65,7 +65,7 @@
                 th:classappend="${conflict} ? 'table-danger' : ''">
                 <td class="text-nowrap" th:text="${#temporals.format(s.startAt, #messages.msg('fmt.dateE'))}" th:attr="data-label=#{field.date}">2026/11/05 (木)</td>
                 <td class="text-nowrap" th:attr="data-label=#{field.time}">
-                    <span th:text="${#temporals.format(s.startAt, 'HH:mm')} + '〜' + ${#temporals.format(s.endAt, 'HH:mm')}">12:00〜14:00</span>
+                    <span th:text="#{shift.timeRange(${#temporals.format(s.startAt, 'HH:mm')}, ${#temporals.format(s.endAt, 'HH:mm')})}">12:00〜14:00</span>
                     <span class="badge bg-danger ms-1" th:if="${conflict}" th:text="#{shift.conflictBadge}">面接と重複</span>
                 </td>
                 <td th:text="${s.workplace}" th:attr="data-label=#{field.workplace}">ローソン</td>

@@ -22,6 +22,9 @@
     <div th:if="${param.verified}" class="alert alert-success" role="status" th:text="#{login.verified}">確認しました</div>
     <div th:if="${param.resent}" class="alert alert-success" role="status" th:text="#{login.resent}">再送しました</div>
     <div th:if="${param.reset}" class="alert alert-success" role="status" th:text="#{login.reset}">変更しました</div>
+    <div th:if="${param.emailChangeInvalid}" class="alert alert-danger" role="alert" th:text="#{login.emailChangeInvalid}">リンクが無効です</div>
+    <div th:if="${param.emailChangeTaken}" class="alert alert-danger" role="alert" th:text="#{login.emailChangeTaken}">使われています</div>
+    <div th:if="${param.emailChanged}" class="alert alert-success" role="status" th:text="#{login.emailChanged}">変更しました</div>
     <div th:if="${param.deleted}" class="alert alert-success" role="status" th:text="#{login.deleted}">退会しました</div>
 
     <div class="jt-box p-4">

@@ -57,6 +57,29 @@
     </section>
 
     <!-- パスワード -->
+    <!-- メールアドレスの変更：新しいアドレスに届くリンクを開いたときに変わる -->
+    <section id="email" class="mb-4" aria-labelledby="h-email">
+        <h2 id="h-email" class="jt-section-title" th:text="#{settings.email.title}">メールアドレスの変更</h2>
+        <form class="jt-box p-4" th:action="@{/settings/email}" th:object="${emailChangeForm}" method="post">
+            <p class="small text-muted mb-3" th:text="#{settings.email.hint}">新しいアドレスに確認メールを送ります。</p>
+            <div class="mb-3">
+                <span class="form-label d-block" th:text="#{settings.email.current}">今のメールアドレス</span>
+                <span class="fw-medium" th:text="${user.email}">demo@jobtrack.local</span>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="newEmail" th:text="#{settings.email.new}">新しいメールアドレス</label>
+                <input type="email" th:errorclass="is-invalid" th:field="*{newEmail}" class="form-control" autocomplete="email" maxlength="254">
+                <div class="text-danger small" th:errors="*{newEmail}"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="email-currentPassword" th:text="#{field.currentPassword}">今のパスワード</label>
+                <input type="password" id="email-currentPassword" th:errorclass="is-invalid" th:field="*{currentPassword}" class="form-control" autocomplete="current-password">
+                <div class="text-danger small" th:errors="*{currentPassword}"></div>
+            </div>
+            <button type="submit" class="btn btn-primary px-4" th:disabled="${isDemo}" data-loading th:text="#{settings.email.submit}">確認メールを送る</button>
+        </form>
+    </section>
+
     <section class="mb-4" aria-labelledby="h-password">
         <h2 id="h-password" class="jt-section-title" th:text="#{settings.password}">パスワードの変更</h2>
         <form class="jt-box p-4" th:action="@{/settings/password}" th:object="${passwordForm}" method="post">

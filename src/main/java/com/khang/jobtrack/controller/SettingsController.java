@@ -1,5 +1,11 @@
 package com.khang.jobtrack.controller;
 
+import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.springframework.dao.DataAccessException;
+import com.khang.jobtrack.service.EmailChangeService;
+import com.khang.jobtrack.mail.MailException;
+import com.khang.jobtrack.dto.EmailChangeForm;
 import com.khang.jobtrack.common.Messages;
 import com.khang.jobtrack.config.AppProperties;
 import com.khang.jobtrack.dto.PasswordForm;
@@ -30,15 +36,19 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/settings")
 public class SettingsController {
 
+    private static final Logger log = LoggerFactory.getLogger(SettingsController.class);
+
     private final UserService userService;
+    private final EmailChangeService emailChangeService;
     private final AiUsageService aiUsageService;
     private final SessionTerminator sessionTerminator;
     private final AppProperties appProperties;
     private final Messages messages;
 
-    public SettingsController(UserService userService, AiUsageService aiUsageService,
+    public SettingsController(UserService userService, EmailChangeService emailChangeService, AiUsageService aiUsageService,
                               SessionTerminator sessionTerminator, AppProperties appProperties, Messages messages) {
         this.userService = userService;
+        this.emailChangeService = emailChangeService;
         this.aiUsageService = aiUsageService;
         this.sessionTerminator = sessionTerminator;
         this.appProperties = appProperties;
@@ -94,6 +104,54 @@ public class SettingsController {
         return "redirect:/settings";
     }
 
+    /** メールアドレスの変更：新しいアドレスに確認リンクを送る（リンクを開くまで変更しない） */
+    @PostMapping("/email")
+    public String requestEmailChange(@AuthenticationPrincipal UserDetails userDetails,
+                                     @Valid @ModelAttribute EmailChangeForm emailChangeForm, BindingResult result,
+                                     Model model, RedirectAttributes redirectAttributes) {
+        User user = userService.findByEmail(userDetails.getUsername());
+        if (isDemo(user)) {
+            return demoBlocked(redirectAttributes);
+        }
+        if (!userService.passwordMatches(user, emailChangeForm.getCurrentPassword())) {
+            result.rejectValue("currentPassword", "valid.password.current");
+        }
+        if (result.hasErrors()) {
+            return renderWithEmailErrors(user, model);
+        }
+        EmailChangeService.RequestResult outcome;
+        try {
+            outcome = emailChangeService.request(user, emailChangeForm.getNewEmail());
+        } catch (MailException e) {
+            log.warn("email change mail failed: user={}", user.getId(), e);
+            redirectAttributes.addFlashAttribute("errorMessage", messages.get("settings.email.mailFailed"));
+            return "redirect:/settings#email";
+        } catch (DataAccessException e) {
+            // DB にまだ表（05_email_change.sql）がないとき。ほかの機能は使えるようにして、ここだけ止める
+            log.error("email change unavailable", e);
+            redirectAttributes.addFlashAttribute("errorMessage", messages.get("settings.email.unavailable"));
+            return "redirect:/settings#email";
+        }
+        switch (outcome) {
+            case SAME_EMAIL -> result.rejectValue("newEmail", "settings.email.same");
+            case TAKEN -> result.rejectValue("newEmail", "valid.email.duplicate");
+            case TOO_SOON -> result.rejectValue("newEmail", "settings.email.tooSoon");
+            case SENT -> {
+                redirectAttributes.addFlashAttribute("message",
+                        messages.get("settings.email.sent", UserService.normalizeEmail(emailChangeForm.getNewEmail())));
+                return "redirect:/settings";
+            }
+        }
+        return renderWithEmailErrors(user, model);
+    }
+
+    private String renderWithEmailErrors(User user, Model model) {
+        model.addAttribute("profileForm", profileOf(user));
+        model.addAttribute("passwordForm", new PasswordForm());
+        model.addAttribute("emailOpen", true);
+        return render(user, model);
+    }
+
     @PostMapping("/delete")
     public String deleteAccount(@AuthenticationPrincipal UserDetails userDetails,
                                 @RequestParam(defaultValue = "") String password,
@@ -114,6 +172,9 @@ public class SettingsController {
     }
 
     private String render(User user, Model model) {
+        if (!model.containsAttribute("emailChangeForm")) {
+            model.addAttribute("emailChangeForm", new EmailChangeForm());
+        }
         model.addAttribute("user", user);
         model.addAttribute("isDemo", isDemo(user));
         model.addAttribute("aiUsed", aiUsageService.usedToday(user));

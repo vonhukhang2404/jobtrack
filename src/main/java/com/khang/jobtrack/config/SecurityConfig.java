@@ -41,7 +41,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // ログインしなくても使える画面
                         .requestMatchers("/login", "/register", "/verify", "/verify/resend",
-                                "/password/forgot", "/password/reset", "/guide",
+                                "/password/forgot", "/password/reset", "/email/confirm", "/guide",
                                 "/css/**", "/js/**", "/favicon.svg", "/error").permitAll()
                         // Vercel Cron から呼ばれる（中で CRON_SECRET を確認する）
                         .requestMatchers("/internal/cron/**").permitAll()

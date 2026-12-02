@@ -652,6 +652,18 @@ Dùng để ôn lại và trả lời câu hỏi phỏng vấn「開発で苦労
 
 ---
 
+### 63. Thêm bảng mới khi app dùng `ddl-auto=validate` → nguy cơ cả app không khởi động
+- **Ngày:** 2026-12-03
+- **Tình huống:** Làm chức năng đổi email cần lưu email mới + token. Cách "bình thường" là thêm cột/entity JPA.
+- **Vấn đề:** `spring.jpa.hibernate.ddl-auto=validate` kiểm tra bảng khi khởi động. Nếu code mới lên Vercel trước khi chạy SQL trên Supabase prod → Hibernate báo thiếu cột/bảng → **toàn bộ app không chạy**, không chỉ chức năng mới.
+- **Cách giải quyết:** Bảng riêng `email_changes`, đọc/ghi bằng `JdbcTemplate` (không phải entity) → validate bỏ qua. Chưa chạy `05_email_change.sql` thì chỉ chức năng đổi email báo "現在ご利用いただけません" (bắt `DataAccessException`), các chức năng khác vẫn dùng được.
+- **Thiết kế bảo mật:** xác nhận bằng mật khẩu hiện tại → link gửi tới **email mới** (chứng minh nhận được mail ở đó) → gửi thông báo tới **email cũ** (phát hiện bị chiếm tài khoản) → đổi xong thì đăng xuất mọi thiết bị (tên đăng nhập = email đã đổi). Kiểm tra lại "email đã bị người khác đăng ký chưa" lúc bấm link (có thể có người đăng ký trong 24 giờ chờ).
+- **Lỗi gặp khi test:** Trong test `@Transactional`, JPA vẫn giữ object User cũ trong bộ nhớ dù DB đã đổi bằng JDBC → kiểm tra bằng SQL trực tiếp.
+- **Bài học:** Khi thay đổi DB trên hệ thống đang chạy, phải nghĩ tới **thứ tự deploy** (code trước hay SQL trước) và thiết kế sao cho thứ tự nào cũng không làm sập app.
+- **Câu trả lời phỏng vấn:** 「メールアドレスの変更では、新しいアドレスに届いたリンクを開いたときだけ変更し、前のアドレスにもお知らせを送ります。DBの表を追加しましたが、本番のDBに表を作る前にデプロイしてもアプリ全体が止まらないように、この表だけJDBCで扱うようにしました。」
+
+---
+
 <!-- Thêm mục mới theo mẫu:
 ### N. Tiêu đề
 - **Ngày:**
