@@ -22,14 +22,14 @@ import java.util.Map;
 @ConditionalOnProperty(name = "ai.provider", havingValue = "groq", matchIfMissing = true)
 public class GroqClient implements AiClient {
 
-    private static final String BASE_URL = "https://api.groq.com/openai/v1";
-
     private final RestClient restClient;
     private final String apiKey;
     private final String model;
 
+    /** baseUrl は通常 Groq。テストでは手元の偽サーバーに向けられるように設定にしている */
     public GroqClient(@Value("${groq.api-key:}") String apiKey,
-                      @Value("${groq.model}") String model) {
+                      @Value("${groq.model}") String model,
+                      @Value("${groq.base-url:https://api.groq.com/openai/v1}") String baseUrl) {
         this.apiKey = apiKey;
         this.model = model;
 
@@ -38,7 +38,7 @@ public class GroqClient implements AiClient {
         factory.setReadTimeout(Duration.ofSeconds(60));
 
         this.restClient = RestClient.builder()
-                .baseUrl(BASE_URL)
+                .baseUrl(baseUrl)
                 .requestFactory(factory)
                 .build();
     }
