@@ -32,6 +32,7 @@
         <div class="mb-3">
             <label class="form-label" th:for="memo" th:text="#{field.memo}">メモ</label>
             <textarea th:errorclass="is-invalid" th:field="*{memo}" maxlength="2000" rows="4" class="form-control"></textarea>
+            <div class="text-danger small" th:errors="*{memo}"></div>
         </div>
         <button type="submit" class="btn btn-primary px-4"
                 th:text="${companyId == null} ? #{common.register} : #{common.update}">登録する</button>

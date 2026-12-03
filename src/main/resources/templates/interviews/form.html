@@ -61,6 +61,7 @@
         <div class="mb-3">
             <label class="form-label" th:for="notes" th:text="#{interview.notesLabel}">メモ（聞かれたこと・反省点）</label>
             <textarea th:errorclass="is-invalid" th:field="*{notes}" maxlength="2000" rows="6" class="form-control" th:placeholder="#{interview.notesPlaceholder}"></textarea>
+            <div class="text-danger small" th:errors="*{notes}"></div>
         </div>
 
         <button type="submit" class="btn btn-primary px-4"

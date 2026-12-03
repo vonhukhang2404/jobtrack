@@ -40,6 +40,7 @@
         <div class="mb-3">
             <label class="form-label" th:for="appliedAt" th:text="#{field.appliedAt}">応募日</label>
             <input type="date" th:errorclass="is-invalid" th:field="*{appliedAt}" min="2000-01-01" max="2100-12-31" class="form-control">
+            <div class="text-danger small" th:errors="*{appliedAt}"></div>
         </div>
         <div class="mb-3">
             <label class="form-label" th:for="jdText" th:text="#{field.jdText}">求人票</label>

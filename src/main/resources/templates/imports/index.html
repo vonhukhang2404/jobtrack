@@ -90,6 +90,7 @@
                     <div class="col-md-3">
                         <label class="form-label small" th:for="${'items' + stat.index + '.eventDate'}" th:text="#{import.eventDate}">説明会の日付（空ならタスクなし）</label>
                         <input type="date" class="form-control form-control-sm" th:errorclass="is-invalid" th:field="*{items[__${stat.index}__].eventDate}" min="2000-01-01" max="2100-12-31">
+                        <div class="text-danger small" th:errors="*{items[__${stat.index}__].eventDate}"></div>
                     </div>
                     <div class="col-md-9">
                         <label class="form-label small" th:for="${'items' + stat.index + '.taskTitle'}" th:text="#{import.taskTitle}">タスク名</label>
@@ -99,12 +100,14 @@
                     <div class="col-12">
                         <label class="form-label small" th:for="${'items' + stat.index + '.memo'}" th:text="#{import.memo}">企業のメモ</label>
                         <textarea rows="3" class="form-control form-control-sm" th:errorclass="is-invalid" th:field="*{items[__${stat.index}__].memo}" maxlength="2000"></textarea>
+                        <div class="text-danger small" th:errors="*{items[__${stat.index}__].memo}"></div>
                     </div>
                     <div class="col-12">
                         <details>
                             <summary class="small text-muted" th:text="#{import.jdText}">応募の求人票に入る内容（解説・想定質問に使えます）</summary>
                             <textarea rows="5" class="form-control form-control-sm mt-1" th:errorclass="is-invalid" th:field="*{items[__${stat.index}__].jdText}" maxlength="20000"
                                       th:attr="aria-label=#{field.jdText}"></textarea>
+                            <div class="text-danger small" th:errors="*{items[__${stat.index}__].jdText}"></div>
                         </details>
                     </div>
                 </div>

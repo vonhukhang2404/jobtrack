@@ -664,6 +664,16 @@ Dùng để ôn lại và trả lời câu hỏi phỏng vấn「開発で苦労
 
 ---
 
+### 64. Thêm kiểm tra nhưng quên chỗ hiện câu báo lỗi → ô đỏ mà không biết sai gì
+- **Ngày:** 2026-12-03
+- **Phát hiện khi:** Thử dùng app cho 5 buổi 説明会 như người dùng thật, rồi gửi dữ liệu sai lên prod. Ô 応募日 với năm 0001 bị viền đỏ nhưng **không có câu báo lỗi**.
+- **Nguyên nhân:** Ở mục 62, mình thêm `@DateRange` / `@Size` cho 7 ô (応募日, メモ, 面接メモ, ô ngày/memo/求人票 trong 取り込み) nhưng template chưa có `th:errors` cho các ô đó. Test cũ chỉ kiểm tra "có lỗi trong model", không kiểm tra "lỗi có hiện ra màn hình".
+- **Cách giải quyết:** Thêm `th:errors`. Viết `TemplateErrorsTest` quét mọi template: ô nào có `th:field` mà thiếu `th:errors` thì test đỏ. Lần đầu test bỏ sót trang 取り込み vì tên ô `items[__${stat.index}__].memo` có `{}` lồng nhau → sửa biểu thức chính quy, rồi kiểm tra lại với bản cũ: bắt đủ 7 chỗ.
+- **Bài học:** Test phải kiểm tra điều người dùng thấy, không chỉ trạng thái bên trong. Khi viết test để bắt lỗi, chạy thử test đó với code **có lỗi** để chắc nó thực sự đỏ.
+- **Câu trả lời phỏng vấn:** 「入力チェックを追加したとき、エラー文を表示する部分を書き忘れて、赤い枠だけが出る画面がありました。同じミスを防ぐために、すべての入力欄にエラー表示があるかを調べるテストを作り、修正前のコードで失敗することも確認しました。」
+
+---
+
 <!-- Thêm mục mới theo mẫu:
 ### N. Tiêu đề
 - **Ngày:**
