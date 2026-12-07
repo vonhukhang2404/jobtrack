@@ -1,5 +1,6 @@
 package com.khang.jobtrack.controller;
 
+import com.khang.jobtrack.service.CalendarLinks;
 import com.khang.jobtrack.common.TextSearch;
 import java.util.Comparator;
 import java.util.List;
@@ -29,12 +30,15 @@ import java.time.LocalDateTime;
 @RequestMapping("/interviews")
 public class InterviewController {
 
+    private final CalendarLinks calendarLinks;
+
     private final UserService userService;
     private final ApplicationService applicationService;
     private final InterviewService interviewService;
 
     public InterviewController(UserService userService, ApplicationService applicationService,
-                               InterviewService interviewService) {
+                               InterviewService interviewService, CalendarLinks calendarLinks) {
+        this.calendarLinks = calendarLinks;
         this.userService = userService;
         this.applicationService = applicationService;
         this.interviewService = interviewService;
@@ -69,6 +73,8 @@ public class InterviewController {
         model.addAttribute("q", q);
         model.addAttribute("when", when);
         model.addAttribute("now", now);
+        // 「Googleカレンダーに追加」ボタン用（Thymeleaf 3.1 は th:href の中で @bean を呼べないので、モデルで渡す）
+        model.addAttribute("calendarLinks", calendarLinks);
         return "interviews/list";
     }
 

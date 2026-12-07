@@ -184,4 +184,11 @@
             });
         });
     });
+
+    // ---------- ホーム画面に追加（PWA）：Service Worker を登録 ----------
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+            navigator.serviceWorker.register('/sw.js').catch(function () { /* 使えない環境では何もしない */ });
+        });
+    }
 })();

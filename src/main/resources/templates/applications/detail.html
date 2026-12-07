@@ -65,6 +65,11 @@
                 <strong th:text="#{ai.tasks.title}">締切を抽出</strong>
                 <span class="small text-muted" th:text="#{ai.tasks.hint}">説明</span>
             </a>
+            <a class="jt-box jt-ai-card" th:href="@{/applications/{id}/ai-reverse(id=${jobApplication.id})}">
+                <span class="jt-quick-ico"><svg th:replace="~{fragments/icons :: icon('interview')}"></svg></span>
+                <strong th:text="#{ai.reverse.title}">説明会で聞く質問</strong>
+                <span class="small text-muted" th:text="#{ai.reverse.hint}">説明</span>
+            </a>
             <a class="jt-box jt-ai-card" th:href="@{/applications/{id}/ai-questions(id=${jobApplication.id})}">
                 <span class="jt-quick-ico"><svg th:replace="~{fragments/icons :: icon('question')}"></svg></span>
                 <strong th:text="#{ai.questions.title}">想定質問</strong>

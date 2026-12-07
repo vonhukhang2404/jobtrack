@@ -573,3 +573,7 @@ main .btn, main .badge, main .jt-tabs, main .form-select, main input { overflow-
 @media (max-width: 767.98px) { .jt-ellipsis { max-width: 100%; } }
 /* 一覧のメモは 3 行まで（全文は編集画面・マウスを乗せると表示） */
 .jt-clamp { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }
+
+/* アイコンだけのボタン（Googleカレンダーに追加など） */
+.jt-icon-btn { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }
+.jt-icon-btn .jt-ico { width: 16px; height: 16px; }

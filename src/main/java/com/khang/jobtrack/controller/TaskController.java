@@ -1,5 +1,6 @@
 package com.khang.jobtrack.controller;
 
+import com.khang.jobtrack.service.CalendarLinks;
 import com.khang.jobtrack.common.TextSearch;
 import java.util.List;
 
@@ -25,11 +26,15 @@ import java.time.LocalDate;
 @Controller
 @RequestMapping("/tasks")
 public class TaskController {
+
+    private final CalendarLinks calendarLinks;
     private final UserService userService;
     private final ApplicationService applicationService;
     private final TaskService taskService;
 
-    public TaskController(UserService userService, ApplicationService applicationService, TaskService taskService) {
+    public TaskController(UserService userService, ApplicationService applicationService, TaskService taskService,
+                          CalendarLinks calendarLinks) {
+        this.calendarLinks = calendarLinks;
         this.userService = userService;
         this.applicationService = applicationService;
         this.taskService = taskService;
@@ -63,6 +68,8 @@ public class TaskController {
         model.addAttribute("totalCount", all.size());
         model.addAttribute("q", q);
         model.addAttribute("show", show);
+        // 「Googleカレンダーに追加」ボタン用（Thymeleaf 3.1 は th:href の中で @bean を呼べないので、モデルで渡す）
+        model.addAttribute("calendarLinks", calendarLinks);
         return "tasks/list";
     }
 

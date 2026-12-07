@@ -68,6 +68,9 @@
                 <td th:text="${t.application.position}" th:attr="data-label=#{field.position}">職種</td>
                 <td class="text-nowrap" th:text="${#temporals.format(t.dueDate, #messages.msg('fmt.date'))}" th:attr="data-label=#{field.dueDate}">締切</td>
                 <td class="jt-actions text-nowrap" th:attr="data-label=#{common.actions}">
+                    <!-- Googleカレンダーの予定作成画面を開く（1件ずつ追加） -->
+                    <a th:if="${!t.done}" th:href="${calendarLinks.task(t)}" target="_blank" rel="noopener noreferrer"
+                       class="btn btn-sm btn-outline-secondary jt-icon-btn" th:attr="title=#{cal.add},aria-label=#{cal.add}"><svg th:replace="~{fragments/icons :: icon('calendar')}"></svg></a>
                     <a th:href="@{/tasks/{id}/edit(id=${t.id})}" class="btn btn-sm btn-outline-secondary" th:text="#{common.edit}">編集</a>
                     <form th:action="@{/tasks/{id}/delete(id=${t.id})}" method="post" class="d-inline"
                           th:attr="data-confirm=#{task.confirmDelete}">

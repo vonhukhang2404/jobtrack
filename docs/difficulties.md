@@ -674,6 +674,16 @@ Dùng để ôn lại và trả lời câu hỏi phỏng vấn「開発で苦労
 
 ---
 
+### 65. Thymeleaf 3.1：`th:href` の中で `@bean` を呼ぶと、画面を開いたときに 500
+- **Ngày:** 2026-12-07
+- **Tình huống:** Nút "Thêm vào Google Calendar" viết `th:href="${@calendarLinks.task(t)}"`. Build và unit test đều qua, nhưng mở trang タスク thì lỗi: *Instantiation of new objects and access to static classes or parameters is forbidden in this context*.
+- **Nguyên nhân:** Thymeleaf 3.1 chạy biểu thức trong một số thuộc tính (link, sự kiện…) ở **chế độ hạn chế** để chống tấn công chèn biểu thức → không cho tham chiếu bean `@...`. Lỗi chỉ xuất hiện khi render, nên test service không thấy.
+- **Cách giải quyết:** Controller đưa đối tượng vào model (`model.addAttribute("calendarLinks", …)`) → template dùng `${calendarLinks.task(t)}`.
+- **Phòng lỗi tái diễn:** `PagesRenderWebTest` mở **mọi trang × 3 ngôn ngữ** bằng MockMvc và yêu cầu 200. Đã thử với template có lỗi → test đỏ.
+- **Câu trả lời phỏng vấn:** 「Thymeleaf 3.1 の制限で、リンクの中から Bean を呼ぶと画面を開いたときにエラーになりました。コンパイルや単体テストでは見つからないので、全画面を3言語で開くテストを追加し、同じ種類のミスを自動で見つけられるようにしました。」
+
+---
+
 <!-- Thêm mục mới theo mẫu:
 ### N. Tiêu đề
 - **Ngày:**
