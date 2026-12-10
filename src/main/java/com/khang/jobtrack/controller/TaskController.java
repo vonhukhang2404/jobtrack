@@ -1,7 +1,5 @@
 package com.khang.jobtrack.controller;
 
-import com.khang.jobtrack.service.CalendarLinks;
-import com.khang.jobtrack.common.TextSearch;
 import java.util.List;
 
 import com.khang.jobtrack.dto.TaskForm;
@@ -27,14 +25,11 @@ import java.time.LocalDate;
 @RequestMapping("/tasks")
 public class TaskController {
 
-    private final CalendarLinks calendarLinks;
     private final UserService userService;
     private final ApplicationService applicationService;
     private final TaskService taskService;
 
-    public TaskController(UserService userService, ApplicationService applicationService, TaskService taskService,
-                          CalendarLinks calendarLinks) {
-        this.calendarLinks = calendarLinks;
+    public TaskController(UserService userService, ApplicationService applicationService, TaskService taskService) {
         this.userService = userService;
         this.applicationService = applicationService;
         this.taskService = taskService;
@@ -45,32 +40,10 @@ public class TaskController {
         binder.registerCustomEditor(String.class, new StringTrimmerEditor(true));
     }
 
+    /** 一覧は「予定」（/schedule）にまとめた。古いリンクはそちらへ */
     @GetMapping
-    public String list(@AuthenticationPrincipal UserDetails userDetails,
-                       @RequestParam(required = false) String q,
-                       @RequestParam(defaultValue = "all") String show,
-                       Model model) {
-        User user = userService.findByEmail(userDetails.getUsername());
-        LocalDate today = LocalDate.now();
-        List<Task> all = taskService.findAllByUser(user);
-        List<Task> found = all.stream()
-                .filter(t -> TextSearch.matches(q, t.getTitle(), t.getApplication().getCompany().getName(),
-                        t.getApplication().getPosition()))
-                .filter(t -> switch (show) {
-                    case "todo" -> !t.isDone();
-                    case "overdue" -> !t.isDone() && t.getDueDate().isBefore(today);
-                    case "done" -> t.isDone();
-                    default -> true;
-                })
-                .toList();
-        model.addAttribute("today", today);
-        model.addAttribute("tasks", found);
-        model.addAttribute("totalCount", all.size());
-        model.addAttribute("q", q);
-        model.addAttribute("show", show);
-        // 「Googleカレンダーに追加」ボタン用（Thymeleaf 3.1 は th:href の中で @bean を呼べないので、モデルで渡す）
-        model.addAttribute("calendarLinks", calendarLinks);
-        return "tasks/list";
+    public String list() {
+        return "redirect:/schedule";
     }
 
     @GetMapping("/new")
@@ -100,7 +73,7 @@ public class TaskController {
         }
         taskService.create(user, taskForm);
         redirectAttributes.addFlashAttribute("messageKey", "flash.created");
-        return "redirect:/tasks";
+        return "redirect:/schedule";
     }
 
     @GetMapping("/{id}/edit")
@@ -139,7 +112,7 @@ public class TaskController {
         taskService.update(user, id, taskForm);
 
         redirectAttributes.addFlashAttribute("messageKey", "flash.updated");
-        return "redirect:/tasks";
+        return "redirect:/schedule";
     }
 
     @PostMapping("/{id}/delete")
@@ -151,7 +124,7 @@ public class TaskController {
         taskService.delete(user, id);
 
         redirectAttributes.addFlashAttribute("messageKey", "flash.deleted");
-        return "redirect:/tasks";
+        return "redirect:/schedule";
     }
 
     @PostMapping("/{id}/toggle")
@@ -160,7 +133,7 @@ public class TaskController {
         User user = userService.findByEmail(userDetails.getUsername());
 
         taskService.toggle(user, id);
-        return "redirect:/tasks";
+        return "redirect:/schedule";
     }
 
     private void addFormOptions(Model model, User user) {

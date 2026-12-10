@@ -71,7 +71,7 @@
 
             <div class="alert alert-success d-flex flex-wrap gap-2 align-items-center" th:if="${savedApplicationId != null}">
                 <span th:text="#{inbox.save.done}">登録しました。</span>
-                <a th:href="@{/applications/{id}(id=${savedApplicationId})}" th:text="#{inbox.save.open}">応募を見る →</a>
+                <a th:href="@{/schedule}" th:text="#{inbox.save.open}">予定を見る →</a>
             </div>
 
             <form data-loading th:action="@{/inbox/save}" th:object="${mailSaveForm}" method="post">

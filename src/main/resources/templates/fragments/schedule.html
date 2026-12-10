@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- 1 行（トップ画面でも使う）。actions=false なら、ボタンを出さない -->
+<li th:fragment="row(it, actions)" class="jt-sched-item"
+    th:classappend="${it.overdue()} ? 'is-overdue' : (${it.done()} ? 'is-done' : '')">
+    <div class="jt-sched-date">
+        <span class="d" th:text="${#temporals.format(it.date(), #messages.msg('fmt.md'))}">12/14</span>
+        <span class="t" th:text="${it.time() != null} ? ${#temporals.format(it.time(), 'HH:mm')} : #{schedule.type.TASK}">10:00</span>
+    </div>
+    <div class="jt-sched-body">
+        <div class="fw-medium">
+            <span th:if="${it.type().name() == 'INTERVIEW'}" th:text="#{schedule.round(${it.round()})}">一次面接</span>
+            <span th:if="${it.type().name() == 'TASK'}" th:text="${it.title()}"
+                  th:classappend="${it.done()} ? 'text-decoration-line-through' : ''">ES提出</span>
+            <span class="badge bg-danger ms-1" th:if="${it.overdue()}" th:text="#{badge.overdue}">期限切れ</span>
+            <span class="badge ms-1" th:if="${it.interview() != null and it.done()}"
+                  th:classappend="${it.interview().result.name() == 'PASSED'} ? 'bg-success' : (${it.interview().result.name() == 'FAILED'} ? 'bg-secondary' : 'bg-warning text-dark')"
+                  th:text="#{'result.' + ${it.interview().result.name()}}">結果待ち</span>
+            <span class="small text-muted ms-1" th:if="${it.interview() != null}" th:text="#{'format.' + ${it.interview().format.name()}}">オンライン</span>
+        </div>
+        <div class="small text-muted">
+            <span th:text="${it.application().company.name}">企業名</span> ·
+            <span th:text="${it.application().position}">職種</span> ·
+            <span class="jt-status" th:text="#{'status.' + ${it.application().status.name()}}">一次面接</span>
+        </div>
+    </div>
+    <div class="jt-actions text-nowrap" th:if="${actions}">
+        <form th:if="${it.task() != null}" th:action="@{/tasks/{id}/toggle(id=${it.id()})}" method="post" class="d-inline m-0">
+            <button type="submit" class="btn btn-sm" th:classappend="${it.done()} ? 'btn-success' : 'btn-outline-secondary'"
+                    th:attr="aria-pressed=${it.done()}" th:text="${it.done()} ? #{schedule.undo} : #{schedule.markDone}">✓ 完了</button>
+        </form>
+        <a th:if="${!it.done()}" th:href="${it.task() != null} ? ${calendarLinks.task(it.task())} : ${calendarLinks.interview(it.interview())}"
+           target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary jt-icon-btn"
+           th:attr="title=#{cal.add},aria-label=#{cal.add}"><svg th:replace="~{fragments/icons :: icon('calendar')}"></svg></a>
+        <a th:href="${it.task() != null} ? @{/tasks/{id}/edit(id=${it.id()})} : @{/interviews/{id}/edit(id=${it.id()})}"
+           class="btn btn-sm btn-outline-secondary" th:text="#{common.edit}">編集</a>
+        <form th:action="${it.task() != null} ? @{/tasks/{id}/delete(id=${it.id()})} : @{/interviews/{id}/delete(id=${it.id()})}"
+              method="post" class="d-inline" th:attr="data-confirm=${it.task() != null} ? #{task.confirmDelete} : #{interview.confirmDelete}">
+            <button type="submit" class="btn btn-sm btn-outline-danger" th:text="#{common.delete}">削除</button>
+        </form>
+    </div>
+</li>
+</body>
+</html>

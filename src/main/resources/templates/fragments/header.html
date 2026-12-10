@@ -84,16 +84,8 @@
                 <svg th:replace="~{fragments/icons :: icon('mail')}"></svg><span th:text="#{nav.inbox}">メールを読む</span></a></li>
             <li><a th:href="@{/keigo}" th:with="on=${currentPath != null and currentPath.startsWith('/keigo')}" th:classappend="${on} ? 'active'" th:attr="aria-current=${on} ? 'page'">
                 <svg th:replace="~{fragments/icons :: icon('pen')}"></svg><span th:text="#{nav.keigo}">敬語チェック</span></a></li>
-            <li><a th:href="@{/companies}" th:with="on=${currentPath != null and currentPath.startsWith('/companies')}" th:classappend="${on} ? 'active'" th:attr="aria-current=${on} ? 'page'">
-                <svg th:replace="~{fragments/icons :: icon('company')}"></svg><span th:text="#{nav.companies}">企業一覧</span></a></li>
-            <li><a th:href="@{/applications}" th:with="on=${currentPath != null and currentPath.startsWith('/applications')}" th:classappend="${on} ? 'active'" th:attr="aria-current=${on} ? 'page'">
-                <svg th:replace="~{fragments/icons :: icon('application')}"></svg><span th:text="#{nav.applications}">応募一覧</span></a></li>
-            <li><a th:href="@{/interviews}" th:with="on=${currentPath != null and currentPath.startsWith('/interviews')}" th:classappend="${on} ? 'active'" th:attr="aria-current=${on} ? 'page'">
-                <svg th:replace="~{fragments/icons :: icon('interview')}"></svg><span th:text="#{nav.interviews}">面接</span></a></li>
-            <li><a th:href="@{/tasks}" th:with="on=${currentPath != null and currentPath.startsWith('/tasks')}" th:classappend="${on} ? 'active'" th:attr="aria-current=${on} ? 'page'">
-                <svg th:replace="~{fragments/icons :: icon('task')}"></svg><span th:text="#{nav.tasks}">タスク</span></a></li>
-            <li><a th:href="@{/imports}" th:with="on=${currentPath != null and currentPath.startsWith('/imports')}" th:classappend="${on} ? 'active'" th:attr="aria-current=${on} ? 'page'">
-                <svg th:replace="~{fragments/icons :: icon('import')}"></svg><span th:text="#{nav.imports}">取り込み</span></a></li>
+            <li><a th:href="@{/schedule}" th:with="on=${currentPath != null and (currentPath.startsWith('/schedule') or currentPath.startsWith('/interviews') or currentPath.startsWith('/tasks'))}" th:classappend="${on} ? 'active'" th:attr="aria-current=${on} ? 'page'">
+                <svg th:replace="~{fragments/icons :: icon('calendar')}"></svg><span th:text="#{nav.schedule}">予定</span></a></li>
         </ul>
     </nav>
 
@@ -131,9 +123,6 @@
     <a th:href="${clearHref}" th:text="#{search.clear}">条件をクリア</a>
 </div>
 
-<!-- 応募のステータス（色分けしたバッジ） -->
-<span th:fragment="status(s)" class="jt-badge" th:classappend="'jt-badge-' + ${s.group}"
-      th:text="${#messages.msg('status.' + s.name())}">書類選考</span>
 
 </body>
 </html>

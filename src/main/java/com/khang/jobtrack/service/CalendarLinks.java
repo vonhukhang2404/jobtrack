@@ -37,7 +37,7 @@ public class CalendarLinks {
         String title = "【面接" + i.getRound() + "次】" + i.getApplication().getCompany().getName();
         String details = i.getApplication().getPosition()
                 + (i.getNotes() == null ? "" : "\n" + i.getNotes())
-                + "\n\n" + appLink(i.getApplication().getId());
+                + "\n\n" + appLink();
         return build(title, start.format(LOCAL_DT) + "/" + end.format(LOCAL_DT), details);
     }
 
@@ -45,12 +45,13 @@ public class CalendarLinks {
     public String task(Task t) {
         String title = "【期限】" + t.getTitle() + "（" + t.getApplication().getCompany().getName() + "）";
         String dates = t.getDueDate().format(DATE) + "/" + t.getDueDate().plusDays(1).format(DATE);
-        String details = t.getApplication().getPosition() + "\n\n" + appLink(t.getApplication().getId());
+        String details = t.getApplication().getPosition() + "\n\n" + appLink();
         return build(title, dates, details);
     }
 
-    private String appLink(Long applicationId) {
-        return appProperties.baseUrl() + "/applications/" + applicationId;
+    /** 予定の画面へのリンク（カレンダーから JobTrack に戻れるように） */
+    private String appLink() {
+        return appProperties.baseUrl() + "/schedule";
     }
 
     private static String build(String title, String dates, String details) {

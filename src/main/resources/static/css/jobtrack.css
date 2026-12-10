@@ -125,18 +125,15 @@ h1, h2, .h1, .h2, .h3, .h4, .jt-head {
 .jt-tabs a:focus-visible { outline: 2px solid var(--jt-header-text); outline-offset: -4px; }
 
 /* ---------- よく使う機能（アイコンのタイル） ---------- */
-.jt-quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; margin-bottom: 1.5rem; }
-.jt-quick-item { display: flex; align-items: center; gap: .85rem; padding: .95rem 1.1rem; background: var(--jt-surface);
-    border: 1px solid var(--bs-border-color); border-radius: 10px; color: inherit; text-decoration: none;
-    transition: transform .12s, box-shadow .12s, border-color .12s; }
-.jt-quick-item:hover { color: inherit; border-color: var(--jt-ai); box-shadow: 0 6px 18px rgba(0, 0, 0, .08); transform: translateY(-1px); }
-.jt-quick-item strong { display: block; font-size: .95rem; }
-.jt-quick-item small { display: block; margin-top: .1rem; font-size: .78rem; color: var(--bs-secondary-color); }
-.jt-quick-ico { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px;
-    border-radius: 12px; background: var(--bs-primary-bg-subtle); color: var(--jt-ai); }
-.jt-quick-ai .jt-quick-ico { background: var(--bs-danger-bg-subtle); color: var(--jt-shu-text); }
-.jt-ai-card .jt-quick-ico { margin-bottom: .35rem; }
-@media (prefers-reduced-motion: reduce) { .jt-quick-item { transition: none; } .jt-quick-item:hover { transform: none; } }
+
+
+
+
+
+
+
+
+
 .jt-brand { font-family: 'Shippori Mincho', serif; font-weight: 700; font-size: 1.375rem; letter-spacing: .04em;
             color: var(--jt-header-text) !important; text-decoration: none; }
 .jt-brand span { color: var(--jt-shu); }
@@ -150,7 +147,7 @@ h1, h2, .h1, .h2, .h3, .h4, .jt-head {
             background: transparent; color: var(--jt-header-text); font-size: .8125rem;
             display: inline-flex; align-items: center; gap: .4rem; }
 .jt-ghost:hover { border-color: var(--jt-header-muted); }
-.jt-user { font-size: .8125rem; color: var(--jt-header-muted); }
+
 /* テーマ切替ボタン：今のテーマに合わせてアイコン・文言を出し分け */
 .jt-icon-text { display: inline-flex; align-items: center; gap: .4rem; }
 /* テーマの切り替え：今のテーマのボタンだけを光らせる（JS を待たずに CSS で決まるので、ちらつかない） */
@@ -225,10 +222,9 @@ html:not([data-jt-theme]) .jt-theme-now[data-for="light"], [data-jt-theme="light
     width: 1.35rem; height: 1.35rem; margin-top: .1rem; border-radius: 50%; background: var(--bs-danger); color: var(--jt-surface);
     font-weight: 700; font-size: .85rem; line-height: 1; }
 /* 注意のお知らせ（ダッシュボード・シフト）は今までどおり白地 */
-.alert-danger.jt-alert-soft { --bs-alert-bg: var(--jt-surface); --bs-alert-border-color: var(--jt-alert-border);
-    --bs-alert-color: var(--bs-body-color); border-left-width: 1px; border-left-color: var(--jt-alert-border); font-weight: 400; }
-.alert-danger.jt-alert-soft::before { content: none; }
-.alert-danger.jt-alert-soft { display: block; }
+
+
+
 .jt-ghost-ico { display: inline-flex; align-items: center; gap: .35rem; }
 .jt-ghost-ico .jt-ico { width: 18px; height: 18px; }
 /* 入力が間違っている欄：赤い枠＋薄い赤の背景 */
@@ -239,15 +235,13 @@ html:not([data-jt-theme]) .jt-theme-now[data-for="light"], [data-jt-theme="light
 .badge.bg-danger { background-color: var(--jt-shu) !important; }
 
 /* ---------- ダッシュボード ---------- */
-.jt-tag { display: inline-block; padding: 2px 8px; margin-right: .6rem; background: var(--jt-shu); color: #FFFFFF;
-          font-size: .75rem; border-radius: 2px; }
-.jt-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-           background: var(--jt-surface); border: 1px solid var(--bs-border-color); border-radius: 4px; margin-bottom: 1.75rem; }
-.jt-kpi { display: block; padding: 1.35rem 1.5rem; border-right: 1px solid var(--jt-divider); color: inherit; text-decoration: none; }
-.jt-kpi:hover { background: rgba(var(--bs-primary-rgb), .04); }
-.jt-kpi-label { margin: 0; font-size: .8125rem; color: var(--bs-secondary-color); }
-.jt-kpi-value { margin: .35rem 0 0; font-family: var(--jt-head-font); font-size: 2.5rem; font-weight: 700; line-height: 1.1; }
-.jt-kpi-value small { font-family: inherit; font-size: .875rem; font-weight: 500; margin-left: .25rem; color: var(--bs-secondary-color); }
+
+
+
+
+
+
+
 .jt-danger-text { color: var(--jt-shu-text) !important; }
 .jt-ai-text { color: var(--jt-ai) !important; }
 .jt-section-title { display: flex; justify-content: space-between; align-items: baseline; font-size: 1.25rem; margin: 0 0 .75rem; }
@@ -255,20 +249,20 @@ html:not([data-jt-theme]) .jt-theme-now[data-for="light"], [data-jt-theme="light
 .jt-box { background: var(--jt-surface); border: 1px solid var(--bs-border-color); border-radius: 4px; }
 .jt-interview { display: flex; gap: 1.25rem; align-items: center; padding: 1.25rem; }
 .jt-interview + .jt-interview { border-top: 1px solid var(--jt-divider); }
-.jt-date { border-right: 1px solid var(--jt-divider); padding-right: 1.25rem; text-align: center; min-width: 72px; }
-.jt-date-num { font-family: var(--jt-head-font); font-size: 2.25rem; font-weight: 700; line-height: 1.1; color: var(--jt-ai); }
-.jt-small { font-size: .75rem; color: var(--bs-secondary-color); margin: 0; }
-.jt-bars { padding: 1rem 1.25rem; display: flex; flex-direction: column; gap: .6rem; }
-.jt-bar-row { display: flex; align-items: center; gap: .75rem; font-size: .8125rem; }
-.jt-bar-label { width: 104px; flex: none; }
+
+
+
+
+
+
 .jt-bar { flex: 1; height: 8px; background: var(--jt-bar-track); border-radius: 4px; overflow: hidden; }
 .jt-bar > span { display: block; height: 8px; background: var(--jt-bar-off); }
 .jt-bar > span.on { background: var(--jt-bar-on); }
 .jt-bar.jt-bar-block { flex: none; }   /* 設定画面の AI 利用回数（横いっぱい） */
-.jt-bar-count { width: 24px; text-align: right; font-weight: 700; }
-.jt-tasks { list-style: none; margin: 0; padding: 0; }
-.jt-tasks li { display: flex; gap: 1rem; align-items: center; padding: 1rem 1.25rem; border-bottom: 1px solid var(--jt-divider); }
-.jt-tasks li:last-child { border-bottom: 0; }
+
+
+
+
 .jt-due { font-family: var(--jt-head-font); font-size: 1.125rem; font-weight: 700; min-width: 56px; }
 .jt-chip { font-size: .75rem; padding: 2px 8px; border-radius: 2px; white-space: nowrap; border: 1px solid var(--jt-alert-border); color: var(--jt-shu-text); }
 .jt-chip.today { border-color: var(--bs-border-color); color: var(--bs-body-color); background: var(--bs-tertiary-bg); }
@@ -278,13 +272,12 @@ html:not([data-jt-theme]) .jt-theme-now[data-for="light"], [data-jt-theme="light
 .jt-auth { max-width: 420px; margin: 0 auto; padding: 2.5rem 1rem 4rem; }
 .jt-auth h1 { font-family: var(--jt-head-font); font-size: 1.6rem; font-weight: 700; margin-bottom: 1.25rem !important; }
 .jt-auth .jt-brand { color: var(--bs-body-color) !important; font-size: 2rem; display: block; text-align: center; margin-bottom: 1.5rem; }
-.jt-auth-tools { display: flex; justify-content: flex-end; gap: .5rem; padding: 1rem; }
-.jt-auth-tools .jt-seg, .jt-auth-tools .jt-ghost { --jt-header-ctrl: var(--bs-border-color); --jt-header-muted: var(--bs-secondary-color);
-    --jt-header-text: var(--bs-body-color); --jt-header-bg: var(--bs-body-bg); }
+
+
 
 /* ---------- レスポンシブ ---------- */
 @media (max-width: 1399.98px) {
-    .jt-user { display: none; }   /* 幅が狭いときはメールアドレスを隠してメニューを1行に */
+       /* 幅が狭いときはメールアドレスを隠してメニューを1行に */
     /* 「使い方」はアイコンだけ（文言は読み上げ用に残す） */
     .jt-ghost .jt-label-xl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
@@ -294,17 +287,17 @@ html:not([data-jt-theme]) .jt-theme-now[data-for="light"], [data-jt-theme="light
     .jt-tools { margin-left: auto; padding: .35rem 0; }
 }
 @media (max-width: 991.98px) {
-    .jt-quick { grid-template-columns: 1fr 1fr; }
+    
     .jt-tabs li { flex: 1 0 84px; }
     .jt-tabs a { flex-direction: column; gap: 2px; height: 58px; font-size: .72rem; padding: 0 .35rem; }
     .jt-tabs .jt-ico { width: 22px; height: 22px; }
 }
 @media (max-width: 575.98px) {
-    .jt-quick { grid-template-columns: 1fr 1fr; gap: .5rem; }
-    .jt-quick-item { flex-direction: column; align-items: flex-start; gap: .5rem; padding: .8rem; }
-    .jt-quick-item small { display: none; }
+    
+    
+    
     .jt-page-head h1 { font-size: 1.6rem; }
-    .jt-kpi { border-right: 0; border-bottom: 1px solid var(--jt-divider); }
+    
     .jt-brand { font-size: 1.2rem; }
     .jt-seg a, .jt-seg button { min-width: 34px; padding: 0 .4rem; }
     /* テーマボタンはアイコンだけ（文言は読み上げ用に残す） */
@@ -326,16 +319,16 @@ html:not([data-jt-theme]) .jt-theme-now[data-for="light"], [data-jt-theme="light
 }
 .jt-badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .8125rem; font-weight: 500;
     line-height: 1.6; white-space: nowrap; background: var(--jt-badge-todo-bg); color: var(--jt-badge-todo-fg); }
-.jt-badge-progress { background: var(--jt-badge-progress-bg); color: var(--jt-badge-progress-fg); }
-.jt-badge-offer { background: var(--jt-badge-offer-bg); color: var(--jt-badge-offer-fg); }
-.jt-badge-closed { background: var(--jt-badge-closed-bg); color: var(--jt-badge-closed-fg); }
 
-.jt-link { color: inherit; text-decoration: underline; text-decoration-color: var(--jt-divider); text-underline-offset: 3px; }
-.jt-link:hover { color: var(--jt-ai); text-decoration-color: currentColor; }
-.jt-prewrap { white-space: pre-wrap; }
+
+
+
+
+
+
 .jt-ghost-plain { display: inline-flex; align-items: center; text-decoration: none; }
 .jt-ghost.active { background: rgba(255, 255, 255, .12); }
-.jt-auth-tools .jt-ghost-plain { color: var(--bs-body-color); border-color: var(--bs-border-color); }
+
 
 /* 通知（右下に数秒だけ出る） */
 .jt-toast { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 1080; display: flex; align-items: center; gap: .6rem;
@@ -370,16 +363,14 @@ html:not([data-jt-theme]) .jt-theme-now[data-for="light"], [data-jt-theme="light
 .jt-box-danger { border-color: var(--jt-alert-border); }
 
 /* 応募の詳細 */
-.jt-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem 1.5rem; padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; }
-.jt-facts dt { font-size: .8125rem; font-weight: 400; color: var(--bs-secondary-color); margin-bottom: .2rem; }
-.jt-facts dd { margin: 0; }
-.jt-ai-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .75rem; }
-.jt-ai-card { display: flex; flex-direction: column; gap: .25rem; padding: 1rem 1.25rem; color: inherit; text-decoration: none;
-    border-top: 3px solid var(--jt-ai); transition: background-color .15s; }
-.jt-ai-card:hover { background: var(--bs-tertiary-bg); color: inherit; }
-.jt-list > li { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .75rem 1.25rem;
-    border-bottom: 1px solid var(--jt-divider); }
-.jt-list > li:last-child { border-bottom: 0; }
+
+
+
+
+
+
+
+
 .jt-section-title a { font-family: var(--bs-body-font-family); font-size: .875rem; }
 
 /* 使い方 */
@@ -389,12 +380,10 @@ html:not([data-jt-theme]) .jt-theme-now[data-for="light"], [data-jt-theme="light
 .jt-step { display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; margin-right: .6rem;
     border-radius: 50%; background: var(--jt-ai); color: var(--jt-surface); font-size: .95rem; }
 .jt-toc { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; padding-left: 1.25rem; }
-.jt-flow { list-style: none; padding: 0 !important; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .75rem; counter-reset: flow; }
-.jt-flow li { position: relative; display: flex; flex-direction: column; gap: .25rem; padding: 1rem 1rem 1rem 3rem; margin: 0 !important;
-    background: var(--jt-surface); border: 1px solid var(--bs-border-color); border-radius: 4px; counter-increment: flow; }
-.jt-flow li::before { content: counter(flow); position: absolute; left: 1rem; top: 1rem; font-family: var(--jt-head-font);
-    font-weight: 700; font-size: 1.25rem; color: var(--jt-shu-text); }
-.jt-flow li span { font-size: .875rem; color: var(--bs-secondary-color); }
+
+
+
+
 
 /* 表：スマートフォンではカード表示（各セルの前に列名を出す） */
 .jt-actions { white-space: nowrap; }
@@ -465,10 +454,10 @@ html:not([data-jt-theme]) .jt-theme-now[data-for="light"], [data-jt-theme="light
 /* =====================================================================
    はじめの一歩（ステップ）・目的別ガイド
    ===================================================================== */
-.jt-onb { padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; border-radius: 12px; }
-.jt-onb-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: .75rem 2rem; margin-bottom: 1rem; }
-.jt-onb-meter { min-width: 200px; flex: 0 1 260px; display: flex; flex-direction: column; gap: .35rem; }
-.jt-onb-meter .jt-bar span.on { transition: width .6s cubic-bezier(.2, .8, .2, 1); }
+
+
+
+
 
 .jt-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: .5rem; counter-reset: none; }
 .jt-steps li { position: relative; }
@@ -490,8 +479,7 @@ a.jt-step-link:hover { background: var(--bs-tertiary-bg); color: inherit; }
 .is-done strong { color: var(--bs-secondary-color); }
 .is-next .jt-step-dot { border-color: var(--jt-shu); color: var(--jt-shu-text); background: var(--bs-danger-bg-subtle);
     animation: jt-pulse 2.2s ease-in-out infinite; }
-.jt-step-next { margin-top: .35rem; padding: 2px 10px; border-radius: 999px; font-size: .72rem; font-weight: 700;
-    background: var(--jt-shu); color: #FFFFFF; }
+
 @keyframes jt-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(192, 83, 58, .35); } 50% { box-shadow: 0 0 0 8px rgba(192, 83, 58, 0); } }
 /* 使い方のページ：番号つきで全部同じ見た目 */
 .jt-steps-guide .jt-step-dot { border-color: var(--jt-ai); color: var(--jt-ai); }
@@ -512,7 +500,7 @@ a.jt-step-link:hover { background: var(--bs-tertiary-bg); color: inherit; }
     .jt-step-num { display: none; }
     .jt-step-link strong { flex: 1; }
     .jt-step-link small { flex-basis: 100%; padding-left: calc(40px + .75rem); margin-top: -.35rem; }
-    .jt-step-next { margin: 0; }
+    
 }
 
 /* =====================================================================
@@ -543,7 +531,7 @@ a.jt-step-link:hover { background: var(--bs-tertiary-bg); color: inherit; }
 .btn, .jt-box, .jt-kpi, .table > tbody > tr > *, .form-control, .form-select, .jt-badge, .jt-ai-card, .jt-tabs a .jt-ico { transition: background-color .18s, border-color .18s, color .18s, box-shadow .18s, transform .18s; }
 .btn:active { transform: scale(.97); }
 .jt-tabs a:hover .jt-ico { transform: translateY(-1px); }
-.jt-ai-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 0, 0, .08); }
+
 /* テーマを切り替えた瞬間だけ、色をなめらかに変える（theme.js が付け外し） */
 html.jt-theme-anim, html.jt-theme-anim *, html.jt-theme-anim *::before, html.jt-theme-anim *::after {
     transition: background-color .35s ease, color .35s ease, border-color .35s ease, fill .35s ease !important; }
@@ -576,7 +564,7 @@ main .btn, main .badge, main .jt-tabs, main .form-select, main input { overflow-
 .jt-ellipsis { display: inline-block; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
 @media (max-width: 767.98px) { .jt-ellipsis { max-width: 100%; } }
 /* 一覧のメモは 3 行まで（全文は編集画面・マウスを乗せると表示） */
-.jt-clamp { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }
+
 
 /* アイコンだけのボタン（Googleカレンダーに追加など） */
 .jt-icon-btn { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }
@@ -589,8 +577,10 @@ main .btn, main .badge, main .jt-tabs, main .form-select, main input { overflow-
 .jt-samples { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .jt-kind { display: inline-block; padding: .2rem .7rem; border-radius: 999px; font-size: .8125rem; font-weight: 500;
     background: rgba(var(--bs-primary-rgb), .12); color: var(--bs-primary); }
+
+
 .jt-kind-REJECTED { background: rgba(var(--bs-secondary-rgb), .15); color: var(--bs-secondary-color); }
-.jt-kind-OFFER, .jt-kind-PASSED { background: rgba(var(--bs-success-rgb), .14); color: var(--bs-success); }
+.jt-kind-OFFER, .jt-kind-PASSED { background: rgba(var(--bs-success-rgb), .14); color: var(--bs-success-text-emphasis); }
 .jt-summary { font-size: 1.0625rem; line-height: 1.8; margin: 0; }
 .jt-summary-native { border-left: 3px solid rgba(var(--bs-primary-rgb), .4); padding-left: .75rem; color: var(--bs-secondary-color); }
 .jt-todo { margin: 0; padding-left: 1.25rem; }
@@ -611,4 +601,23 @@ main .btn, main .badge, main .jt-tabs, main .form-select, main input { overflow-
 [data-bs-theme="dark"] .badge.bg-primary { color: #0B1018 !important; }
 @media (min-width: 768px) {
     .jt-pick-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+}
+
+/* ===== 予定（面接と締切をまとめた一覧） ===== */
+.jt-sched { list-style: none; margin: 0; padding: 0; border: 1px solid var(--jt-divider); border-radius: 1rem; background: var(--bs-body-bg); }
+.jt-sched-item { display: flex; align-items: center; gap: 1rem; padding: .75rem 1rem; }
+.jt-sched-item + .jt-sched-item { border-top: 1px solid var(--jt-divider); }
+.jt-sched-item.is-overdue { background: rgba(var(--bs-danger-rgb), .06); }
+.jt-sched-item.is-done { color: var(--bs-secondary-color); }
+.jt-sched-date { flex: 0 0 4.5rem; text-align: center; line-height: 1.2; }
+.jt-sched-date .d { display: block; font-weight: 700; font-size: 1.05rem; }
+.jt-sched-date .t { display: block; font-size: .8rem; color: var(--bs-secondary-color); }
+.jt-sched-body { flex: 1 1 0; min-width: 0; }
+.jt-sched .jt-actions { display: flex; gap: .35rem; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.jt-status { font-weight: 500; }
+details > summary.jt-section-title { cursor: pointer; display: list-item; }
+@media (max-width: 575.98px) {
+    .jt-sched-item { flex-wrap: wrap; gap: .5rem .75rem; }
+    .jt-sched-date { flex-basis: 3.5rem; }
+    .jt-sched .jt-actions { flex-basis: 100%; justify-content: flex-start; }
 }

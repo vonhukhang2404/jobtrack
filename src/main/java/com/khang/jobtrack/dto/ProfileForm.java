@@ -14,12 +14,9 @@ public class ProfileForm {
     @Pattern(regexp = "ja|en|vi")
     private String locale = "ja";
 
-    private boolean reminderEnabled;
 
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
     public String getLocale() { return locale; }
     public void setLocale(String locale) { this.locale = locale; }
-    public boolean isReminderEnabled() { return reminderEnabled; }
-    public void setReminderEnabled(boolean reminderEnabled) { this.reminderEnabled = reminderEnabled; }
 }

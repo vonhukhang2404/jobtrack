@@ -92,11 +92,10 @@ public class UserService {
     }
 
     @Transactional
-    public void updateProfile(User user, String name, String locale, boolean reminderEnabled) {
+    public void updateProfile(User user, String name, String locale) {
         User managed = userRepository.findById(user.getId()).orElseThrow();
         managed.setName(name.trim());
         managed.setLocale(locale);
-        managed.setReminderEnabled(reminderEnabled);
     }
 
     /** 退会：会員を消すと、企業・応募・面接・タスク・シフト・AIの結果も一緒に消える（ON DELETE CASCADE） */

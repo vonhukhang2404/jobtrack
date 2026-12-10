@@ -79,7 +79,7 @@ public class SettingsController {
             model.addAttribute("passwordForm", new PasswordForm());
             return render(user, model);
         }
-        userService.updateProfile(user, profileForm.getName(), profileForm.getLocale(), profileForm.isReminderEnabled());
+        userService.updateProfile(user, profileForm.getName(), profileForm.getLocale());
         redirectAttributes.addFlashAttribute("message", messages.get("settings.saved"));
         return "redirect:/settings";
     }
@@ -190,7 +190,6 @@ public class SettingsController {
         ProfileForm profile = new ProfileForm();
         profile.setName(user.getName());
         profile.setLocale(user.getLocale());
-        profile.setReminderEnabled(user.isReminderEnabled());
         return profile;
     }
 

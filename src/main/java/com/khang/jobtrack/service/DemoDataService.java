@@ -99,10 +99,6 @@ public class DemoDataService {
         task(ai, "ポートフォリオURL提出", today.plusDays(5), false);
         task(bank, "エントリーシート作成", today.minusDays(1), false);   // 期限切れの例
 
-        jdbc.update("INSERT INTO ai_results (application_id, type, input_text, output_text) VALUES (?, 'JD_SUMMARY', ?, ?)",
-                java, "（求人票の本文）",
-                "必要スキル：Java、SQL、Spring Boot\n準備ポイント：DB設計の経験、チーム開発でのGit利用を説明できるようにする");
-
     }
 
     /** デモ用の会員を初期状態に戻す（なければ作る）。id は変えない（ログイン中の人がいても困らないように） */

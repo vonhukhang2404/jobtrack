@@ -39,24 +39,27 @@ class PagesRenderWebTest {
     MailService mailService;
 
     @Test
-    @DisplayName("ログイン後の全画面が ja / en / vi で 200")
+    @DisplayName("ログイン後の全画面が ja / en / vi で 200、足りない文言（??key??）がない")
     void allPagesRender() throws Exception {
-        long cid = jdbc.queryForObject("SELECT min(c.id) FROM companies c JOIN users u ON u.id = c.user_id WHERE u.email = ?", Long.class, DEMO);
-        long aid = jdbc.queryForObject("SELECT min(a.id) FROM applications a WHERE a.company_id IN "
-                + "(SELECT c.id FROM companies c JOIN users u ON u.id = c.user_id WHERE u.email = ?)", Long.class, DEMO);
-        List<String> pages = List.of("/", "/companies", "/companies/new", "/companies/" + cid + "/edit",
-                "/applications", "/applications/new", "/applications/" + aid, "/applications/" + aid + "/edit",
-                "/applications/" + aid + "/ai-summary", "/applications/" + aid + "/ai-tasks",
-                "/applications/" + aid + "/ai-questions", "/applications/" + aid + "/ai-reverse",
-                "/interviews", "/interviews/new", "/tasks", "/tasks/new",
-                "/imports", "/inbox", "/keigo", "/settings", "/guide", "/calendar.ics");
+        long iid = jdbc.queryForObject("SELECT min(i.id) FROM interviews i JOIN applications a ON a.id = i.application_id "
+                + "JOIN companies c ON c.id = a.company_id JOIN users u ON u.id = c.user_id WHERE u.email = ?", Long.class, DEMO);
+        long tid = jdbc.queryForObject("SELECT min(t.id) FROM tasks t JOIN applications a ON a.id = t.application_id "
+                + "JOIN companies c ON c.id = a.company_id JOIN users u ON u.id = c.user_id WHERE u.email = ?", Long.class, DEMO);
+        List<String> pages = List.of("/", "/schedule", "/interviews/new", "/interviews/" + iid + "/edit",
+                "/tasks/new", "/tasks/" + tid + "/edit", "/inbox", "/keigo", "/settings", "/guide",
+                "/calendar.ics", "/schedule.csv");
         List<String> failed = new ArrayList<>();
         for (String lang : List.of("ja", "en", "vi")) {
             for (String page : pages) {
-                int status = mvc.perform(get(page).param("lang", lang).with(user(DEMO)))
-                        .andReturn().getResponse().getStatus();
-                if (status != 200) {
-                    failed.add(lang + " " + page + " → " + status);
+                var res = mvc.perform(get(page).param("lang", lang).with(user(DEMO))).andReturn().getResponse();
+                if (res.getStatus() != 200) {
+                    failed.add(lang + " " + page + " → " + res.getStatus());
+                }
+                // 消したメッセージのキーを、まだ画面で使っていると「??key_ja??」と出る
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\?\\?[a-zA-Z0-9_.]+\\?\\?")
+                        .matcher(res.getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
+                if (m.find()) {
+                    failed.add(lang + " " + page + " → " + m.group());
                 }
             }
         }

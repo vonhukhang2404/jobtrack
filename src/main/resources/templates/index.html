@@ -14,7 +14,6 @@
             <p class="jt-eyebrow" th:text="${#temporals.format(today, #messages.msg('fmt.long'))}">2026年11月19日（木）</p>
             <h1 th:text="#{dash.title}">今日の就活</h1>
         </div>
-        <a th:href="@{/companies/new}" class="btn btn-primary px-4 py-2" th:text="#{company.add}">＋ 企業を追加</a>
     </div>
 
     <!-- メールを貼る ＋ 次にやること（このアプリの入り口） -->
@@ -25,7 +24,8 @@
             <form th:replace="~{fragments/inbox :: paste}"></form>
         </section>
         <section class="col-lg-5" aria-labelledby="h-next">
-            <h2 id="h-next" class="jt-section-title"><span th:text="#{dash.next}">次にやること</span></h2>
+            <h2 id="h-next" class="jt-section-title"><span th:text="#{dash.next}">次にやること</span>
+                <a th:href="@{/schedule}" th:text="#{dash.toSchedule}">すべての予定 →</a></h2>
             <div class="jt-box">
                 <p class="jt-empty" th:if="${nextActions.isEmpty()}" th:text="#{dash.next.none}">今すぐやることはありません。</p>
                 <ul class="jt-next" th:unless="${nextActions.isEmpty()}">
@@ -46,118 +46,6 @@
         </section>
     </div>
 
-    <!-- はじめの一歩：おすすめの順番と、終わった手順のチェック（全部終わったら表示しない） -->
-    <section class="jt-onb jt-box" th:if="${onboarding != null and !onboarding.complete}" aria-labelledby="h-onb">
-        <div class="jt-onb-head">
-            <div>
-                <h2 id="h-onb" class="jt-section-title mb-1" th:text="#{onb.title}">はじめの一歩</h2>
-                <p class="small text-muted mb-0" th:text="#{onb.lead}">上から順に進めると、すべての機能が使えます。</p>
-            </div>
-            <div class="jt-onb-meter">
-                <span class="small fw-bold" th:text="#{onb.progress(${onboarding.doneCount}, ${onboarding.steps.size()})}">2 / 6 完了</span>
-                <div class="jt-bar jt-bar-block" role="progressbar" aria-valuemin="0" aria-valuemax="100"
-                     th:attr="aria-valuenow=${onboarding.percent()},aria-label=#{onb.title}"><span class="on" th:style="'width:' + ${onboarding.percent()} + '%'"></span></div>
-            </div>
-        </div>
-        <ol class="jt-steps">
-            <li th:each="st, it : ${onboarding.steps}"
-                th:classappend="${st.done} ? 'is-done' : (${onboarding.next != null and onboarding.next.key == st.key} ? 'is-next')">
-                <a th:href="@{${st.href}}" class="jt-step-link">
-                    <span class="jt-step-dot">
-                        <svg th:if="${st.done}" class="jt-ico" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 12.5 4 4 8-9"/></svg>
-                        <th:block th:unless="${st.done}"><svg th:replace="~{fragments/icons :: icon(${st.icon})}"></svg></th:block>
-                    </span>
-                    <span class="jt-step-num" th:text="${it.count}">1</span>
-                    <strong th:text="${#messages.msg('onb.step.' + st.key)}">企業を登録</strong>
-                    <small th:text="${#messages.msg('onb.step.' + st.key + 'Text')}">説明</small>
-                    <span class="jt-step-next" th:if="${onboarding.next != null and onboarding.next.key == st.key}" th:text="#{onb.next}">次はこれ →</span>
-                    <span class="visually-hidden" th:if="${st.done}" th:text="#{onb.done}">完了</span>
-                </a>
-            </li>
-        </ol>
-    </section>
-
-    <!-- 1. 件数のサマリー -->
-    <section class="jt-kpis" th:attr="aria-label=#{dash.summary}">
-        <a th:href="@{/companies}" class="jt-kpi">
-            <p class="jt-kpi-label" th:text="#{dash.kpi.companies}">登録企業</p>
-            <p class="jt-kpi-value"><span th:text="${companyCount}">0</span><small th:text="#{unit.company}">社</small></p>
-        </a>
-        <a th:href="@{/applications}" class="jt-kpi">
-            <p class="jt-kpi-label" th:text="#{dash.kpi.applications}">応募数</p>
-            <p class="jt-kpi-value"><span th:text="${applicationCount}">0</span><small th:text="#{unit.item}">件</small></p>
-        </a>
-        <a th:href="@{/tasks}" class="jt-kpi">
-            <p class="jt-kpi-label" th:text="#{dash.kpi.tasks}">締切が近いタスク</p>
-            <p class="jt-kpi-value" th:classappend="${upcomingTasks.size() > 0} ? 'jt-danger-text'"><span th:text="${upcomingTasks.size()}">0</span><small th:text="#{unit.item}">件</small></p>
-        </a>
-        <a th:href="@{/interviews}" class="jt-kpi">
-            <p class="jt-kpi-label" th:text="#{dash.kpi.interviews}">これからの面接</p>
-            <p class="jt-kpi-value jt-ai-text"><span th:text="${upcomingInterviews.size()}">0</span><small th:text="#{unit.item}">件</small></p>
-        </a>
-    </section>
-
-    <div class="row g-4">
-        <div class="col-lg-6">
-            <!-- 2. これからの面接 -->
-            <h2 class="jt-section-title">
-                <span th:text="#{dash.upcoming}">これからの面接</span>
-                <a th:href="@{/interviews}" th:text="#{common.viewAll}">一覧へ</a>
-            </h2>
-            <div class="jt-box mb-4">
-                <p class="jt-empty" th:if="${upcomingInterviews.isEmpty()}" th:text="#{dash.noInterviews}">予定されている面接はありません。</p>
-                <div class="jt-interview" th:each="i, st : ${upcomingInterviews}" th:if="${st.index < 3}">
-                    <div class="jt-date">
-                        <p class="jt-small" th:text="${#temporals.format(i.scheduledAt, #messages.msg('fmt.month'))}">12月</p>
-                        <p class="jt-date-num m-0" th:text="${i.scheduledAt.dayOfMonth}">3</p>
-                        <p class="jt-small" th:text="${#temporals.format(i.scheduledAt, 'EEEE')}">木曜日</p>
-                    </div>
-                    <div class="flex-grow-1" style="min-width: 0">
-                        <p class="m-0 fw-bold"><a class="jt-link" th:href="@{/applications/{id}(id=${i.application.id})}" th:text="${i.application.company.name}">企業名</a></p>
-                        <p class="m-0 mt-1 small text-muted"
-                           th:text="#{dash.ivDetail(${#temporals.format(i.scheduledAt, 'HH:mm')}, ${i.round}, ${#messages.msg('format.' + i.format.name())})}">15:00〜 ／ 第1次面接 ／ オンライン</p>
-                        <p class="m-0 mt-2 small jt-danger-text" th:if="${st.first and nextInterviewDays != null}"
-                           th:text="${nextInterviewDays == 0} ? #{badge.today} : #{dash.daysLeft(${nextInterviewDays})}">あと 14 日</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 3. 選考の進み具合 -->
-            <h2 class="jt-section-title"><span th:text="#{dash.progress}">選考の進み具合</span></h2>
-            <div class="jt-box jt-bars">
-                <div class="jt-bar-row" th:each="e : ${statusCounts}">
-                    <span class="jt-bar-label" th:text="${#messages.msg('status.' + e.key.name())}">未応募</span>
-                    <span class="jt-bar"><span th:classappend="${e.key.name() matches 'DOCUMENT|FIRST_INTERVIEW|SECOND_INTERVIEW|FINAL_INTERVIEW|OFFER'} ? 'on'"
-                                               th:style="'width:' + ${e.value * 100 / statusMax} + '%'"></span></span>
-                    <span class="jt-bar-count" th:text="${e.value}">0</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg-6">
-            <!-- 4. 締切が近いタスク -->
-            <h2 class="jt-section-title">
-                <span th:text="#{dash.kpi.tasks}">締切が近いタスク</span>
-                <a th:href="@{/tasks}" th:text="#{common.viewAll}">一覧へ</a>
-            </h2>
-            <p class="small text-muted mb-2" th:text="#{dash.tasksHint}">7日以内・期限切れを含みます</p>
-            <div class="jt-box">
-                <p class="jt-empty" th:if="${upcomingTasks.isEmpty()}" th:text="#{dash.noTasks}">7日以内に締切のタスクはありません。</p>
-                <ul class="jt-tasks" th:unless="${upcomingTasks.isEmpty()}">
-                    <li th:each="t : ${upcomingTasks}" th:with="overdue=${t.dueDate.isBefore(today)}">
-                        <span class="jt-due" th:classappend="${overdue} ? 'jt-danger-text'"
-                              th:text="${#temporals.format(t.dueDate, #messages.msg('fmt.md'))}">10/31</span>
-                        <span class="flex-grow-1" style="min-width: 0">
-                            <span class="d-block fw-medium" th:text="${t.title}">ES提出</span>
-                            <span class="d-block small text-muted" th:text="${t.application.company.name}">企業名</span>
-                        </span>
-                        <span class="jt-chip" th:if="${overdue}" th:text="#{badge.overdue}">期限切れ</span>
-                        <span class="jt-chip today" th:if="${t.dueDate.isEqual(today)}" th:text="#{badge.today}">今日</span>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </div>
 </main>
 </body>
 </html>

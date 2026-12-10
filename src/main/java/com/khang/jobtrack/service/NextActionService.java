@@ -18,7 +18,7 @@ import java.util.List;
  *
  * 優先の順番（上ほど先）：
  *   1. 期限切れのタスク            … もう遅れているので一番先
- *   2. 3日以内の面接 → 面接の準備    … 想定質問の画面へ
+ *   2. 3日以内の面接                 … 予定の画面へ
  *   3. 3日以内のタスク
  *   4. 終わった面接で結果が未入力（30日以内）→ 結果を記録
  * 同じ順番の中では、日付が近いものが先。
@@ -78,7 +78,7 @@ public class NextActionService {
             String round = String.valueOf(i.getRound());
             if (!i.getScheduledAt().isBefore(now) && !day.isAfter(today.plusDays(SOON_DAYS))) {
                 list.add(new NextAction(Kind.INTERVIEW, round, company, day,
-                        "/applications/" + i.getApplication().getId() + "/ai-questions"));
+                        "/schedule"));
             } else if (i.getScheduledAt().isBefore(now) && i.getResult() == InterviewResult.PENDING
                     && !day.isBefore(today.minusDays(RESULT_DAYS))) {
                 list.add(new NextAction(Kind.RESULT, round, company, day, "/interviews/" + i.getId() + "/edit"));

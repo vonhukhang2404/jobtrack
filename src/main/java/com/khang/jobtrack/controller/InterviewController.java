@@ -1,8 +1,5 @@
 package com.khang.jobtrack.controller;
 
-import com.khang.jobtrack.service.CalendarLinks;
-import com.khang.jobtrack.common.TextSearch;
-import java.util.Comparator;
 import java.util.List;
 
 import com.khang.jobtrack.dto.InterviewForm;
@@ -30,15 +27,13 @@ import java.time.LocalDateTime;
 @RequestMapping("/interviews")
 public class InterviewController {
 
-    private final CalendarLinks calendarLinks;
 
     private final UserService userService;
     private final ApplicationService applicationService;
     private final InterviewService interviewService;
 
     public InterviewController(UserService userService, ApplicationService applicationService,
-                               InterviewService interviewService, CalendarLinks calendarLinks) {
-        this.calendarLinks = calendarLinks;
+                               InterviewService interviewService) {
         this.userService = userService;
         this.applicationService = applicationService;
         this.interviewService = interviewService;
@@ -49,33 +44,10 @@ public class InterviewController {
         binder.registerCustomEditor(String.class, new StringTrimmerEditor(true));
     }
 
+    /** 一覧は「予定」（/schedule）にまとめた。古いリンクはそちらへ */
     @GetMapping
-    public String list(@AuthenticationPrincipal UserDetails userDetails,
-                       @RequestParam(required = false) String q,
-                       @RequestParam(defaultValue = "all") String when,
-                       Model model) {
-        User user = userService.findByEmail(userDetails.getUsername());
-        LocalDateTime now = LocalDateTime.now();
-        List<Interview> all = interviewService.findAllByUser(user);
-        List<Interview> found = all.stream()
-                .filter(i -> TextSearch.matches(q, i.getApplication().getCompany().getName(),
-                        i.getApplication().getPosition(), i.getNotes()))
-                .filter(i -> switch (when) {
-                    case "upcoming" -> !i.getScheduledAt().isBefore(now);
-                    case "past" -> i.getScheduledAt().isBefore(now);
-                    default -> true;
-                })
-                // これからの面接は近い順に並べる（ふだんは新しい順）
-                .sorted("upcoming".equals(when) ? Comparator.comparing(Interview::getScheduledAt) : (a, b) -> 0)
-                .toList();
-        model.addAttribute("interviews", found);
-        model.addAttribute("totalCount", all.size());
-        model.addAttribute("q", q);
-        model.addAttribute("when", when);
-        model.addAttribute("now", now);
-        // 「Googleカレンダーに追加」ボタン用（Thymeleaf 3.1 は th:href の中で @bean を呼べないので、モデルで渡す）
-        model.addAttribute("calendarLinks", calendarLinks);
-        return "interviews/list";
+    public String list() {
+        return "redirect:/schedule";
     }
 
     @GetMapping("/new")
@@ -109,7 +81,7 @@ public class InterviewController {
         }
         interviewService.create(user, interviewForm);
         redirectAttributes.addFlashAttribute("messageKey", "flash.created");
-        return "redirect:/interviews";
+        return "redirect:/schedule";
     }
 
     @GetMapping("/{id}/edit")
@@ -152,7 +124,7 @@ public class InterviewController {
         }
         interviewService.update(user, id, interviewForm);
         redirectAttributes.addFlashAttribute("messageKey", "flash.updated");
-        return "redirect:/interviews";
+        return "redirect:/schedule";
     }
 
     @PostMapping("/{id}/delete")
@@ -161,7 +133,7 @@ public class InterviewController {
         User user = userService.findByEmail(userDetails.getUsername());
         interviewService.delete(user, id);
         redirectAttributes.addFlashAttribute("messageKey", "flash.deleted");
-        return "redirect:/interviews";
+        return "redirect:/schedule";
     }
 
     // 応募と回に入力エラーがないときだけ重複チェックする

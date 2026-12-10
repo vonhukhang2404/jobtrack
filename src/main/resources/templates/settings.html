@@ -46,11 +46,6 @@
                     <option value="vi" th:text="#{lang.vi}">Tiếng Việt</option>
                 </select>
             </div>
-            <div class="form-check mb-1">
-                <input class="form-check-input" type="checkbox" th:field="*{reminderEnabled}">
-                <label class="form-check-label" th:for="${#ids.prev('reminderEnabled')}" th:text="#{settings.reminder}">リマインド</label>
-            </div>
-            <p class="small text-muted ms-4" th:text="#{settings.reminderHelp}">説明</p>
             <button type="submit" class="btn btn-primary px-4" th:disabled="${isDemo}" th:text="#{settings.save}">保存</button>
         </form>
     </section>

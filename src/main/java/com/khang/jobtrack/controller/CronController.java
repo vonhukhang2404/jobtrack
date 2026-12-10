@@ -1,7 +1,6 @@
 package com.khang.jobtrack.controller;
 
 import com.khang.jobtrack.service.DemoDataService;
-import com.khang.jobtrack.service.ReminderService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -19,7 +18,7 @@ import java.util.Map;
 
 /**
  * 1日1回の処理（Vercel Cron が毎朝呼ぶ。vercel.json の crons）。
- *   ① デモ用アカウントを元に戻す ② リマインドメール ③ 古いデータの掃除
+ *   ① デモ用アカウントを元に戻す ② 古いデータの掃除
  * Vercel は「Authorization: Bearer <CRON_SECRET>」を付けて呼ぶので、それ以外は 404 にする。
  */
 @RestController
@@ -28,14 +27,12 @@ public class CronController {
     private static final Logger log = LoggerFactory.getLogger(CronController.class);
 
     private final DemoDataService demoDataService;
-    private final ReminderService reminderService;
     private final JdbcTemplate jdbc;
     private final String cronSecret;
 
-    public CronController(DemoDataService demoDataService, ReminderService reminderService, JdbcTemplate jdbc,
+    public CronController(DemoDataService demoDataService, JdbcTemplate jdbc,
                           @Value("${app.cron-secret:}") String cronSecret) {
         this.demoDataService = demoDataService;
-        this.reminderService = reminderService;
         this.jdbc = jdbc;
         this.cronSecret = cronSecret;
     }
@@ -49,7 +46,6 @@ public class CronController {
         Map<String, Object> result = new LinkedHashMap<>();
         demoDataService.reset();
         result.put("demoReset", true);
-        result.put("remindersSent", reminderService.sendDailyReminders());
         // 使い終わった・期限切れのリンク、古い AI の回数、7日たってもメール確認していない登録を消す
         result.put("tokensDeleted", jdbc.update(
                 "DELETE FROM user_tokens WHERE expires_at < CURRENT_TIMESTAMP - INTERVAL '7 days'"));

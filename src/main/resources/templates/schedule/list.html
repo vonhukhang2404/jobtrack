@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{schedule.title} + ' | JobTrack'">予定 | JobTrack</title>
+    <th:block th:replace="~{fragments/header :: assets}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments/header :: navbar}"></header>
+<main class="container pb-5">
+    <div class="jt-page-head">
+        <div>
+            <h1 th:text="#{schedule.title}">予定</h1>
+            <p class="text-muted mb-0 mt-2" th:text="#{schedule.lead}">面接と締切をまとめて見られます。</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2" th:if="${schedule.total() > 0}">
+            <a th:href="@{/calendar.ics}" class="btn btn-outline-secondary" th:text="#{common.exportIcs}">カレンダーに出力（.ics）</a>
+            <a th:href="@{/schedule.csv}" class="btn btn-outline-secondary" th:text="#{schedule.csv}">CSV</a>
+        </div>
+    </div>
+
+    <!-- まだ何もない：メールを読むところへ -->
+    <div class="jt-box text-center py-5" th:if="${schedule.total() == 0}">
+        <p class="mb-3" th:text="#{schedule.empty}">まだ予定はありません。届いたメールを貼ると、ここに入ります。</p>
+        <a th:href="@{/inbox}" class="btn btn-primary" th:text="#{schedule.toInbox}">メールを読む</a>
+    </div>
+
+    <th:block th:if="${schedule.total() > 0}">
+    <form class="jt-toolbar" method="get" th:action="@{/schedule}" role="search">
+        <div class="jt-toolbar-q">
+            <label class="visually-hidden" for="q" th:text="#{search.keyword}">キーワード</label>
+            <input type="search" id="q" name="q" class="form-control" th:value="${q}" th:placeholder="#{schedule.searchPlaceholder}">
+        </div>
+        <button type="submit" class="btn btn-outline-primary" th:text="#{search.submit}">検索</button>
+        <div class="ms-auto d-flex gap-2">
+            <a th:href="@{/interviews/new}" class="btn btn-outline-primary btn-sm" th:text="#{schedule.addInterview}">＋ 面接</a>
+            <a th:href="@{/tasks/new}" class="btn btn-outline-primary btn-sm" th:text="#{schedule.addTask}">＋ 締切</a>
+        </div>
+    </form>
+
+    <h2 class="jt-section-title mt-4" th:text="#{schedule.upcoming}">これから</h2>
+    <p class="jt-empty" th:if="${schedule.upcoming().isEmpty()}" th:text="#{schedule.upcomingNone}">これからの予定はありません。</p>
+    <ul class="jt-sched" th:unless="${schedule.upcoming().isEmpty()}">
+        <th:block th:each="it : ${schedule.upcoming()}"><li th:replace="~{fragments/schedule :: row(${it}, true)}"></li></th:block>
+    </ul>
+
+    <details class="mt-4" th:unless="${schedule.past().isEmpty()}">
+        <summary class="jt-section-title h5" th:text="#{schedule.past(${schedule.past().size()})}">終わったもの（3）</summary>
+        <ul class="jt-sched mt-2">
+            <th:block th:each="it : ${schedule.past()}"><li th:replace="~{fragments/schedule :: row(${it}, true)}"></li></th:block>
+        </ul>
+    </details>
+    </th:block>
+</main>
+
+</body>
+</html>

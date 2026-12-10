@@ -59,7 +59,7 @@ class CalendarLinksTest {
         assertThat(p.get("dates")).isEqualTo("20261220T093000/20261220T103000");
         assertThat(p.get("ctz")).isEqualTo("Asia/Tokyo");
         assertThat(p.get("text")).isEqualTo("【面接2次】ミナト ソフト&Co.");
-        assertThat(p.get("details")).contains("持ち物：履歴書").contains("https://jt.example.com/applications/42");
+        assertThat(p.get("details")).contains("持ち物：履歴書").contains("https://jt.example.com/schedule");
     }
 
     @Test

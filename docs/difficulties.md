@@ -769,6 +769,16 @@ Dùng để ôn lại và trả lời câu hỏi phỏng vấn「開発で苦労
 
 ---
 
+### 76. Rút gọn: từ 8 tab còn 4 — chỉ giữ chức năng thực sự cần
+- **Ngày:** 2026-12-11
+- **Vấn đề:** App có quá nhiều chức năng (企業・応募 CRUD, 4 nút AI cho 求人票, 取り込み, mail nhắc, onboarding…). Người xem không biết app để làm gì; bản thân cũng khó giải thích hết code khi phỏng vấn.
+- **Quyết định:** Giữ đúng luồng chính **Đọc mail → Lưu lịch → Trả lời 敬語**, cộng 敬語チェック và 1 trang **Lịch** (gộp phỏng vấn + hạn chót). Giữ thêm: Google Calendar / .ics, CSV (giờ xuất lịch), PWA. **Xoá hẳn code** (vẫn còn trong lịch sử git): Công ty, Ứng tuyển, Nhập tài liệu, AI giải thích tin tuyển dụng / tìm hạn / câu hỏi PV + chấm câu trả lời / câu hỏi ngược, mail nhắc mỗi sáng, onboarding. Java: 123 → 93 file; message: 720 → ~540 key; CSS: 40KB → 32KB.
+- **Cách làm an toàn:** Xoá rồi để trình biên dịch chỉ ra chỗ còn tham chiếu; bảng trong DB giữ nguyên (`ddl-auto=validate` không lỗi khi DB thừa bảng) nên **không cần chạy SQL**. Đường dẫn cũ `/interviews`, `/tasks` chuyển sang `/schedule`. Test `PagesRenderWebTest` được nâng cấp: ngoài kiểm tra 200, còn bắt chữ `??key??` (message đã xoá nhưng màn hình vẫn dùng) trên mọi trang × 3 ngôn ngữ.
+- **Lỗi gặp khi làm:** (1) `th:each` + `th:replace` trên cùng 1 thẻ → `th:replace` chạy trước nên biến vòng lặp chưa có → bọc bằng `<th:block th:each>`. (2) Để fragment "1 dòng lịch" ở cuối file trang → khi mở trang, Thymeleaf cũng xử lý luôn fragment đó → lỗi; tách ra `fragments/schedule.html`.
+- **Câu trả lời phỏng vấn:** 「機能が多すぎて、見た人に何のアプリか伝わりませんでした。留学生が一番困っている『企業メールを読んで、予定に入れて、敬語で返す』に絞り、使わない機能はコードごと削除しました。削除しても壊れていないことを、全画面を3言語で開くテストで確認しています。」
+
+---
+
 <!-- Thêm mục mới theo mẫu:
 ### N. Tiêu đề
 - **Ngày:**

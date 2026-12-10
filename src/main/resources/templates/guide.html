@@ -25,9 +25,6 @@
             <li><a href="#road" th:text="#{guide.road.title}">おすすめの進め方</a></li>
             <li><a href="#goal" th:text="#{guide.goal.title}">目的別ガイド</a></li>
             <li><a href="#start" th:text="#{guide.s1.title}">はじめる</a></li>
-            <li><a href="#flow" th:text="#{guide.s2.title}">基本の流れ</a></li>
-            <li><a href="#ai" th:text="#{guide.s3.title}">AI 機能</a></li>
-            <li><a href="#import" th:text="#{guide.s4.title}">資料の取り込み</a></li>
             <li><a href="#more" th:text="#{guide.s6.title}">そのほか</a></li>
         </ol>
     </nav>
@@ -37,12 +34,12 @@
         <h2 class="jt-section-title" th:text="#{guide.road.title}">おすすめの進め方</h2>
         <p th:text="#{guide.road.lead}">左から順に進めます。</p>
         <ol class="jt-steps jt-steps-guide">
-            <li th:each="k, it : ${ {'mail','schedule','jd','ai'} }">
+            <li th:each="k, it : ${ {'read','save','reply','keigo'} }">
                 <div class="jt-step-link">
-                    <span class="jt-step-dot"><svg th:replace="~{fragments/icons :: icon(${ {'mail','interview','book','ai'}[it.index] })}"></svg></span>
+                    <span class="jt-step-dot"><svg th:replace="~{fragments/icons :: icon(${ {'mail','calendar','ai','pen'}[it.index] })}"></svg></span>
                     <span class="jt-step-num" th:text="${it.count}">1</span>
-                    <strong th:text="${#messages.msg('onb.step.' + k)}">企業を登録</strong>
-                    <small th:text="${#messages.msg('onb.step.' + k + 'Text')}">説明</small>
+                    <strong th:text="${#messages.msg('guide.step.' + k)}">メールを読む</strong>
+                    <small th:text="${#messages.msg('guide.step.' + k + 'Text')}">説明</small>
                 </div>
             </li>
         </ol>
@@ -60,7 +57,7 @@
                     <th th:text="#{guide.goal.how}">押すボタン</th>
                 </tr></thead>
                 <tbody>
-                <tr th:each="g : ${ {'m1','m2','m3','g1','g2','g3','g4','g5','g6','g8','g9'} }">
+                <tr th:each="g : ${ {'m1','m2','m3','g8','g10','g11'} }">
                     <td class="fw-bold" th:attr="data-label=#{guide.goal.want}" th:text="${#messages.msg('guide.goal.' + g + '.want')}">やりたいこと</td>
                     <td th:attr="data-label=#{guide.goal.where}"><span class="jt-goal-where">
                         <svg th:replace="~{fragments/icons :: icon(${#messages.msg('guide.goal.' + g + '.icon')})}"></svg>
@@ -82,40 +79,11 @@
         <p class="small text-muted" th:text="#{guide.s1.demo}">お試し用アカウント</p>
     </section>
 
-    <section id="flow" class="jt-guide">
-        <h2 class="jt-section-title"><span th:text="#{guide.s2.title}">基本の流れ</span></h2>
-        <ol class="jt-flow">
-            <li><strong th:text="#{nav.inbox}">メールを読む</strong><span th:text="#{guide.s2.l0}">メールを貼るだけで登録</span></li>
-            <li><strong th:text="#{nav.companies}">企業一覧</strong><span th:text="#{guide.s2.l1}">企業を登録</span></li>
-            <li><strong th:text="#{nav.applications}">応募一覧</strong><span th:text="#{guide.s2.l2}">応募を登録</span></li>
-            <li><strong th:text="#{nav.interviews} + ' / ' + #{nav.tasks}">面接 / タスク</strong><span th:text="#{guide.s2.l3}">予定を登録</span></li>
-            <li><strong th:text="#{nav.dashboard}">ダッシュボード</strong><span th:text="#{guide.s2.l4}">今日やること</span></li>
-        </ol>
-    </section>
-
-    <section id="ai" class="jt-guide">
-        <h2 class="jt-section-title"><span th:text="#{guide.s3.title}">AI 機能</span></h2>
-        <p th:text="#{guide.s3.lead}">応募の「AI」メニューから使えます。</p>
-        <ul>
-            <li><strong th:text="#{guide.s3.summary}">求人票の解説</strong> — <span th:text="#{guide.s3.summaryText}">説明</span></li>
-            <li><strong th:text="#{guide.s3.tasks}">締切の抽出</strong> — <span th:text="#{guide.s3.tasksText}">説明</span></li>
-            <li><strong th:text="#{guide.s3.questions}">想定質問と回答の添削</strong> — <span th:text="#{guide.s3.questionsText}">説明</span></li>
-        </ul>
-        <p class="small text-muted" th:text="#{guide.s3.note}">1日の上限</p>
-    </section>
-
-    <section id="import" class="jt-guide">
-        <h2 class="jt-section-title"><span th:text="#{guide.s4.title}">資料の取り込み</span></h2>
-        <p th:text="#{guide.s4.text}">合説の資料</p>
-    </section>
-
-
     <section id="more" class="jt-guide">
         <h2 class="jt-section-title"><span th:text="#{guide.s6.title}">そのほか</span></h2>
         <ul>
             <li th:text="#{guide.s6.l1}">カレンダー</li>
             <li th:text="#{guide.s6.l2}">CSV</li>
-            <li th:text="#{guide.s6.l3}">リマインド</li>
             <li th:text="#{guide.s6.l4}">言語・テーマ</li>
             <li th:text="#{guide.s6.l5}">セキュリティ</li>
             <li th:text="#{guide.s6.l6}">設定</li>

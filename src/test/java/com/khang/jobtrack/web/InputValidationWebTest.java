@@ -56,29 +56,32 @@ class InputValidationWebTest {
     }
 
     @Test
-    @DisplayName("メモは 2000 文字まで")
-    void companyMemoTooLong() throws Exception {
-        mvc.perform(as(post("/companies")).param("name", "長いメモ株式会社").param("memo", "a".repeat(2001)))
+    @DisplayName("面接のメモは 2000 文字まで")
+    void interviewNotesTooLong() throws Exception {
+        mvc.perform(as(post("/interviews")).param("applicationId", String.valueOf(applicationId)).param("round", "1")
+                        .param("scheduledAt", "2026-12-20T10:00").param("format", "ONLINE").param("result", "PENDING")
+                        .param("notes", "a".repeat(2001)))
                 .andExpect(status().isOk())
-                .andExpect(model().attributeHasFieldErrors("companyForm", "memo"));
+                .andExpect(model().attributeHasFieldErrors("interviewForm", "notes"));
     }
 
     @Test
     @DisplayName("NUL 文字は取り除いて保存する（DB エラーにしない）")
     void nulCharIsRemoved() throws Exception {
-        mvc.perform(as(post("/companies")).param("name", "ヌル\u0000テスト株式会社"))
+        mvc.perform(as(post("/tasks")).param("applicationId", String.valueOf(applicationId))
+                        .param("title", "ヌル\u0000テスト").param("dueDate", "2026-12-20"))
                 .andExpect(status().is3xxRedirection());
-        Integer count = jdbc.queryForObject("SELECT count(*) FROM companies WHERE name = 'ヌルテスト株式会社'", Integer.class);
+        Integer count = jdbc.queryForObject("SELECT count(*) FROM tasks WHERE title = 'ヌルテスト'", Integer.class);
         assertThat(count).isEqualTo(1);
     }
 
     @Test
-    @DisplayName("求人票は 20000 文字まで、日付は 2000〜2100 年")
-    void applicationLimits() throws Exception {
-        mvc.perform(as(post("/applications")).param("companyId", String.valueOf(companyId)).param("position", "Java")
-                        .param("status", "ENTRY").param("appliedAt", "0001-01-01").param("jdText", "a".repeat(20001)))
+    @DisplayName("締切の日付は 2000〜2100 年")
+    void taskDateRange() throws Exception {
+        mvc.perform(as(post("/tasks")).param("applicationId", String.valueOf(applicationId))
+                        .param("title", "ES").param("dueDate", "0001-01-01"))
                 .andExpect(status().isOk())
-                .andExpect(model().attributeHasFieldErrors("applicationForm", "appliedAt", "jdText"));
+                .andExpect(model().attributeHasFieldErrors("taskForm", "dueDate"));
     }
 
     @Test
@@ -116,7 +119,7 @@ class InputValidationWebTest {
     @Test
     @DisplayName("ありえない番号の一覧項目は 400（500 にしない）")
     void hugeListIndexIsBadRequest() throws Exception {
-        mvc.perform(as(post("/applications/" + applicationId + "/ai-tasks"))
+        mvc.perform(as(post("/inbox/save")).param("company", "x").param("position", "y")
                         .param("items[999999].selected", "true").param("items[999999].title", "x"))
                 .andExpect(status().isBadRequest());
     }
@@ -124,6 +127,6 @@ class InputValidationWebTest {
     @Test
     @DisplayName("URL の id が数字でなければ 400")
     void badPathIdIsBadRequest() throws Exception {
-        mvc.perform(as(get("/companies/abc/edit"))).andExpect(status().isBadRequest());
+        mvc.perform(as(get("/tasks/abc/edit"))).andExpect(status().isBadRequest());
     }
 }
