@@ -3,6 +3,7 @@ package com.khang.jobtrack.controller;
 import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
 import org.springframework.dao.DataAccessException;
+import com.khang.jobtrack.service.DemoDataService;
 import com.khang.jobtrack.service.EmailChangeService;
 import com.khang.jobtrack.mail.MailException;
 import com.khang.jobtrack.dto.EmailChangeForm;
@@ -40,13 +41,16 @@ public class SettingsController {
 
     private final UserService userService;
     private final EmailChangeService emailChangeService;
+    private final DemoDataService demoDataService;
     private final AiUsageService aiUsageService;
     private final SessionTerminator sessionTerminator;
     private final AppProperties appProperties;
     private final Messages messages;
 
     public SettingsController(UserService userService, EmailChangeService emailChangeService, AiUsageService aiUsageService,
-                              SessionTerminator sessionTerminator, AppProperties appProperties, Messages messages) {
+                              SessionTerminator sessionTerminator, AppProperties appProperties, Messages messages,
+                              DemoDataService demoDataService) {
+        this.demoDataService = demoDataService;
         this.userService = userService;
         this.emailChangeService = emailChangeService;
         this.aiUsageService = aiUsageService;
@@ -188,6 +192,24 @@ public class SettingsController {
         profile.setLocale(user.getLocale());
         profile.setReminderEnabled(user.isReminderEnabled());
         return profile;
+    }
+
+    /**
+     * お試し用アカウントだけ：データを最初の状態に戻す（展示会で、ほかの人が消したり変えたりしたとき用）。
+     * AI の利用回数は戻さない。1 分以内に続けては戻せない。
+     */
+    @PostMapping("/demo-reset")
+    public String resetDemo(@AuthenticationPrincipal UserDetails userDetails, RedirectAttributes redirectAttributes) {
+        User user = userService.findByEmail(userDetails.getUsername());
+        if (!isDemo(user)) {
+            return "redirect:/settings";   // 本人のアカウントは消さない
+        }
+        if (demoDataService.resetByDemoUser()) {
+            redirectAttributes.addFlashAttribute("message", messages.get("settings.demoReset.done"));
+            return "redirect:/";
+        }
+        redirectAttributes.addFlashAttribute("errorMessage", messages.get("settings.demoReset.tooSoon"));
+        return "redirect:/settings";
     }
 
     private boolean isDemo(User user) {

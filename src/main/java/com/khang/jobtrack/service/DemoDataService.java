@@ -7,10 +7,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Timestamp;
 import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.TemporalAdjusters;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.List;
 
 /**
@@ -33,15 +36,42 @@ public class DemoDataService {
         this.clock = clock;
     }
 
+    /** 画面の「デモのデータを元に戻す」：続けて押せないように、前回から 1 分あける（全員で 1 つ） */
+    static final Duration MANUAL_RESET_INTERVAL = Duration.ofMinutes(1);
+    private final AtomicReference<Instant> lastManualReset = new AtomicReference<>(Instant.EPOCH);
+
+    /** 毎朝の cron：データも AI の利用回数も元に戻す */
     @Transactional
     public void reset() {
+        doReset(true);
+    }
+
+    /**
+     * 展示会などで、お試し用アカウントのデータがほかの人に消された・変えられたときに、画面から元に戻す。
+     * AI の利用回数は戻さない（このボタンで 1 日の上限をこえて AI を使えないように）。
+     * @return 戻したら true、1 分以内にだれかが戻していたら false
+     */
+    @Transactional
+    public boolean resetByDemoUser() {
+        Instant now = clock.instant();
+        Instant last = lastManualReset.get();
+        if (now.isBefore(last.plus(MANUAL_RESET_INTERVAL)) || !lastManualReset.compareAndSet(last, now)) {
+            return false;
+        }
+        doReset(false);
+        return true;
+    }
+
+    private void doReset(boolean clearAiUsage) {
         LocalDate today = LocalDate.now(clock);
         long userId = resetUser();
 
         // 会社を消すと、応募・面接・タスク・AIの結果も一緒に消える（ON DELETE CASCADE）
         jdbc.update("DELETE FROM companies WHERE user_id = ?", userId);
         jdbc.update("DELETE FROM part_time_shifts WHERE user_id = ?", userId);
-        jdbc.update("DELETE FROM ai_usage WHERE user_id = ?", userId);
+        if (clearAiUsage) {
+            jdbc.update("DELETE FROM ai_usage WHERE user_id = ?", userId);
+        }
         jdbc.update("DELETE FROM user_tokens WHERE user_id = ?", userId);
 
         long sakura = company(userId, "サクラシステム株式会社", "IT", "https://example.com/sakura", "大阪本社。Java案件が多い");

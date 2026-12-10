@@ -684,6 +684,16 @@ Dùng để ôn lại và trả lời câu hỏi phỏng vấn「開発で苦労
 
 ---
 
+### 67. Chuẩn bị 展示会: nhiều người dùng chung 1 tài khoản demo
+- **Ngày:** 2026-12-10
+- **Rủi ro tìm thấy khi diễn tập:** Khách thử trên điện thoại bằng tài khoản demo có thể xoá/sửa dữ liệu → người thuyết trình mất dữ liệu mẫu giữa buổi (dữ liệu chỉ tự làm mới lúc 6 giờ sáng). Hạn mức AI 30 lượt/ngày cũng dùng chung.
+- **Cách giải quyết:** Nút「デモのデータを元に戻す」ở trang 設定, chỉ hiện với tài khoản demo. Không xoá số lượt AI đã dùng (nếu xoá, bấm nút là dùng AI vô hạn). Giới hạn 1 lần/phút cho mọi người (`AtomicReference<Instant>` + `compareAndSet` để 2 người bấm cùng lúc chỉ 1 lần chạy). ID của user demo không đổi → người đang đăng nhập không bị đá ra.
+- **Hạn mức AI:** kết quả AI được cache theo nội dung → chạy lại cùng 求人票 không tốn lượt. Buổi sáng chạy thử 1 lượt các chức năng AI → lúc trình bày hiện ngay và không tốn thêm lượt.
+- **Lỗi test:** test của nút ban đầu so sánh với "số công ty hiện tại", nhưng lúc diễn tập mình đã nhập thêm 5 công ty vào demo → test sai. Sửa: test tự gọi `reset()` để về trạng thái chuẩn trước khi đo.
+- **Câu trả lời phỏng vấn:** 「展示会では多くの人が同じお試し用アカウントを使うので、データを消されても画面から元に戻せるボタンを作りました。AIの利用回数は戻さないようにして、上限を超えて使われないようにし、同時に押されても1回だけ動くようにしています。」
+
+---
+
 <!-- Thêm mục mới theo mẫu:
 ### N. Tiêu đề
 - **Ngày:**

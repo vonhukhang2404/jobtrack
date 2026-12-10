@@ -15,6 +15,16 @@
     <div class="alert alert-danger" role="alert" th:if="${errorMessage != null}" th:text="${errorMessage}">エラー</div>
     <div class="alert alert-secondary" role="note" th:if="${isDemo}" th:text="#{settings.demoNotice}">お試し用アカウントです</div>
 
+    <!-- お試し用アカウントだけ：データを最初の状態に戻す（展示会などで使う） -->
+    <section class="mb-4" th:if="${isDemo}" aria-labelledby="h-demo-reset">
+        <h2 id="h-demo-reset" class="jt-section-title" th:text="#{settings.demoReset.title}">デモのデータを元に戻す</h2>
+        <form class="jt-box p-4" th:action="@{/settings/demo-reset}" method="post"
+              th:attr="data-confirm=#{settings.demoReset.confirm}">
+            <p class="small text-muted mb-3" th:text="#{settings.demoReset.hint}">説明</p>
+            <button type="submit" class="btn btn-outline-primary" data-loading th:text="#{settings.demoReset.button}">元に戻す</button>
+        </form>
+    </section>
+
     <!-- プロフィール -->
     <section class="mb-4" aria-labelledby="h-profile">
         <h2 id="h-profile" class="jt-section-title" th:text="#{settings.profile}">プロフィール</h2>
