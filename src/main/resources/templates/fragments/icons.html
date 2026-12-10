@@ -1,47 +1,25 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-<!--
+<!--/*
   アイコン（線で描く SVG。外部のライブラリを使わないので CSP にも引っかからない）
   使い方：<svg th:replace="~{fragments/icons :: icon('home')}"></svg>
--->
+*/-->
 <svg th:fragment="icon(name)" class="jt-ico" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"
      fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
     <th:block th:switch="${name}">
-        <!-- ログアウト：ドアから出る矢印 -->
+        <!--/* ログアウト：ドアから出る矢印 */-->
         <th:block th:case="'logout'"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h10"/></th:block>
-        <!-- ダッシュボード：家 -->
+        <!--/* ダッシュボード：家 */-->
         <th:block th:case="'home'"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></th:block>
-        <!-- 企業：ビル -->
-        <th:block th:case="'company'"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8.5 7h2M13.5 7h2M8.5 11h2M13.5 11h2M8.5 15h2M13.5 15h2M10 21v-3h4v3"/></th:block>
-        <!-- 応募：かばん -->
-        <th:block th:case="'application'"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7M3 12.5h18M11 12.5v2h2v-2"/></th:block>
-        <!-- 面接：吹き出し -->
-        <th:block th:case="'interview'"><path d="M4 4h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9.5L6 17v-3H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M19.5 8H20a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1v3l-3.5-3H12"/></th:block>
-        <!-- タスク：チェック -->
-        <th:block th:case="'task'"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="m8 12.5 2.8 2.8L16.5 9"/></th:block>
-        <!-- 敬語チェック：ペン -->
+        <!--/* 敬語チェック：ペン */-->
         <th:block th:case="'pen'"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4M13 20h7"/></th:block>
-        <!-- 取り込み：書類＋上矢印 -->
-        <th:block th:case="'import'"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M12 18v-6M9.2 14.8 12 12l2.8 2.8"/></th:block>
-        <!-- カレンダー -->
+        <!--/* カレンダー */-->
         <th:block th:case="'calendar'"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M12 14h2M16 14h.5M8 17.5h2M12 17.5h2"/></th:block>
-        <!-- AI：きらきら -->
+        <!--/* AI：きらきら */-->
         <th:block th:case="'ai'"><path d="M11 3.5 12.9 8l4.6 1.9-4.6 1.9L11 16.4l-1.9-4.6L4.5 9.9 9.1 8z"/><path d="m18.5 14 .9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></th:block>
-        <!-- 求人票の解説：本 -->
-        <th:block th:case="'book'"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M8 7.5h8M8 11h6"/></th:block>
-        <!-- 想定質問：はてな＋吹き出し -->
-        <th:block th:case="'question'"><path d="M4 4h16a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 20 17h-8l-4.5 3.5V17H4a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 4 4z"/><path d="M9.8 8.6a2.3 2.3 0 0 1 4.4.9c0 1.5-2.2 1.9-2.2 3M12 14.6h.01"/></th:block>
-        <!-- 締切：旗 -->
-        <th:block th:case="'flag'"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></th:block>
-        <!-- CSV：表 -->
-        <th:block th:case="'table'"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M3 15h18M9.5 4v16"/></th:block>
-        <!-- メール -->
+        <!--/* メール */-->
         <th:block th:case="'mail'"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></th:block>
-        <!-- 地図（ロードマップ） -->
-        <th:block th:case="'map'"><path d="M9 4 3 6.5v13.5L9 17.5l6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></th:block>
-        <!-- 追加 -->
-        <th:block th:case="'plus'"><path d="M12 5v14M5 12h14"/></th:block>
     </th:block>
 </svg>
 </body>
