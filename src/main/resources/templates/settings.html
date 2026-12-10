@@ -46,6 +46,39 @@
                     <option value="vi" th:text="#{lang.vi}">Tiếng Việt</option>
                 </select>
             </div>
+            <!-- 学生の情報：説明会の一覧で「申し込めるか」の判定と、キャリアセンターへの申込メールに使う -->
+            <fieldset class="mb-3" th:if="${studentProfileAvailable}">
+                <legend class="form-label fw-bold mb-1" th:text="#{settings.student}">学生の情報</legend>
+                <p class="small text-muted mb-2" th:text="#{settings.studentHelp}">説明</p>
+                <div class="row g-2">
+                    <div class="col-6 col-md-3">
+                        <label class="form-label small" for="jlpt" th:text="#{field.jlpt}">日本語能力試験</label>
+                        <select th:errorclass="is-invalid" th:field="*{jlpt}" class="form-select">
+                            <option value="" th:text="#{common.unset}">未設定</option>
+                            <option th:each="l : ${jlptLevels}" th:value="${l}" th:text="${l == 'NONE'} ? #{jlpt.none} : ${l}">N2</option>
+                        </select>
+                        <div class="text-danger small" th:errors="*{jlpt}"></div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label small" for="courseYears" th:text="#{field.courseYears}">コース</label>
+                        <select th:errorclass="is-invalid" th:field="*{courseYears}" class="form-select">
+                            <option value="" th:text="#{common.unset}">未設定</option>
+                            <option th:each="y : ${ {2, 3, 4} }" th:value="${y}" th:text="#{course.years(${y})}">4年制</option>
+                        </select>
+                        <div class="text-danger small" th:errors="*{courseYears}"></div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label small" for="studentNumber" th:text="#{field.studentNumber}">学籍番号</label>
+                        <input type="text" th:errorclass="is-invalid" th:field="*{studentNumber}" class="form-control" maxlength="20" inputmode="numeric">
+                        <div class="text-danger small" th:errors="*{studentNumber}"></div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label small" for="className" th:text="#{field.className}">クラス</label>
+                        <input type="text" th:errorclass="is-invalid" th:field="*{className}" class="form-control" maxlength="30">
+                        <div class="text-danger small" th:errors="*{className}"></div>
+                    </div>
+                </div>
+            </fieldset>
             <button type="submit" class="btn btn-primary px-4" th:disabled="${isDemo}" th:text="#{settings.save}">保存</button>
         </form>
     </section>

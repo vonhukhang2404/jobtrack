@@ -21,4 +21,7 @@ public interface ApplicationRepository extends JpaRepository<Application, Long> 
     // メールから登録：同じ企業・同じ職種の応募がすでにあれば、それを使う
     Optional<Application> findFirstByCompanyIdAndPosition(Long companyId, String position);
 
+    // 説明会の一覧から登録：その企業の応募がすでにあれば、最初のものを使う
+    Optional<Application> findFirstByCompanyIdOrderByIdAsc(Long companyId);
+
 }

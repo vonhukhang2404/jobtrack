@@ -65,6 +65,16 @@ class InboxWebTest {
             if (prompt.contains("返信するメール")) {
                 return "{\"subject\":\"Re: 面接\",\"body\":\"お世話になっております。\",\"points\":[]}";
             }
+            if (prompt.contains("学内説明会テスト")) {
+                java.time.LocalDate past = LocalDate.now().minusDays(3);
+                java.time.LocalDate later = LocalDate.now().plusDays(20);
+                return """
+                        {"kind":"SESSION_LIST","summaryEasy":"説明会の一覧です","sessions":[
+                          {"company":"終わった社","month":%d,"day":%d,"time":"11:00","format":"ONLINE","jlpt":2},
+                          {"company":"テスト説明会株式会社","month":%d,"day":%d,"time":"15:30","format":"ONLINE","jlpt":2}],
+                         "apply":{"email":"career@school.example.jp","daysBefore":7,"time":"15:30","howTo":"メールで"}}
+                        """.formatted(past.getMonthValue(), past.getDayOfMonth(), later.getMonthValue(), later.getDayOfMonth());
+            }
             if (prompt.contains("キャリアマップ")) {
                 return "{\"kind\":\"NOTICE\",\"company\":\"\",\"summaryEasy\":\"学校から新しいメッセージが届きました\",\"todo\":[\"サイトにログインして読む\"],\"events\":[],\"reply\":false,\"noReply\":true}";
             }
@@ -172,6 +182,29 @@ class InboxWebTest {
         org.mockito.Mockito.clearInvocations(aiClient);
         send(post("/inbox/reply").param("intent", "ATTEND"));
         org.mockito.Mockito.verifyNoInteractions(aiClient);
+    }
+
+    @Test
+    @DisplayName("説明会の一覧：選んだものだけ登録（終わったもの・範囲外の番号は無視）→ 説明会と申込締切 → 申込メール")
+    void sessionList() throws Exception {
+        send(post("/inbox").param("text", "学内説明会テスト"));
+        String html = send(get("/inbox/result")).getResponse().getContentAsString();
+        assertThat(html).contains("テスト説明会株式会社").contains("action=\"/inbox/sessions\"");
+        MvcResult r = send(post("/inbox/sessions")
+                .param("picks[0].index", "0").param("picks[0].selected", "true")      // 終わった説明会
+                .param("picks[1].index", "1").param("picks[1].selected", "true")
+                .param("place", "HOME"));
+        assertThat(r.getResponse().getRedirectedUrl()).isEqualTo("/inbox/result#apply");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM companies WHERE name = '終わった社'", Long.class)).isZero();
+        assertThat(jdbc.queryForList("SELECT t.title FROM tasks t JOIN applications a ON a.id = t.application_id "
+                + "JOIN companies c ON c.id = a.company_id WHERE c.name = 'テスト説明会株式会社' ORDER BY t.due_date", String.class))
+                .containsExactly("説明会の申込（締切 15:30）", "会社説明会（15:30・オンライン）");
+        html = send(get("/inbox/result")).getResponse().getContentAsString();
+        assertThat(html).contains("テスト説明会株式会社様（オンライン／受講場所：自宅）").contains("mailto:career@school.example.jp");
+        // 範囲外の番号・場所の値がおかしい → 登録しない（エラー）
+        int status = send(post("/inbox/sessions").param("picks[0].index", "99").param("picks[0].selected", "true")
+                .param("place", "MOON")).getResponse().getStatus();
+        assertThat(status).isEqualTo(200);
     }
 
     @Test

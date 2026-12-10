@@ -149,6 +149,42 @@ class MailAnalysisServiceTest {
     }
 
     @Test
+    @DisplayName("説明会の一覧：年はコードで決める（終わったものは今年、先のものは来年）、様を取る、変なメールアドレスは捨てる")
+    void sessionList() {
+        MailAnalysis a = service.parse("""
+                {"kind":"SESSION_LIST","sessions":[
+                  {"company":"オムロン様","month":12,"day":7,"time":"11:00","format":"online","jlpt":2},
+                  {"company":"ミライト・ワン 様","month":"1","day":"15","time":"15:30","format":"OFFLINE","jlpt":"2","minCourseYears":4},
+                  {"company":"日付なし","month":2,"day":30},
+                  {"company":"","month":1,"day":20},
+                  {"company":"レベルおかしい","month":1,"day":21,"jlpt":9,"minCourseYears":99}],
+                 "apply":{"email":"javascript:alert(1)","daysBefore":7,"time":"15:30","howTo":"メールで申し込む"}}
+                """, TODAY);
+        assertThat(a.kind()).isEqualTo(MailKind.SESSION_LIST);
+        assertThat(a.sessions()).extracting(MailAnalysis.Session::company).containsExactly("オムロン", "ミライト・ワン", "レベルおかしい");
+        assertThat(a.sessions().get(0).date()).isEqualTo(LocalDate.of(2026, 12, 7));
+        assertThat(a.sessions().get(0).format()).isEqualTo("ONLINE");
+        assertThat(a.sessions().get(1).date()).isEqualTo(LocalDate.of(2027, 1, 15));
+        assertThat(a.sessions().get(1).minCourseYears()).isEqualTo(4);
+        assertThat(a.sessions().get(2).jlpt()).isNull();
+        assertThat(a.sessions().get(2).minCourseYears()).isNull();
+        assertThat(a.apply().email()).isEmpty();
+        assertThat(a.apply().daysBefore()).isEqualTo(7);
+        assertThat(a.apply().time()).isEqualTo(LocalTime.of(15, 30));
+    }
+
+    @Test
+    @DisplayName("年の決め方：今日の60日前〜305日後に入る年")
+    void inferYear() {
+        assertThat(MailAnalysisService.inferDate(12, 7, TODAY)).isEqualTo(LocalDate.of(2026, 12, 7));
+        assertThat(MailAnalysisService.inferDate(1, 15, TODAY)).isEqualTo(LocalDate.of(2027, 1, 15));
+        assertThat(MailAnalysisService.inferDate(10, 20, TODAY)).isEqualTo(LocalDate.of(2026, 10, 20));   // 52日前
+        assertThat(MailAnalysisService.inferDate(9, 1, TODAY)).isEqualTo(LocalDate.of(2027, 9, 1));      // 遠い過去より来年
+        assertThat(MailAnalysisService.inferDate(2, 30, TODAY)).isNull();
+        assertThat(MailAnalysisService.inferDate(0, 0, TODAY)).isNull();
+    }
+
+    @Test
     @DisplayName("JSON でなければエラー")
     void parseBroken() {
         assertThatThrownBy(() -> service.parse("ごめんなさい", TODAY)).isInstanceOf(AiException.class);

@@ -33,6 +33,7 @@ public class MailAnalysisService {
     public static final int MAX_TODO = 4;
     public static final int MAX_EVENTS = 5;
     public static final int MAX_WORDS = 5;
+    public static final int MAX_SESSIONS = 20;
 
     private final AiClient aiClient;
     private final AiUsageService aiUsageService;
@@ -91,7 +92,7 @@ public class MailAnalysisService {
                 次の文章は、企業や学校から届いたメールや案内です。内容を読み取って、JSON で返してください。
 
                 ルール：
-                - kind は次の1つ：INFO_SESSION（説明会・セミナーの案内）、INTERVIEW（面接の案内・日程）、PASSED（選考の通過・次の選考の案内）、REJECTED（不合格・お見送り）、OFFER（内定）、SUBMISSION（ES・書類・課題の提出のお願い）、NOTICE（就活サイトや学校からの通知。「新着メッセージがあります」など、選考の連絡ではないもの）、OTHER
+                - kind は次の1つ：INFO_SESSION（説明会・セミナーの案内）、INTERVIEW（面接の案内・日程）、PASSED（選考の通過・次の選考の案内）、REJECTED（不合格・お見送り）、OFFER（内定）、SUBMISSION（ES・書類・課題の提出のお願い）、NOTICE（就活サイトや学校からの通知。「新着メッセージがあります」など、選考の連絡ではないもの）、SESSION_LIST（学校などからの、いくつもの企業の説明会の一覧）、OTHER
                 - company は、採用をしている企業の名前だけ。就活サイト・学校・送信サービスの名前は入れず、空文字にしてください。position は職種。書いていなければ空文字。
                 - summaryEasy: やさしい日本語で2〜3文の要約。短い文にして、むずかしい言葉には（）でかんたんな説明をつけてください。
                 %s- todo: 受け取った人がすること（返信・準備・持ち物・提出など）を、やさしい日本語で短く、最大4つ。
@@ -106,13 +107,25 @@ public class MailAnalysisService {
                 - reply: 企業に返信が必要なら true。replyBy は返信の締切（yyyy-MM-dd、なければ空文字）。
                 - noReply: 「送信専用」「返信できません」など、このメールに返信してはいけないと書いてあれば true。そのときは reply を false にしてください。
                 - todo には、サイトにログインして確認する、など本当にすることを書いてください。
+                - kind が SESSION_LIST のとき：
+                  company と position は空文字、events は空にして、sessions に説明会を1つずつ、書いてある順に全部入れてください（最大20）。
+                  sessions の各項目：company（企業名。「様」はつけない）、month と day（数字）、time（開始時刻 HH:mm）、
+                  format（ONLINE か OFFLINE）、positions（募集職種を短く）、
+                  jlpt（留学生に必要な日本語能力試験のレベルの数字。N1以上なら1、N2以上なら2。書いていなければ null）、
+                  minCourseYears（「4年制コースのみ」なら4。なければ null）、
+                  requirement（そのほかの応募条件を短く。例：AWSの学習経験が必要。なければ空文字）。
+                  apply：email（申し込み先のメールアドレス）、daysBefore（締切が開催日の何日前か。「1週間前」なら7。なければ null）、
+                  time（締切の時刻 HH:mm。なければ空文字）、howTo（申し込み方を、やさしい日本語で1〜2文）。
+                  年は書かず、月と日だけを数字で入れてください（年はプログラムが決めます）。
                 - words: 留学生にはむずかしい言葉を最大5つ。word（言葉）、reading（ひらがな）、meaning（%sでの意味）。
                 - 文章に書いていないことを作らないでください。
 
                 回答は次の形の JSON だけを返してください。
                 {"kind":"","company":"","position":"","summaryEasy":"","summaryNative":"","todo":[""],
                  "events":[{"type":"","title":"","date":"","time":"","round":1,"format":""}],
-                 "status":"","reply":false,"replyBy":"","noReply":false,"words":[{"word":"","reading":"","meaning":""}]}
+                 "status":"","reply":false,"replyBy":"","noReply":false,"words":[{"word":"","reading":"","meaning":""}],
+                 "sessions":[{"company":"","month":1,"day":1,"time":"","format":"","positions":"","jlpt":null,"minCourseYears":null,"requirement":""}],
+                 "apply":{"email":"","daysBefore":null,"time":"","howTo":""}}
 
                 文章：
                 ""\"
@@ -158,10 +171,20 @@ public class MailAnalysisService {
                 }
             }
         }
+        List<MailAnalysis.Session> sessions = new ArrayList<>();
+        if (r.sessions() != null) {
+            for (SessionJson x : r.sessions()) {
+                MailAnalysis.Session session = toSession(x, today);
+                if (session != null && sessions.size() < MAX_SESSIONS) {
+                    sessions.add(session);
+                }
+            }
+        }
+        MailAnalysis.ApplyRule apply = toApply(r.apply());
         return new MailAnalysis(MailKind.parse(r.kind()), cut(trim(r.company()), 100), cut(trim(r.position()), 100),
                 cut(trim(r.summaryEasy()), 1000), cut(trim(r.summaryNative()), 1000), todo, events,
                 parseStatus(r.status()), isTrue(r.reply()) && !isTrue(r.noReply()), parseDate(r.replyBy()),
-                isTrue(r.noReply()), words);
+                isTrue(r.noReply()), words, sessions, apply);
     }
 
     private static MailAnalysis.Event toEvent(EventJson e) {
@@ -195,6 +218,55 @@ public class MailAnalysisService {
             format = "";
         }
         return new MailAnalysis.Event(type, title, date, parseTime(e.time()), round, format);
+    }
+
+    private static MailAnalysis.Session toSession(SessionJson x, LocalDate today) {
+        if (x == null || x.company() == null || x.company().isBlank()) {
+            return null;
+        }
+        LocalDate date = inferDate(toInt(x.month()), toInt(x.day()), today);
+        if (date == null) {
+            return null;   // 日付のない説明会は登録できない
+        }
+        String format = trim(x.format()).toUpperCase(Locale.ROOT);
+        Integer jlpt = toInt(x.jlpt()) >= 1 && toInt(x.jlpt()) <= 5 ? toInt(x.jlpt()) : null;
+        Integer course = toInt(x.minCourseYears()) >= 1 && toInt(x.minCourseYears()) <= 6 ? toInt(x.minCourseYears()) : null;
+        String company = trim(x.company()).replaceAll("\\s*様$", "");
+        return new MailAnalysis.Session(cut(company, 100), date, parseTime(x.time()),
+                List.of("ONLINE", "OFFLINE").contains(format) ? format : "", cut(trim(x.positions()), 200),
+                jlpt, course, cut(trim(x.requirement()), 200));
+    }
+
+    private static MailAnalysis.ApplyRule toApply(ApplyJson a) {
+        if (a == null) {
+            return null;
+        }
+        String email = trim(a.email());
+        if (!email.matches("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}") || email.length() > 100) {
+            email = "";   // メールアドレスに見えないものは使わない（mailto に入れるため）
+        }
+        int days = toInt(a.daysBefore());
+        return new MailAnalysis.ApplyRule(email, days >= 1 && days <= 60 ? days : null, parseTime(a.time()),
+                cut(trim(a.howTo()), 300));
+    }
+
+    /**
+     * 月・日から日付を決める。年は「今日の 60 日前〜305 日後」に入るものにする。
+     * 例：今日が 12/11 なら、12/7 は今年（もう終わった説明会）、1/15 は来年。
+     * ありえない日付（2/30 など）は null。
+     */
+    static LocalDate inferDate(int month, int day, LocalDate today) {
+        for (int y = today.getYear() - 1; y <= today.getYear() + 1; y++) {
+            try {
+                LocalDate d = LocalDate.of(y, month, day);
+                if (!d.isBefore(today.minusDays(60)) && !d.isAfter(today.plusDays(305))) {
+                    return d;
+                }
+            } catch (java.time.DateTimeException e) {
+                return null;
+            }
+        }
+        return null;
     }
 
     static LocalDate parseDate(String s) {
@@ -253,7 +325,16 @@ public class MailAnalysisService {
     @JsonIgnoreProperties(ignoreUnknown = true)
     record ResultJson(String kind, String company, String position, String summaryEasy, String summaryNative,
                       List<String> todo, List<EventJson> events, String status, Object reply, String replyBy,
-                      Object noReply, List<WordJson> words) {
+                      Object noReply, List<WordJson> words, List<SessionJson> sessions, ApplyJson apply) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record SessionJson(String company, Object month, Object day, String time, String format, String positions,
+                       Object jlpt, Object minCourseYears, String requirement) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record ApplyJson(String email, Object daysBefore, String time, String howTo) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)

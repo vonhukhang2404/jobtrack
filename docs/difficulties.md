@@ -779,6 +779,18 @@ Dùng để ôn lại và trả lời câu hỏi phỏng vấn「開発で苦労
 
 ---
 
+### 77. File 説明会 thật của trường: 9 công ty trong 1 file — và chức năng vừa xoá lại là cái cần
+- **Ngày:** 2026-12-11
+- **Hiện tượng:** Thử bằng file thật「12月～1月の学内企業説明会のお知らせ」(.docx). "Đọc mail" chỉ nhận 1 công ty/mail → gộp sai. Chức năng hợp nhất (「資料の取り込み」) vừa bị xoá khi rút gọn.
+- **Cách giải quyết:** Không thêm tab: "Đọc mail" nhận thêm loại `SESSION_LIST`. AI **chỉ trích dữ liệu** (công ty, tháng/ngày, giờ, hình thức, N1/N2, 4年制のみ, điều kiện khác, mail đăng ký, quy tắc hạn "1週間前15:30"). Những thứ cần chính xác thì **code Java tính**: năm (cửa sổ 60 ngày trước–305 ngày sau, nên 12/7 là năm nay đã qua, 1/15 là năm sau), hạn đăng ký, đủ/không đủ điều kiện so với thông tin trong Cài đặt (`SessionCheck`: PAST → CLOSED → NG → UNKNOWN → CHECK → OK). Mail đăng ký gửi キャリアセンター tạo bằng template (không AI): đúng mẫu 学籍番号＋クラス＋名前＋企業名 + 受講場所, có nút `mailto:`.
+- **Kết quả với file thật:** 2 buổi đã qua, KDDIアイレット quá hạn (hạn 12/8), センコー・イントラマート cần N1 → ❌, còn 4 buổi đăng ký được — khớp với lúc tự đọc bằng tay.
+- **Thêm cột DB an toàn:** 4 cột mới (`07_student_profile.sql`) đọc/ghi bằng JDBC, không đưa vào entity → deploy trước khi chạy SQL vẫn khởi động được.
+- **Bug nghiêm trọng tìm được khi test "chưa chạy SQL":** kiểm tra cột bằng `SELECT jlpt ...` lỗi **bên trong transaction** reset demo → PostgreSQL huỷ cả transaction (`25P02 current transaction is aborted`) → cron 500. Sửa: kiểm tra qua `information_schema.columns` (không ném lỗi); khi chưa có cột thì 5 phút kiểm tra lại (chạy SQL xong không cần khởi động lại).
+- **Fuzz bắt được:** số thứ tự -1/99 không bị chặn vì thiếu `@Valid` trên `List<Pick>` (ràng buộc của phần tử con không chạy).
+- **Câu trả lời phỏng vấn:** 「学校から届いた実際の説明会の案内で試すと、1通に9社あり、作りが合っていませんでした。AIには文章から情報を取り出すことだけをさせ、年・締切・応募できるかの判定はコードで計算するようにしました。AIは毎回同じ答えを返すとは限らないので、間違えると困る部分はテストできるコードにしています。」
+
+---
+
 <!-- Thêm mục mới theo mẫu:
 ### N. Tiêu đề
 - **Ngày:**

@@ -61,6 +61,91 @@
         </div>
     </section>
 
+    <!-- 説明会の一覧（学校の案内など）：選んで予定に入れる → 申込メール -->
+    <th:block th:if="${!analysis.sessions().isEmpty()}">
+    <section class="card mb-4">
+        <div class="card-body">
+            <h2 class="jt-section-title" th:text="#{inbox.sessions.title(${analysis.sessions().size()})}">説明会の一覧（9件）</h2>
+            <p class="small mb-2" th:if="${analysis.apply() != null and !analysis.apply().howTo().isEmpty()}">
+                <strong th:text="#{inbox.sessions.howTo}">申し込み方：</strong> <span th:text="${analysis.apply().howTo()}">説明</span></p>
+            <div class="alert alert-info py-2 small" th:if="${profileAvailable and !profileSet}">
+                <span th:text="#{inbox.sessions.setProfile}">設定で日本語能力試験とコースを入れると、申し込めるかを自動で判定します。</span>
+                <a th:href="@{/settings}" th:text="#{inbox.sessions.toSettings}">設定へ →</a>
+            </div>
+            <form data-loading th:action="@{/inbox/sessions}" th:object="${sessionSaveForm}" method="post">
+                <ul class="jt-sched">
+                    <li class="jt-sched-item" th:each="x, st : ${analysis.sessions()}" th:with="c=${checks[st.index]}"
+                        th:classappend="${c.verdict().name() == 'PAST' or c.verdict().name() == 'CLOSED'} ? 'is-done' : ''">
+                        <div class="form-check m-0">
+                            <input type="hidden" th:field="*{picks[__${st.index}__].index}">
+                            <input type="checkbox" class="form-check-input" th:field="*{picks[__${st.index}__].selected}"
+                                   th:disabled="${c.verdict().name() == 'PAST' or c.verdict().name() == 'CLOSED'}"
+                                   th:attr="aria-label=${x.company()}">
+                        </div>
+                        <div class="jt-sched-date">
+                            <span class="d" th:text="${#temporals.format(x.date(), #messages.msg('fmt.md'))}">1/15</span>
+                            <span class="t" th:text="${x.time() != null} ? ${#temporals.format(x.time(), 'HH:mm')} : ''">15:30</span>
+                        </div>
+                        <div class="jt-sched-body">
+                            <div class="fw-medium">
+                                <span th:text="${x.company()}">企業名</span>
+                                <span class="small text-muted ms-1" th:if="${!x.format().isEmpty()}" th:text="#{'format.' + ${x.format()}}">対面</span>
+                                <span class="badge ms-1" th:classappend="${c.verdict().name() == 'OK'} ? 'bg-success' : (${c.verdict().name() == 'NG'} ? 'bg-danger' : (${c.verdict().name() == 'CHECK'} ? 'bg-warning text-dark' : 'bg-secondary'))"
+                                      th:text="#{'session.verdict.' + ${c.verdict().name()}}">申し込める</span>
+                            </div>
+                            <div class="small text-muted" th:if="${!x.positions().isEmpty()}" th:text="${x.positions()}">職種</div>
+                            <div class="small">
+                                <span th:each="r, rs : ${c.reasons()}" th:with="ok=${r.key().endsWith('Ok')}, ng=${r.key().endsWith('Ng')}">
+                                    <span th:classappend="${ok} ? 'text-success-emphasis' : (${ng} ? 'text-danger-emphasis' : '')"
+                                          th:text="${r.arg() != null} ? ${#messages.msg(r.key(), r.arg())} : ${#messages.msg(r.key())}">N2以上 ✓</span><span th:unless="${rs.last}"> · </span>
+                                </span>
+                            </div>
+                            <div class="small text-muted" th:if="${c.deadline() != null and c.verdict().name() != 'PAST'}"
+                                 th:text="#{inbox.sessions.deadline(${#temporals.format(c.deadline(), #messages.msg('fmt.md') + ' HH:mm')})}">申込締切 1/8 15:30</div>
+                        </div>
+                    </li>
+                </ul>
+                <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+                    <th:block th:if="${#lists.contains(analysis.sessions().![format()], 'ONLINE')}">
+                        <label class="small" for="place" th:text="#{inbox.sessions.place}">オンラインの受講場所：</label>
+                        <select class="form-select form-select-sm w-auto" th:field="*{place}">
+                            <option value="SCHOOL" th:text="#{inbox.sessions.place.SCHOOL}">学校</option>
+                            <option value="HOME" th:text="#{inbox.sessions.place.HOME}">自宅</option>
+                        </select>
+                        <div class="text-danger small" th:errors="*{place}"></div>
+                    </th:block>
+                    <button type="submit" class="btn btn-primary" th:text="#{inbox.sessions.save}">選んだ説明会を予定に入れる</button>
+                </div>
+                <div class="form-text" th:text="#{inbox.sessions.hint}">説明会と申込締切が「予定」に入ります。申込メールは、登録したあとに作ります。</div>
+            </form>
+        </div>
+    </section>
+
+    <section class="card mb-4" id="apply" th:if="${applyMail != null}">
+        <div class="card-body">
+            <h2 class="jt-section-title" th:text="#{inbox.apply.title}">申込メール</h2>
+            <p class="small text-muted" th:text="#{inbox.apply.lead}">学校の決まった形で作りました。内容を確認してから送ってください。</p>
+            <p class="mb-2" th:if="${!applyMail.to().isEmpty()}"><span class="small text-muted" th:text="#{inbox.apply.to}">宛先：</span>
+                <strong th:text="${applyMail.to()}">comp@example.ac.jp</strong>
+                <button type="button" class="btn btn-link btn-sm p-0 ms-2" data-jt-copy="#applyTo" th:attr="data-copied=#{inbox.copied}" th:text="#{inbox.copy}">コピー</button>
+                <input type="hidden" id="applyTo" th:value="${applyMail.to()}"></p>
+            <div class="d-flex flex-wrap gap-2 align-items-center mb-1">
+                <label class="form-label small m-0" for="applySubject" th:text="#{inbox.reply.subject}">件名</label>
+                <button type="button" class="btn btn-link btn-sm p-0 ms-auto" data-jt-copy="#applySubject" th:attr="data-copied=#{inbox.copied}" th:text="#{inbox.copy}">コピー</button>
+            </div>
+            <input type="text" id="applySubject" class="form-control mb-3" th:value="${applyMail.subject()}">
+            <div class="d-flex flex-wrap gap-2 align-items-center mb-1">
+                <label class="form-label small m-0" for="applyBody" th:text="#{inbox.reply.body}">本文</label>
+                <button type="button" class="btn btn-link btn-sm p-0 ms-auto" data-jt-copy="#applyBody" th:attr="data-copied=#{inbox.copied}" th:text="#{inbox.copy}">コピー</button>
+            </div>
+            <textarea id="applyBody" class="form-control jt-draft" rows="14" th:text="${applyMail.body()}"></textarea>
+            <a class="btn btn-primary mt-3" th:if="${!applyMail.mailto().isEmpty()}" th:href="${applyMail.mailto()}" th:text="#{inbox.apply.open}">メールアプリで開く</a>
+            <p class="small text-muted mt-2 mb-0" th:if="${applyMail.body().contains('【')}" th:text="#{inbox.apply.fill}">【 】は設定で学籍番号・クラスを入れると、自動で入ります。</p>
+        </div>
+    </section>
+    </th:block>
+
+    <th:block th:if="${analysis.sessions().isEmpty()}">
     <!-- 2. 登録する（お知らせメールなど、登録するものがないときは、たたんでおく） -->
     <section class="card mb-4" th:with="fold=${savedApplicationId == null and (analysis.kind().name() == 'NOTICE' or !analysis.hasSomethingToSave())}">
         <div class="card-body">
@@ -218,6 +303,8 @@
             </th:block>
         </div>
     </section>
+
+    </th:block>
 
     <details class="card">
         <summary class="card-header" th:text="#{inbox.original}">元のメール</summary>

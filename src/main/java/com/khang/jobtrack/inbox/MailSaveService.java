@@ -108,6 +108,80 @@ public class MailSaveService {
         return new SaveResult(application.getId(), companyCreated, interviews, tasks, newStatus);
     }
 
+    /** 説明会の一覧から登録した結果。indexes は登録した説明会の番号（申込メールに使う） */
+    public record SessionSaveResult(int sessions, int deadlines, java.util.List<Integer> indexes) {
+    }
+
+    /**
+     * 選んだ説明会を登録する。1 つの説明会につき：
+     *  - 企業（同じ名前があれば使う）と応募（その企業の応募があれば使う）
+     *  - タスク「会社説明会（16:00・対面）」… 開催日
+     *  - タスク「説明会の申込（締切 15:30）」… 申込締切の日（まだ過ぎていなければ）
+     * 番号が範囲の外・重複は無視する。もう終わった説明会は登録しない。
+     */
+    @Transactional
+    public SessionSaveResult saveSessions(User user, MailAnalysis analysis, java.util.List<Integer> picked,
+                                          java.time.LocalDateTime now) {
+        java.util.List<Integer> done = new java.util.ArrayList<>();
+        int sessions = 0;
+        int deadlines = 0;
+        for (Integer i : new java.util.LinkedHashSet<>(picked)) {
+            if (i == null || i < 0 || i >= analysis.sessions().size()) {
+                continue;
+            }
+            MailAnalysis.Session s = analysis.sessions().get(i);
+            if (s.date().isBefore(now.toLocalDate())) {
+                continue;
+            }
+            Company company = companyRepository.findByUserIdAndName(user.getId(), s.company()).orElse(null);
+            if (company == null) {
+                company = new Company();
+                company.setUser(user);
+                company.setName(s.company());
+                company.setMemo("（説明会の一覧から登録）");
+                companyRepository.save(company);
+            }
+            Application application = applicationRepository.findFirstByCompanyIdOrderByIdAsc(company.getId()).orElse(null);
+            if (application == null) {
+                application = new Application();
+                application.setCompany(company);
+                application.setPosition(s.positions().isEmpty() ? "（職種未定）" : cut(s.positions(), 100));
+                application.setStatus(ApplicationStatus.ENTRY);
+                applicationRepository.save(application);
+            }
+            String format = "ONLINE".equals(s.format()) ? "・オンライン" : "OFFLINE".equals(s.format()) ? "・対面" : "";
+            String title = "会社説明会" + (s.time() == null ? (format.isEmpty() ? "" : "（" + format.substring(1) + "）")
+                    : "（" + s.time() + format + "）");
+            if (addTask(application, title, s.date())) {
+                sessions++;
+            }
+            java.time.LocalDateTime deadline = analysis.apply() == null ? null : analysis.apply().deadlineOf(s);
+            if (deadline != null && now.isBefore(deadline)) {
+                String dl = "説明会の申込" + (analysis.apply().time() == null ? "" : "（締切 " + analysis.apply().time() + "）");
+                if (addTask(application, dl, deadline.toLocalDate())) {
+                    deadlines++;
+                }
+            }
+            done.add(i);
+        }
+        return new SessionSaveResult(sessions, deadlines, done);
+    }
+
+    /** 同じ名前・同じ日のタスクがなければ作る */
+    private boolean addTask(Application application, String title, java.time.LocalDate due) {
+        String t = cut(title, 100);
+        if (taskRepository.existsByApplicationIdAndTitleAndDueDate(application.getId(), t, due)) {
+            return false;
+        }
+        Task task = new Task();
+        task.setApplication(application);
+        task.setTitle(t);
+        task.setDueDate(due);
+        task.setDone(false);
+        taskRepository.save(task);
+        return true;
+    }
+
     private void saveInterview(Application application, MailSaveForm.Item item) {
         Interview interview = interviewRepository.findByApplicationIdOrderByRoundAscIdAsc(application.getId())
                 .stream().filter(i -> i.getRound() == item.getRound()).findFirst().orElse(null);

@@ -57,7 +57,7 @@
                     <th th:text="#{guide.goal.how}">押すボタン</th>
                 </tr></thead>
                 <tbody>
-                <tr th:each="g : ${ {'m1','m2','m3','g8','g10','g11'} }">
+                <tr th:each="g : ${ {'m1','m4','m2','m3','g8','g10','g11'} }">
                     <td class="fw-bold" th:attr="data-label=#{guide.goal.want}" th:text="${#messages.msg('guide.goal.' + g + '.want')}">やりたいこと</td>
                     <td th:attr="data-label=#{guide.goal.where}"><span class="jt-goal-where">
                         <svg th:replace="~{fragments/icons :: icon(${#messages.msg('guide.goal.' + g + '.icon')})}"></svg>

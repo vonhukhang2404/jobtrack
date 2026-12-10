@@ -22,6 +22,12 @@ public final class InboxSamples {
         LocalDate reply = weekday(today.plusDays(3));
         LocalDate interview = weekday(today.plusDays(12));
         LocalDate es = weekday(today.plusDays(6));
+        LocalDate s1 = weekday(today.minusDays(3));
+        LocalDate s2 = weekday(today.plusDays(5));
+        LocalDate s3 = weekday(today.plusDays(14));
+        LocalDate s4 = weekday(today.plusDays(20));
+        LocalDate s5 = weekday(today.plusDays(25));
+        LocalDate s6 = weekday(today.plusDays(30));
         return List.of(
                 new Sample("seminar", """
                         件名：【さくらテック株式会社】オンライン会社説明会のご案内
@@ -92,7 +98,45 @@ public final class InboxSamples {
                         カン様の今後のご活躍を心よりお祈り申し上げます。
 
                         株式会社ひかりシステムズ 採用担当
-                        """));
+                        """),
+                new Sample("sessions", """
+                        件名：学内企業説明会のお知らせ【28卒向け】
+
+                        学内で企業説明会を実施します。興味のある企業には積極的に参加しましょう。
+
+                        ★IT学内企業説明会
+
+                        ① %s11：00～12：00　オンライン実施　さくらテック株式会社様
+                        募集職種：Webエンジニア
+                        留学生：N2以上応募可能
+
+                        ② %s16：00～17：00　対面(学内) 実施　株式会社ブルーウェーブ様
+                        募集職種：システムエンジニア
+                        留学生：N2以上応募可能
+
+                        ③ %s15：30～　対面(学内) 実施　みらいソフト株式会社様
+                        募集職種：アプリケーションエンジニア、インフラエンジニア
+                        留学生：N2以上応募可能
+
+                        ④ %s15：30～　対面(学内) 実施　ひかりシステムズ株式会社様
+                        募集職種：システムエンジニア
+                        留学生：N1以上応募可能
+
+                        ⑤ %s11：00～　対面(学内) 実施　株式会社あおぞらデータ様
+                        ※注：4年制コースのみ募集
+                        募集職種：データエンジニア
+                        留学生：N2以上応募可能
+
+                        ⑥ %s15：30～　オンライン実施　つばさクラウド株式会社様
+                        募集職種：クラウドエンジニア
+                        留学生：AWSの学習経験がある方（※未経験不可）
+
+                        ■申込方法：キャリアセンターのカウンターで申込用紙に記入するか、
+                        メール（career@school.example.jp）に「学籍番号＋クラス名＋名前＋企業名」を記載して申し込むこと。
+                        ※オンライン開催の場合は、「自宅」または「学校」の受講場所も記載してください。
+                        ■申込締切：原則、開催日の1週間前15:30まで
+                        ■服装：指定がない場合は、原則スーツ。
+                        """.formatted(sd(s1), sd(s2), sd(s3), sd(s4), sd(s5), sd(s6))));
     }
 
     /** 土日なら次の月曜にする */
@@ -104,6 +148,12 @@ public final class InboxSamples {
             return d.plusDays(1);
         }
         return d;
+    }
+
+    /** 学校の案内の書き方：1/15(金) */
+    static String sd(LocalDate d) {
+        String[] w = {"月", "火", "水", "木", "金", "土", "日"};
+        return d.getMonthValue() + "/" + d.getDayOfMonth() + "(" + w[d.getDayOfWeek().getValue() - 1] + ")";
     }
 
     /** 12月18日（金） */

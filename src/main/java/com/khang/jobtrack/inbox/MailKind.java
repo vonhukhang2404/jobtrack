@@ -9,6 +9,7 @@ public enum MailKind {
     OFFER,          // 内定
     SUBMISSION,     // ES・書類・課題の提出のお願い
     NOTICE,         // 就活サイト・学校からのお知らせ（「新着メッセージ」など。選考の連絡ではない）
+    SESSION_LIST,   // いくつもの企業の説明会の一覧（学校のキャリアセンターの案内など）
     OTHER;
 
     /** AI の答えを読む。知らない値は OTHER */

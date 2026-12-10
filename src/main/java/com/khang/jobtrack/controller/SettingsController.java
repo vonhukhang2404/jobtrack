@@ -5,6 +5,7 @@ import org.slf4j.Logger;
 import org.springframework.dao.DataAccessException;
 import com.khang.jobtrack.service.DemoDataService;
 import com.khang.jobtrack.service.EmailChangeService;
+import com.khang.jobtrack.service.StudentProfileService;
 import com.khang.jobtrack.mail.MailException;
 import com.khang.jobtrack.dto.EmailChangeForm;
 import com.khang.jobtrack.common.Messages;
@@ -41,6 +42,7 @@ public class SettingsController {
 
     private final UserService userService;
     private final EmailChangeService emailChangeService;
+    private final StudentProfileService studentProfileService;
     private final DemoDataService demoDataService;
     private final AiUsageService aiUsageService;
     private final SessionTerminator sessionTerminator;
@@ -49,7 +51,8 @@ public class SettingsController {
 
     public SettingsController(UserService userService, EmailChangeService emailChangeService, AiUsageService aiUsageService,
                               SessionTerminator sessionTerminator, AppProperties appProperties, Messages messages,
-                              DemoDataService demoDataService) {
+                              DemoDataService demoDataService, StudentProfileService studentProfileService) {
+        this.studentProfileService = studentProfileService;
         this.demoDataService = demoDataService;
         this.userService = userService;
         this.emailChangeService = emailChangeService;
@@ -80,6 +83,8 @@ public class SettingsController {
             return render(user, model);
         }
         userService.updateProfile(user, profileForm.getName(), profileForm.getLocale());
+        studentProfileService.save(user, new StudentProfileService.Profile(profileForm.getJlpt(),
+                profileForm.getCourseYears(), profileForm.getStudentNumber(), profileForm.getClassName()));
         redirectAttributes.addFlashAttribute("message", messages.get("settings.saved"));
         return "redirect:/settings";
     }
@@ -176,6 +181,8 @@ public class SettingsController {
     }
 
     private String render(User user, Model model) {
+        model.addAttribute("studentProfileAvailable", studentProfileService.available());
+        model.addAttribute("jlptLevels", StudentProfileService.JLPT_LEVELS);
         if (!model.containsAttribute("emailChangeForm")) {
             model.addAttribute("emailChangeForm", new EmailChangeForm());
         }
@@ -190,6 +197,11 @@ public class SettingsController {
         ProfileForm profile = new ProfileForm();
         profile.setName(user.getName());
         profile.setLocale(user.getLocale());
+        StudentProfileService.Profile sp = studentProfileService.get(user);
+        profile.setJlpt(sp.jlpt() == null ? "" : sp.jlpt());
+        profile.setCourseYears(sp.courseYears());
+        profile.setStudentNumber(sp.studentNumber());
+        profile.setClassName(sp.className());
         return profile;
     }
 

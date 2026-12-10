@@ -27,11 +27,14 @@ public class DemoDataService {
     private final JdbcTemplate jdbc;
     private final AppProperties appProperties;
     private final Clock clock;
+    private final StudentProfileService studentProfileService;
 
-    public DemoDataService(JdbcTemplate jdbc, AppProperties appProperties, Clock clock) {
+    public DemoDataService(JdbcTemplate jdbc, AppProperties appProperties, Clock clock,
+                           StudentProfileService studentProfileService) {
         this.jdbc = jdbc;
         this.appProperties = appProperties;
         this.clock = clock;
+        this.studentProfileService = studentProfileService;
     }
 
     /** 画面の「デモのデータを元に戻す」：続けて押せないように、前回から 1 分あける（全員で 1 つ） */
@@ -105,18 +108,23 @@ public class DemoDataService {
     private long resetUser() {
         String email = appProperties.getDemoEmail();
         List<Long> ids = jdbc.queryForList("SELECT id FROM users WHERE email = ?", Long.class, email);
+        long id;
         if (ids.isEmpty()) {
-            return jdbc.queryForObject("""
+            id = jdbc.queryForObject("""
                     INSERT INTO users (name, email, password_hash, email_verified, locale, reminder_enabled)
                     VALUES ('Demo User', ?, ?, TRUE, 'ja', FALSE) RETURNING id
                     """, Long.class, email, DEMO_PASSWORD_HASH);
-        }
-        jdbc.update("""
+        } else {
+            id = ids.get(0);
+            jdbc.update("""
                 UPDATE users SET name = 'Demo User', password_hash = ?, email_verified = TRUE, locale = 'ja',
                                  reminder_enabled = FALSE, failed_login_count = 0, locked_until = NULL
                 WHERE id = ?
-                """, DEMO_PASSWORD_HASH, ids.get(0));
-        return ids.get(0);
+                """, DEMO_PASSWORD_HASH, id);
+        }
+        // 学生の情報（展示会で「申し込めるか」の判定と申込メールを見せるため。列がなければ何もしない）
+        studentProfileService.saveById(id, new StudentProfileService.Profile("N2", 4, "2000001", "IT4A"));
+        return id;
     }
 
     private long company(long userId, String name, String industry, String url, String memo) {
