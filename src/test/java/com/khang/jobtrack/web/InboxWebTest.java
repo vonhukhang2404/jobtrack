@@ -65,6 +65,9 @@ class InboxWebTest {
             if (prompt.contains("返信するメール")) {
                 return "{\"subject\":\"Re: 面接\",\"body\":\"お世話になっております。\",\"points\":[]}";
             }
+            if (prompt.contains("キャリアマップ")) {
+                return "{\"kind\":\"NOTICE\",\"company\":\"\",\"summaryEasy\":\"学校から新しいメッセージが届きました\",\"todo\":[\"サイトにログインして読む\"],\"events\":[],\"reply\":false,\"noReply\":true}";
+            }
             if (prompt.contains("日本語の先生")) {
                 return "{\"corrected\":\"山田様\",\"comment\":\"OK\",\"changes\":[{\"before\":\"山田さん\",\"after\":\"山田様\",\"why\":\"様\"}]}";
             }
@@ -156,6 +159,19 @@ class InboxWebTest {
                 .andExpect(redirectedUrl("/inbox"));
         String html = send(post("/inbox").param("text", "   ")).getResponse().getContentAsString();
         assertThat(html).contains("alert-danger");
+    }
+
+    @Test
+    @DisplayName("送信専用のお知らせメール：返信フォームを出さず、返信を押しても AI を呼ばない。登録はたたむ")
+    void noReplyNotice() throws Exception {
+        send(post("/inbox").param("text", "キャリアマップ 新着メッセージ このメールは送信専用です"));
+        String html = send(get("/inbox/result")).getResponse().getContentAsString();
+        assertThat(html).contains("学校から新しいメッセージが届きました")
+                .doesNotContain("action=\"/inbox/reply")
+                .contains("<details>");   // 登録は、たたんである（open なし）
+        org.mockito.Mockito.clearInvocations(aiClient);
+        send(post("/inbox/reply").param("intent", "ATTEND"));
+        org.mockito.Mockito.verifyNoInteractions(aiClient);
     }
 
     @Test

@@ -137,6 +137,18 @@ class MailAnalysisServiceTest {
     }
 
     @Test
+    @DisplayName("送信専用のメール：reply が true でも「返信が必要」にしない。お知らせは登録するものがない")
+    void noReplyNotice() {
+        MailAnalysis a = service.parse("""
+                {"kind":"NOTICE","company":"","reply":true,"noReply":true,"todo":["キャリアマップにログインして読む"],"events":[]}
+                """, TODAY);
+        assertThat(a.kind()).isEqualTo(MailKind.NOTICE);
+        assertThat(a.noReply()).isTrue();
+        assertThat(a.replyNeeded()).isFalse();
+        assertThat(a.hasSomethingToSave()).isFalse();
+    }
+
+    @Test
     @DisplayName("JSON でなければエラー")
     void parseBroken() {
         assertThatThrownBy(() -> service.parse("ごめんなさい", TODAY)).isInstanceOf(AiException.class);

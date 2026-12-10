@@ -91,8 +91,8 @@ public class MailAnalysisService {
                 次の文章は、企業や学校から届いたメールや案内です。内容を読み取って、JSON で返してください。
 
                 ルール：
-                - kind は次の1つ：INFO_SESSION（説明会・セミナーの案内）、INTERVIEW（面接の案内・日程）、PASSED（選考の通過・次の選考の案内）、REJECTED（不合格・お見送り）、OFFER（内定）、SUBMISSION（ES・書類・課題の提出のお願い）、OTHER
-                - company は企業名、position は職種。書いていなければ空文字。
+                - kind は次の1つ：INFO_SESSION（説明会・セミナーの案内）、INTERVIEW（面接の案内・日程）、PASSED（選考の通過・次の選考の案内）、REJECTED（不合格・お見送り）、OFFER（内定）、SUBMISSION（ES・書類・課題の提出のお願い）、NOTICE（就活サイトや学校からの通知。「新着メッセージがあります」など、選考の連絡ではないもの）、OTHER
+                - company は、採用をしている企業の名前だけ。就活サイト・学校・送信サービスの名前は入れず、空文字にしてください。position は職種。書いていなければ空文字。
                 - summaryEasy: やさしい日本語で2〜3文の要約。短い文にして、むずかしい言葉には（）でかんたんな説明をつけてください。
                 %s- todo: 受け取った人がすること（返信・準備・持ち物・提出など）を、やさしい日本語で短く、最大4つ。
                 - events: 文章に書いてある日時の予定と締切。
@@ -104,13 +104,15 @@ public class MailAnalysisService {
                   候補日がいくつかあって、その中から選ぶ場合は、events に入れず、todo に「候補日から選んで返信する」と書いてください。
                 - status: この連絡で分かる選考の状況。ENTRY、DOCUMENT、FIRST_INTERVIEW、SECOND_INTERVIEW、FINAL_INTERVIEW、OFFER、REJECTED のどれか。分からなければ空文字。
                 - reply: 企業に返信が必要なら true。replyBy は返信の締切（yyyy-MM-dd、なければ空文字）。
+                - noReply: 「送信専用」「返信できません」など、このメールに返信してはいけないと書いてあれば true。そのときは reply を false にしてください。
+                - todo には、サイトにログインして確認する、など本当にすることを書いてください。
                 - words: 留学生にはむずかしい言葉を最大5つ。word（言葉）、reading（ひらがな）、meaning（%sでの意味）。
                 - 文章に書いていないことを作らないでください。
 
                 回答は次の形の JSON だけを返してください。
                 {"kind":"","company":"","position":"","summaryEasy":"","summaryNative":"","todo":[""],
                  "events":[{"type":"","title":"","date":"","time":"","round":1,"format":""}],
-                 "status":"","reply":false,"replyBy":"","words":[{"word":"","reading":"","meaning":""}]}
+                 "status":"","reply":false,"replyBy":"","noReply":false,"words":[{"word":"","reading":"","meaning":""}]}
 
                 文章：
                 ""\"
@@ -158,7 +160,8 @@ public class MailAnalysisService {
         }
         return new MailAnalysis(MailKind.parse(r.kind()), cut(trim(r.company()), 100), cut(trim(r.position()), 100),
                 cut(trim(r.summaryEasy()), 1000), cut(trim(r.summaryNative()), 1000), todo, events,
-                parseStatus(r.status()), isTrue(r.reply()), parseDate(r.replyBy()), words);
+                parseStatus(r.status()), isTrue(r.reply()) && !isTrue(r.noReply()), parseDate(r.replyBy()),
+                isTrue(r.noReply()), words);
     }
 
     private static MailAnalysis.Event toEvent(EventJson e) {
@@ -250,7 +253,7 @@ public class MailAnalysisService {
     @JsonIgnoreProperties(ignoreUnknown = true)
     record ResultJson(String kind, String company, String position, String summaryEasy, String summaryNative,
                       List<String> todo, List<EventJson> events, String status, Object reply, String replyBy,
-                      List<WordJson> words) {
+                      Object noReply, List<WordJson> words) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)

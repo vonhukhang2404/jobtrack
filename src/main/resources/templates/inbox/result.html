@@ -31,6 +31,9 @@
             <p class="jt-summary jt-summary-native mt-3" th:unless="${analysis.summaryNative().isEmpty()}"
                th:text="${analysis.summaryNative()}">母語の要約</p>
 
+            <div class="alert alert-secondary mt-3 mb-0 py-2" th:if="${analysis.noReply()}">
+                <strong th:text="#{inbox.noReply}">送信専用のメールです。このメールには返信しないでください。</strong>
+            </div>
             <div class="alert alert-warning mt-3 mb-0 py-2" th:if="${analysis.replyNeeded()}">
                 <strong th:text="#{inbox.replyNeeded}">返信が必要です</strong>
                 <span th:if="${analysis.replyBy() != null}"
@@ -58,10 +61,13 @@
         </div>
     </section>
 
-    <!-- 2. 登録する -->
-    <section class="card mb-4">
+    <!-- 2. 登録する（お知らせメールなど、登録するものがないときは、たたんでおく） -->
+    <section class="card mb-4" th:with="fold=${savedApplicationId == null and (analysis.kind().name() == 'NOTICE' or !analysis.hasSomethingToSave())}">
         <div class="card-body">
             <h2 class="jt-section-title" th:text="#{inbox.save.title}">予定に登録する</h2>
+            <p class="small text-muted mb-2" th:if="${fold}" th:text="#{inbox.save.notNeeded}">選考の連絡ではないので、ふつうは登録しなくて大丈夫です。</p>
+            <details th:attr="open=${fold} ? null : 'open'">
+            <summary class="small mb-2" th:if="${fold}" th:text="#{inbox.save.openAnyway}">それでも登録する</summary>
 
             <div class="alert alert-success d-flex flex-wrap gap-2 align-items-center" th:if="${savedApplicationId != null}">
                 <span th:text="#{inbox.save.done}">登録しました。</span>
@@ -151,6 +157,7 @@
                 <button type="submit" class="btn btn-primary mt-3" th:text="#{inbox.save.run}">登録する</button>
                 <div class="form-text" th:text="#{inbox.save.hint}">面接は「面接」、説明会と締切は「タスク」に入ります。同じ予定を2回登録しても、二重になりません。</div>
             </form>
+            </details>
         </div>
     </section>
 
@@ -158,6 +165,8 @@
     <section class="card mb-4" id="reply">
         <div class="card-body">
             <h2 class="jt-section-title" th:text="#{inbox.reply.title}">返信メールを作る</h2>
+            <p class="mb-0" th:if="${analysis.noReply()}" th:text="#{inbox.reply.noReply}">送信専用のメールなので、返信は作りません。することは上の「すること」を見てください。</p>
+            <th:block th:unless="${analysis.noReply()}">
             <form data-loading th:attr="data-loading-text=#{ai.loading}" th:action="@{/inbox/reply} + '#reply'" method="post">
                 <fieldset>
                     <legend class="form-label small" th:text="#{inbox.reply.intent}">伝えたいこと</legend>
@@ -206,6 +215,7 @@
                     <a th:href="@{/keigo}" th:text="#{inbox.toKeigo}">自分で書いた文を直したいとき → 敬語チェック</a>
                 </p>
             </div>
+            </th:block>
         </div>
     </section>
 

@@ -143,6 +143,9 @@ public class InboxController {
         }
         addResultModel(model, state);
         model.addAttribute("mailSaveForm", MailSaveForm.from(state.analysis()));
+        if (state.analysis().noReply()) {
+            return "inbox/result";   // 送信専用のメールには返信を作らない（AI も使わない）
+        }
         ReplyIntent chosen = intent == null ? defaultIntent(state.analysis()) : intent;
         model.addAttribute("intent", chosen);
         model.addAttribute("note", note);

@@ -21,11 +21,18 @@ import java.util.List;
  * @param status        このメールから分かる選考の状況（分からなければ null）
  * @param replyNeeded   返信が必要か
  * @param replyBy       返信の締切（なければ null）
+ * @param noReply       送信専用のメール（返信してはいけない）
  * @param words         むずかしい言葉
  */
 public record MailAnalysis(MailKind kind, String company, String position, String summaryEasy, String summaryNative,
                            List<String> todo, List<Event> events, ApplicationStatus status,
-                           boolean replyNeeded, LocalDate replyBy, List<Word> words) implements Serializable {
+                           boolean replyNeeded, LocalDate replyBy, boolean noReply, List<Word> words)
+        implements Serializable {
+
+    /** 企業として登録するものがあるか（お知らせメールで、学校やサイトを「企業」にしないため） */
+    public boolean hasSomethingToSave() {
+        return !company.isEmpty() || !events.isEmpty();
+    }
 
     /** 予定の種類：面接 / 説明会などのイベント / 締切 */
     public enum EventType { INTERVIEW, EVENT, DEADLINE }

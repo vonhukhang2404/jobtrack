@@ -760,6 +760,15 @@ Dùng để ôn lại và trả lời câu hỏi phỏng vấn「開発で苦労
 
 ---
 
+### 75. Mail thật đầu tiên không phải "mail tuyển dụng": thông báo 送信専用 của キャリアマップ
+- **Ngày:** 2026-12-11
+- **Hiện tượng:** Thử bằng mail thật (「新着メッセージのお知らせ」 từ info@careermap.jp). Bản cũ sẽ: (1) lưu 「ECCコンピュータ専門学校」 thành *công ty*, (2) vẫn gợi ý viết mail trả lời dù mail ghi「このメールは送信専用です」.
+- **Nguyên nhân:** Lúc thiết kế chỉ nghĩ tới mail từ công ty (説明会・面接・結果). Mail thật của du học sinh còn rất nhiều thông báo từ trang tuyển dụng và trường.
+- **Cách giải quyết:** Thêm loại `NOTICE` (thông báo từ trang tuyển dụng/trường) và cờ `noReply` (送信専用). Prompt: `company` chỉ là công ty tuyển dụng, không phải trang/trường. Màn hình: mail 送信専用 thì hiện cảnh báo, **không có form trả lời** và server cũng không gọi AI dù có ai gửi thẳng request; mail thông báo thì thu gọn phần lưu ("thường không cần lưu"). Đổi record trong session vẫn an toàn vì record của Java không kiểm tra `serialVersionUID`.
+- **Câu trả lời phỏng vấn:** 「実際に届いたメールで試すと、学校からの通知メールを企業として登録しそうになり、送信専用なのに返信を作ろうとしていました。想定していなかった種類のメールに対応し、返信してはいけないメールでは画面にもサーバーにも返信の機能を出さないようにしました。」
+
+---
+
 <!-- Thêm mục mới theo mẫu:
 ### N. Tiêu đề
 - **Ngày:**
