@@ -791,6 +791,15 @@ Dùng để ôn lại và trả lời câu hỏi phỏng vấn「開発で苦労
 
 ---
 
+### 78. Tối ưu vòng 2: thời gian chờ AI
+- **Ngày:** 2026-12-11
+- **Phân tích:** Sau khi đã cache CSS/JS và gzip, chỗ người dùng chờ lâu nhất là lúc AI đọc mail. `openai/gpt-oss-120b` là model "suy nghĩ trước khi trả lời"; Groq cho chỉnh `reasoning_effort` (low/medium/high, mặc định medium).
+- **Cách làm:** Gửi `reasoning_effort=low` (đặt được bằng `GROQ_REASONING_EFFORT`). Việc của AI chỉ là trích thông tin; năm, hạn, điều kiện đã chuyển sang code Java nên không cần AI suy nghĩ nhiều. **Phòng rủi ro**: nếu Groq trả 400 cho tham số này thì tự gửi lại không kèm và ghi nhớ (`AtomicBoolean`) → AI không bao giờ hỏng vì thay đổi này. Test bằng server HTTP giả (`com.sun.net.httpserver.HttpServer`) trong JUnit.
+- **Thêm:** Spring Session mặc định chạy câu SQL xoá session hết hạn mỗi phút → đổi thành 10 phút. Đã kiểm tra: mọi khoá ngoại đều có index, nên không cần thêm index.
+- **Câu trả lời phỏng vấn:** 「待ち時間が一番長いのは AI でした。AI にさせる仕事を『文章から取り出すだけ』に減らしたので、考える量を low にして速くしました。もし API がその設定を受け付けなくても、自動で設定なしで送り直すので、AI が使えなくなることはありません。」
+
+---
+
 <!-- Thêm mục mới theo mẫu:
 ### N. Tiêu đề
 - **Ngày:**
