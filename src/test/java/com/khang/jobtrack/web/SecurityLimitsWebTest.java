@@ -86,4 +86,17 @@ class SecurityLimitsWebTest {
         mvc.perform(get("/login")).andExpect(header().string("Cache-Control", org.hamcrest.Matchers.containsString("no-store")));
         mvc.perform(get("/sw.js")).andExpect(header().string("Cache-Control", org.hamcrest.Matchers.containsString("no-cache")));
     }
+
+    @Test
+    @DisplayName("Bootstrap はアプリ内から配信（外部 CDN を使わない・CSP にも入れない）")
+    void bootstrapSelfHosted() throws Exception {
+        var res = mvc.perform(get("/login")).andReturn().getResponse();
+        String html = res.getContentAsString();
+        assertThat(html).doesNotContain("cdn.jsdelivr.net");
+        assertThat(res.getHeader("Content-Security-Policy")).doesNotContain("cdn.jsdelivr.net");
+        String bs = html.replaceAll("(?s).*href=\"(/css/bootstrap\\.min-[0-9a-f]{32}\\.css)\".*", "$1");
+        assertThat(bs).startsWith("/css/bootstrap.min-");
+        mvc.perform(get(bs)).andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "max-age=31536000, public, immutable"));
+    }
 }

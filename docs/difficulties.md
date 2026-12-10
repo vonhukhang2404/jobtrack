@@ -798,6 +798,17 @@ Dùng để ôn lại và trả lời câu hỏi phỏng vấn「開発で苦労
 - **Thêm:** Spring Session mặc định chạy câu SQL xoá session hết hạn mỗi phút → đổi thành 10 phút. Đã kiểm tra: mọi khoá ngoại đều có index, nên không cần thêm index.
 - **Câu trả lời phỏng vấn:** 「待ち時間が一番長いのは AI でした。AI にさせる仕事を『文章から取り出すだけ』に減らしたので、考える量を low にして速くしました。もし API がその設定を受け付けなくても、自動で設定なしで送り直すので、AI が使えなくなることはありません。」
 
+### 79. Tối ưu vòng 3: khởi động lạnh (cold start) và CDN
+- **Ngày:** 2026-12-11
+- **Hiện tượng:** Lần đầu mở web sau một lúc không ai dùng, trang đầu tiên mất tới ~18 giây (đo bằng Performance API). Các lần sau chỉ ~0.1–0.4 giây.
+- **Nguyên nhân:** Vercel tắt container khi rảnh → lần sau phải khởi động lại JVM + Spring (đọc hàng chục nghìn class). Ngoài ra Bootstrap tải từ cdn.jsdelivr.net: lần đầu phải nối thêm một máy chủ khác (~225ms, chặn hiển thị).
+- **Cách giải quyết:**
+  - **CDS (Class Data Sharing)** trong Dockerfile: lúc build chạy thử Spring tới bước khởi tạo xong rồi thoát (`-Dspring.context.exit=onRefresh`), lưu các class đã đọc vào `app.jsa`; lúc chạy thật dùng `-XX:SharedArchiveFile`. Build không có DB nên chạy thử với URL giả + `ddl-auto=none` + chỉ định dialect. Nếu chạy thử lỗi thì build vẫn tiếp tục, JVM khởi động bình thường (đã kiểm tra: thiếu file `.jsa` không gây lỗi). Đo local: **5.6s → 3.3s (−40%)**.
+  - Bootstrap 5.3.9 đặt trong app (`/css/bootstrap.min.css`, cùng nội dung với file CDN — hash SRI trùng): URL có hash, cache 1 năm, gzip 30KB. Bỏ jsdelivr khỏi CSP (`script-src 'self'`).
+  - Bỏ font weight 600 không dùng (Shippori Mincho, Noto Serif).
+- **Bài học:** Đo trước khi sửa: lazy-init chỉ nhanh ~1s và đẩy thời gian sang request đầu → không dùng. CDS không dùng được với classpath dạng thư mục hay fat jar → phải `jarmode=tools extract`.
+- **Câu trả lời phỏng vấn:** 「無料のサーバーは使わないと止まるので、最初のアクセスが遅いのが課題でした。Java の CDS という仕組みで、起動時に読むクラスをビルド時に準備しておき、起動を約 40% 短くしました。また Bootstrap を自分のサーバーから配信して、外部への接続を 1 つ減らしました。」
+
 ---
 
 <!-- Thêm mục mới theo mẫu:

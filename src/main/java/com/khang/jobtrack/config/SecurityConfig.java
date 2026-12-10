@@ -14,15 +14,15 @@ public class SecurityConfig {
 
     /**
      * Content-Security-Policy：読み込んでよい場所を決める（XSS で外部のスクリプトを読まれても実行させない）
-     *  - スクリプト：自分のサーバーと Bootstrap の CDN だけ（ページの中に書いたスクリプトは不可）
-     *  - スタイル：自分・CDN・Google Fonts（style="..." は Bootstrap の書き方で使うので許可）
+     *  - スクリプト：自分のサーバーだけ（ページの中に書いたスクリプトや外部 CDN は不可）
+     *  - スタイル：自分・Google Fonts（style="..." は Bootstrap の書き方で使うので許可）
      *  - frame-ancestors 'none'：ほかのサイトの iframe に入れさせない（クリックジャッキング対策）
      */
     private static final String CSP = String.join("; ",
             "default-src 'self'",
-            "script-src 'self' https://cdn.jsdelivr.net",
-            "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com",
-            "font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com",
+            "script-src 'self'",
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+            "font-src 'self' https://fonts.gstatic.com",
             "img-src 'self' data:",
             "connect-src 'self'",
             "object-src 'none'",

@@ -270,5 +270,6 @@ Vo Nhu Khang（ベトナム出身・日本のIT専門学校在学中）
 | 圧縮 | HTML・CSS・JS などを gzip で送る |
 | 回数制限 | 同じ IP から：ログイン 5 分に 40 回、会員登録・パスワード再設定・確認メール再送 15 分に 10 回まで（429） |
 | AI の上限 | 1 人 1 日 30 回＋全体で 1 日 600 回（環境変数 `AI_DAILY_LIMIT` / `AI_GLOBAL_DAILY_LIMIT`）。同じ内容は覚えた結果を使い、回数を使わない |
-| CDN | Bootstrap に `integrity`（SRI）を付け、書き換えられたファイルは読み込まない |
+| 外部 CDN | Bootstrap はアプリ内から配信（CSP の `script-src` は自分のサーバーだけ）。外部はGoogle Fonts のみ |
+| 起動 | Docker ビルド時に CDS アーカイブを作り、コンテナの起動を約 40% 短縮（5.6 秒 → 3.3 秒） |
 | アクセシビリティ | axe-core で全 21 画面 × 3 テーマを確認（違反 0） |
