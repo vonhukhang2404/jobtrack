@@ -9,10 +9,8 @@ import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.temporal.TemporalAdjusters;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.List;
 
@@ -68,7 +66,6 @@ public class DemoDataService {
 
         // 会社を消すと、応募・面接・タスク・AIの結果も一緒に消える（ON DELETE CASCADE）
         jdbc.update("DELETE FROM companies WHERE user_id = ?", userId);
-        jdbc.update("DELETE FROM part_time_shifts WHERE user_id = ?", userId);
         if (clearAiUsage) {
             jdbc.update("DELETE FROM ai_usage WHERE user_id = ?", userId);
         }
@@ -106,16 +103,6 @@ public class DemoDataService {
                 java, "（求人票の本文）",
                 "必要スキル：Java、SQL、Spring Boot\n準備ポイント：DB設計の経験、チーム開発でのGit利用を説明できるようにする");
 
-        // シフト：① 二次面接と重なる ② 来週は 29 時間（28時間を超える）③ 再来週は 2 時間
-        String shop = "ローソン 今里店";
-        shift(userId, shop, second.toLocalDate().atTime(9, 0), second.toLocalDate().atTime(13, 0), "面接と重複（テスト用）");
-        LocalDate nextMonday = today.with(TemporalAdjusters.next(DayOfWeek.MONDAY));
-        for (int d = 0; d < 5; d++) {
-            LocalDate day = nextMonday.plusDays(d);
-            shift(userId, shop, day.atTime(17, 0), day.atTime(22, 0), null);
-        }
-        shift(userId, shop, nextMonday.plusDays(5).atTime(12, 0), nextMonday.plusDays(5).atTime(16, 0), "週28時間を超える（テスト用）");
-        shift(userId, shop, nextMonday.plusDays(7).atTime(12, 0), nextMonday.plusDays(7).atTime(14, 0), null);
     }
 
     /** デモ用の会員を初期状態に戻す（なければ作る）。id は変えない（ログイン中の人がいても困らないように） */
@@ -159,8 +146,4 @@ public class DemoDataService {
                 applicationId, title, due, done);
     }
 
-    private void shift(long userId, String workplace, LocalDateTime start, LocalDateTime end, String memo) {
-        jdbc.update("INSERT INTO part_time_shifts (user_id, workplace, start_at, end_at, memo) VALUES (?, ?, ?, ?, ?)",
-                userId, workplace, Timestamp.valueOf(start), Timestamp.valueOf(end), memo);
-    }
 }

@@ -47,6 +47,32 @@
             apply(THEMES[(THEMES.indexOf(current()) + 1) % THEMES.length], true);
             return;
         }
+        // ---------- 例のメールで試す：ボタンの文章を入力欄に入れる ----------
+        var fill = e.target.closest('[data-jt-fill]');
+        if (fill) {
+            var area = document.querySelector(fill.getAttribute('data-jt-fill'));
+            if (area) {
+                area.value = fill.getAttribute('data-fill-text');
+                area.dispatchEvent(new Event('input'));
+                area.focus();
+                area.setSelectionRange(0, 0);
+                area.scrollTop = 0;
+            }
+            return;
+        }
+        // ---------- コピー：返信の下書きなどをクリップボードへ ----------
+        var copy = e.target.closest('[data-jt-copy]');
+        if (copy) {
+            var src = document.querySelector(copy.getAttribute('data-jt-copy'));
+            if (src && navigator.clipboard) {
+                var label = copy.textContent;
+                navigator.clipboard.writeText(src.value !== undefined ? src.value : src.textContent).then(function () {
+                    copy.textContent = copy.getAttribute('data-copied') || '✓';
+                    setTimeout(function () { copy.textContent = label; }, 1500);
+                });
+            }
+            return;
+        }
         // ---------- 5. お試し用アカウント ----------
         var demo = e.target.closest('[data-demo-fill]');
         if (demo) {
@@ -181,6 +207,27 @@
                 name.classList.remove('is-error');
                 name.textContent = f ? f.name : empty;
                 name.classList.toggle('has-file', !!f);
+            });
+        });
+    });
+
+    // ---------- ファイルを入力欄にドロップ ----------
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('[data-jt-drop]').forEach(function (zone) {
+            var input = zone.querySelector('input[type="file"]');
+            if (!input) { return; }
+            ['dragenter', 'dragover'].forEach(function (t) {
+                zone.addEventListener(t, function (e) { e.preventDefault(); zone.classList.add('is-drag'); });
+            });
+            ['dragleave', 'drop'].forEach(function (t) {
+                zone.addEventListener(t, function () { zone.classList.remove('is-drag'); });
+            });
+            zone.addEventListener('drop', function (e) {
+                e.preventDefault();
+                if (e.dataTransfer && e.dataTransfer.files.length) {
+                    input.files = e.dataTransfer.files;
+                    input.dispatchEvent(new Event('change'));
+                }
             });
         });
     });

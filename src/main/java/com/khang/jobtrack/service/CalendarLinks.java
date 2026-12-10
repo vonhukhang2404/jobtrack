@@ -33,7 +33,7 @@ public class CalendarLinks {
     /** 面接：開始時刻から 1 時間の予定 */
     public String interview(Interview i) {
         LocalDateTime start = i.getScheduledAt();
-        LocalDateTime end = start.plus(ShiftService.INTERVIEW_DURATION);
+        LocalDateTime end = start.plus(InterviewService.DURATION);
         String title = "【面接" + i.getRound() + "次】" + i.getApplication().getCompany().getName();
         String details = i.getApplication().getPosition()
                 + (i.getNotes() == null ? "" : "\n" + i.getNotes())

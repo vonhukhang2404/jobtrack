@@ -13,6 +13,9 @@ import java.util.List;
 
 @Service
 public class InterviewService {
+
+    /** 面接の長さ（カレンダーに入れるときに使う。終わりの時刻は登録しないので 1 時間とみなす） */
+    public static final java.time.Duration DURATION = java.time.Duration.ofHours(1);
     private final InterviewRepository interviewRepository;
     private final ApplicationService applicationService;
 

@@ -48,8 +48,8 @@ class PagesRenderWebTest {
                 "/applications", "/applications/new", "/applications/" + aid, "/applications/" + aid + "/edit",
                 "/applications/" + aid + "/ai-summary", "/applications/" + aid + "/ai-tasks",
                 "/applications/" + aid + "/ai-questions", "/applications/" + aid + "/ai-reverse",
-                "/interviews", "/interviews/new", "/tasks", "/tasks/new", "/shifts", "/shifts/new",
-                "/imports", "/settings", "/guide", "/calendar.ics");
+                "/interviews", "/interviews/new", "/tasks", "/tasks/new",
+                "/imports", "/inbox", "/keigo", "/settings", "/guide", "/calendar.ics");
         List<String> failed = new ArrayList<>();
         for (String lang : List.of("ja", "en", "vi")) {
             for (String page : pages) {

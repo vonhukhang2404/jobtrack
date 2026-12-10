@@ -4,7 +4,7 @@ import com.khang.jobtrack.entity.Interview;
 import com.khang.jobtrack.entity.Task;
 import com.khang.jobtrack.entity.User;
 import com.khang.jobtrack.service.InterviewService;
-import com.khang.jobtrack.service.ShiftService;
+import com.khang.jobtrack.service.InterviewService;
 import com.khang.jobtrack.service.TaskService;
 import com.khang.jobtrack.service.UserService;
 import org.springframework.http.HttpHeaders;
@@ -55,7 +55,7 @@ public class CalendarController {
         // 面接：開始時刻 + 1時間の予定
         for (Interview i : interviewService.findAllByUser(user)) {
             LocalDateTime start = i.getScheduledAt();
-            LocalDateTime end = start.plus(ShiftService.INTERVIEW_DURATION);
+            LocalDateTime end = start.plus(InterviewService.DURATION);
             line(sb, "BEGIN:VEVENT");
             line(sb, "UID:interview-" + i.getId() + "@jobtrack");
             line(sb, "DTSTAMP:" + stamp);

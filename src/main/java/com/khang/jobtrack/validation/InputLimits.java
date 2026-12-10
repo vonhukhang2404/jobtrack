@@ -15,8 +15,6 @@ public final class InputLimits {
     public static final int JD_TEXT = 20000;
     /** 何次面接か */
     public static final int ROUND_MAX = 20;
-    /** シフト 1 回の長さ（時間） */
-    public static final int SHIFT_MAX_HOURS = 24;
     /** 日付として受け付ける年の範囲。20266 年や 0001 年のような打ち間違いを防ぐ */
     public static final int MIN_YEAR = 2000;
     public static final int MAX_YEAR = 2100;

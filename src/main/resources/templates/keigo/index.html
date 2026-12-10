@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{keigo.title} + ' | JobTrack'">敬語チェック | JobTrack</title>
+    <th:block th:replace="~{fragments/header :: assets}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments/header :: navbar}"></header>
+<main class="container pb-5" style="max-width: 900px;">
+    <div class="jt-page-head">
+        <div>
+            <h1 th:text="#{keigo.title}">敬語チェック</h1>
+            <p class="text-muted mb-0 mt-2" th:text="#{keigo.lead}">説明</p>
+        </div>
+    </div>
+
+    <form data-loading th:attr="data-loading-text=#{ai.loading}" th:action="@{/keigo}" method="post" class="mb-4">
+        <label class="form-label" for="text" th:text="#{keigo.label}">直したい文章</label>
+        <textarea id="text" name="text" rows="7" class="form-control" th:maxlength="${maxLength}" th:text="${text}"
+                  th:placeholder="#{keigo.placeholder}"></textarea>
+        <div class="d-flex flex-wrap gap-2 mt-2 align-items-center">
+            <button type="submit" class="btn btn-primary">
+                <svg th:replace="~{fragments/icons :: icon('ai')}"></svg> <span th:text="#{keigo.run}">敬語を直す</span>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-jt-fill="#text"
+                    th:attr="data-fill-text=#{keigo.sample.text}" th:text="#{keigo.sample}">例の文で試す</button>
+        </div>
+        <div class="form-text" th:text="#{keigo.privacy}">文章をAIに送ります。保存はしません。</div>
+    </form>
+
+    <div class="alert alert-danger" role="alert" th:if="${keigoError != null}" th:text="${keigoError}">エラー</div>
+
+    <section class="card" th:if="${result != null}">
+        <div class="card-body">
+            <p class="mb-3" th:unless="${result.comment().isEmpty()}" th:text="${result.comment()}">ひとこと</p>
+            <div class="d-flex flex-wrap gap-2 align-items-center mb-1">
+                <label class="form-label small m-0" for="corrected" th:text="#{keigo.corrected}">直した文章</label>
+                <button type="button" class="btn btn-link btn-sm p-0 ms-auto" data-jt-copy="#corrected"
+                        th:attr="data-copied=#{inbox.copied}" th:text="#{inbox.copy}">コピー</button>
+            </div>
+            <textarea id="corrected" class="form-control jt-draft" rows="7" th:text="${result.corrected()}"></textarea>
+
+            <p class="text-success mt-3 mb-0" th:if="${result.changes().isEmpty()}" th:text="#{keigo.noChange}">直すところはありませんでした。</p>
+            <th:block th:unless="${result.changes().isEmpty()}">
+                <h2 class="h6 mt-4" th:text="#{keigo.changes}">直したところ</h2>
+                <ol class="mb-0">
+                    <li class="mb-2" th:each="c : ${result.changes()}">
+                        <span class="jt-diff-before" th:unless="${c.before().isEmpty()}" th:text="${c.before()}">前</span>
+                        → <span class="jt-diff-after" th:text="${c.after()}">後</span>
+                        <div class="small text-muted" th:text="${c.why()}">理由</div>
+                    </li>
+                </ol>
+            </th:block>
+        </div>
+    </section>
+</main>
+</body>
+</html>

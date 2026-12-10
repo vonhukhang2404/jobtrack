@@ -694,6 +694,43 @@ Dùng để ôn lại và trả lời câu hỏi phỏng vấn「開発で苦労
 
 ---
 
+### 68. Đổi hướng sản phẩm: app "làm xong nhưng không ai cần"
+- **Ngày:** 2026-12-10
+- **Hiện tượng:** App đủ chức năng (CRUD công ty/đơn/phỏng vấn/task, AI, シフト) nhưng khi bạn cùng lớp hỏi thì không cho thấy được "app này giúp gì". Nhiều bạn người Nhật đã có 内定 → chức năng quản lý lịch không có ý nghĩa với họ. Bản thân cũng nhập tay quá nhiều nên không muốn dùng.
+- **Nguyên nhân:** Bắt đầu từ "chức năng" (quản lý) chứ không phải từ "khó khăn thật" của người dùng. Khó khăn thật của du học sinh: đọc mail công ty toàn 敬語, không biết phải làm gì, không biết trả lời thế nào.
+- **Cách giải quyết:** Xoá hẳn chức năng シフト (kể cả phần logic trùng lịch tự viết — chấp nhận bỏ vì không còn phục vụ mục tiêu). Đặt luồng mới làm trung tâm: **dán mail → AI giải thích (やさしい日本語 + tiếng mẹ đẻ) → 1 click lưu lịch → AI viết mail trả lời đúng 敬語**, cộng trang 敬語チェック. Trang chủ = ô dán mail + 「次にやること」. Dữ liệu quản lý bây giờ "tự sinh ra" từ mail, không phải nhập tay.
+- **Bài học:** Tính năng nhiều không phải là giá trị. Cần 1 câu chuyện 10 giây: 「メールを貼るだけ」.
+- **Câu trả lời phỏng vấn:** 「最初は管理アプリとして作りましたが、入力が面倒で自分でも使わなくなりました。留学生が本当に困っているのは、企業からの敬語のメールを読むことと返信することだと気づき、メールを貼るだけで説明・登録・返信まで進む形に作り直しました。使わない機能（シフト管理）は思い切って削除しました。」
+
+---
+
+### 69. AI trả JSON "lệch kiểu" làm hỏng cả kết quả
+- **Ngày:** 2026-12-10
+- **Hiện tượng:** Test với câu trả lời AI có `"reply":"yes"` → Jackson báo lỗi cho cả JSON → người dùng thấy "AI lỗi" dù 95% nội dung đúng.
+- **Nguyên nhân:** Khai báo `Boolean reply`, `Integer round`, `List<String> todo` quá chặt. AI hay trả `"true"`, `"2"`, hoặc 1 chuỗi thay vì mảng.
+- **Cách giải quyết:** Nhận `Object` rồi tự chuyển (`isTrue`, `toInt`), bật `ACCEPT_SINGLE_VALUE_AS_ARRAY`. Giá trị lạ thì bỏ từng mục (ngày không đọc được, năm ngoài 2000–2100, giờ 25:00, vòng 99, loại không biết) thay vì bỏ cả kết quả. Unit test cho từng kiểu "lệch".
+- **Câu trả lời phỏng vấn:** 「AIの答えは形が少しずつ違うので、厳しすぎる型にすると全体が読めなくなります。1つずつ読んで、おかしな項目だけ捨てるようにし、そのパターンをテストにしました。」
+
+---
+
+### 70. Đọc mail xong bấm F5 là tốn thêm 1 lượt AI / lưu 2 lần bị trùng
+- **Ngày:** 2026-12-10
+- **Cách giải quyết:**
+  - Kết quả đọc mail để trong session rồi **redirect** sang `/inbox/result` (PRG) → F5 chỉ hiển thị lại, không gọi AI. Session lưu trong DB (Spring Session JDBC) nên record kết quả phải `Serializable`.
+  - Lưu: công ty/đơn dùng lại nếu trùng tên, phỏng vấn cùng vòng thì **cập nhật giờ** (mail đổi lịch), task trùng tên + ngày thì bỏ qua. Trạng thái tuyển **không lùi** (dán mail cũ không làm 二次面接 quay về 一次面接); kết quả 内定/不合格/辞退 thì luôn cập nhật. `InboxWebTest` bấm lưu 2 lần và kiểm tra số dòng trong DB.
+- **Câu trả lời phỏng vấn:** 「同じボタンを2回押しても、古いメールを貼っても、データが壊れないようにしました。選考の状況は前に戻さないルールにして、テストで確かめています。」
+
+---
+
+### 71. 展示会: nhiều người bấm cùng 1 mail mẫu → hết 30 lượt AI/ngày
+- **Ngày:** 2026-12-10
+- **Hiện tượng:** Khi test E2E nhiều lần, tài khoản demo hết hạn mức 30 lượt/ngày → trang báo lỗi. Ở 展示会 khách sẽ bấm cùng 4 mail mẫu liên tục → hết lượt trong vài phút.
+- **Nguyên nhân:** Cache cũ (`ai_results`) gắn với 1 đơn ứng tuyển; chức năng đọc mail/trả lời/敬語 không có đơn nên không cache.
+- **Cách giải quyết:** `AiMemo`: nhớ kết quả trong bộ nhớ theo **SHA-256 của prompt** (prompt có ngày hôm nay và ngôn ngữ UI nên qua ngày là tạo lại), tối đa 300 mục (LRU bằng `LinkedHashMap` accessOrder), chỉ nhớ kết quả **đọc được**. Trúng cache thì không gọi AI và không trừ lượt. Một lượt E2E 2 màn hình × (2 mail + trả lời + 敬語) chỉ tốn 5 lượt.
+- **Câu trả lời phỏng vấn:** 「展示会では多くの人が同じ例のメールを試すので、同じ指示文の結果をメモリに覚えて、AIの回数を使わないようにしました。壊れた答えは覚えないこと、古いものから消えることをテストしています。」
+
+---
+
 <!-- Thêm mục mới theo mẫu:
 ### N. Tiêu đề
 - **Ngày:**

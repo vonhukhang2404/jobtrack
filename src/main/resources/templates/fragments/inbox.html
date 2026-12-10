@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  メールを貼る箱（受信箱の画面と、ホームで同じものを使う）
+  必要なモデル：samples（例のメール）、maxLength、text（任意）
+-->
+<form th:fragment="paste" data-loading th:attr="data-loading-text=#{inbox.loading}" th:action="@{/inbox}" method="post"
+      enctype="multipart/form-data" class="jt-drop" data-jt-drop>
+    <label class="form-label fw-medium" for="text" th:text="#{inbox.paste.label}">企業から届いたメールを貼る</label>
+    <textarea id="text" name="text" rows="8" class="form-control" th:maxlength="${maxLength}"
+              th:text="${text}" th:placeholder="#{inbox.paste.placeholder}"></textarea>
+    <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+        <button type="submit" class="btn btn-primary">
+            <svg th:replace="~{fragments/icons :: icon('ai')}"></svg> <span th:text="#{inbox.run}">AIで読む</span>
+        </button>
+        <div class="jt-file">
+            <input type="file" id="file" name="file" class="jt-file-input" accept=".docx,.txt" data-jt-file
+                   data-max-bytes="5242880" th:attr="data-too-big=#{import.error.tooLargeHint}">
+            <label for="file" class="btn btn-outline-secondary btn-sm" th:text="#{inbox.file}">ファイル（.docx / .txt）</label>
+            <span class="jt-file-name small" th:text="#{import.noFile}">選択されていません</span>
+        </div>
+    </div>
+    <div class="jt-samples mt-3" th:if="${samples != null}">
+        <span class="small text-muted" th:text="#{inbox.samples}">例のメールで試す：</span>
+        <button type="button" class="btn btn-sm btn-outline-primary" th:each="s : ${samples}"
+                data-jt-fill="#text" th:attr="data-fill-text=${s.text()}"
+                th:text="#{'inbox.sample.' + ${s.key()}}">説明会の案内</button>
+    </div>
+    <div class="form-text mt-2" th:text="#{inbox.privacy}">メールの本文をAIに送ります。電話番号など、送りたくない情報は消してから貼ってください。</div>
+</form>
+</body>
+</html>

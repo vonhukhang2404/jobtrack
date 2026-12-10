@@ -90,14 +90,6 @@ class InputValidationWebTest {
                 .andExpect(model().attributeHasFieldErrors("interviewForm", "round"));
     }
 
-    @Test
-    @DisplayName("シフトは 24 時間まで")
-    void shiftTooLong() throws Exception {
-        mvc.perform(as(post("/shifts")).param("workplace", "ローソン")
-                        .param("startAt", "2026-12-21T09:00").param("endAt", "2026-12-24T09:00"))
-                .andExpect(status().isOk())
-                .andExpect(model().attributeHasFieldErrors("shiftForm", "endAt"));
-    }
 
     @Test
     @DisplayName("全角のパスワードで 72 バイトを超えると、500 ではなく入力エラー")

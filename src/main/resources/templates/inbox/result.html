@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ja" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{inbox.result.title} + ' | JobTrack'">メールの内容 | JobTrack</title>
+    <th:block th:replace="~{fragments/header :: assets}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments/header :: navbar}"></header>
+<main class="container pb-5" style="max-width: 900px;">
+    <div class="jt-page-head">
+        <div>
+            <p class="jt-eyebrow">
+                <span class="jt-kind" th:classappend="'jt-kind-' + ${analysis.kind()}"
+                      th:text="#{'inbox.kind.' + ${analysis.kind()}}">説明会の案内</span>
+            </p>
+            <h1 th:text="${analysis.company().isEmpty()} ? #{inbox.result.title} : ${analysis.company()}">企業名</h1>
+        </div>
+        <form th:action="@{/inbox/clear}" method="post">
+            <button type="submit" class="btn btn-outline-secondary btn-sm">
+                <svg th:replace="~{fragments/icons :: icon('mail')}"></svg> <span th:text="#{inbox.next}">次のメールを読む</span>
+            </button>
+        </form>
+    </div>
+
+    <!-- 1. 何が書いてあるか -->
+    <section class="card mb-4">
+        <div class="card-body">
+            <h2 class="jt-section-title" th:text="#{inbox.summary}">ひとことで言うと</h2>
+            <p class="jt-summary" th:text="${analysis.summaryEasy()}">やさしい日本語の要約</p>
+            <p class="jt-summary jt-summary-native mt-3" th:unless="${analysis.summaryNative().isEmpty()}"
+               th:text="${analysis.summaryNative()}">母語の要約</p>
+
+            <div class="alert alert-warning mt-3 mb-0 py-2" th:if="${analysis.replyNeeded()}">
+                <strong th:text="#{inbox.replyNeeded}">返信が必要です</strong>
+                <span th:if="${analysis.replyBy() != null}"
+                      th:text="#{inbox.replyBy(${#temporals.format(analysis.replyBy(), 'M/d (E)')})}">（12/12 までに）</span>
+                <a href="#reply" class="ms-1" th:text="#{inbox.toReply}">返信を作る ↓</a>
+            </div>
+
+            <th:block th:unless="${analysis.todo().isEmpty()}">
+                <h3 class="h6 mt-4" th:text="#{inbox.todo}">すること</h3>
+                <ul class="jt-todo">
+                    <li th:each="t : ${analysis.todo()}" th:text="${t}">返信する</li>
+                </ul>
+            </th:block>
+
+            <th:block th:unless="${analysis.words().isEmpty()}">
+                <h3 class="h6 mt-4" th:text="#{inbox.words}">むずかしい言葉</h3>
+                <div class="jt-words">
+                    <div class="jt-word" th:each="w : ${analysis.words()}">
+                        <ruby><span th:text="${w.word()}">厳正</span><rt th:text="${w.reading()}">げんせい</rt></ruby>
+                        <div class="small text-muted" th:text="${w.meaning()}">意味</div>
+                    </div>
+                </div>
+            </th:block>
+            <p class="small text-muted mt-3 mb-0" th:text="#{inbox.disclaimer}">AIは間違えることがあります。大事な日時は、元のメールでも確認してください。</p>
+        </div>
+    </section>
+
+    <!-- 2. 登録する -->
+    <section class="card mb-4">
+        <div class="card-body">
+            <h2 class="jt-section-title" th:text="#{inbox.save.title}">予定に登録する</h2>
+
+            <div class="alert alert-success d-flex flex-wrap gap-2 align-items-center" th:if="${savedApplicationId != null}">
+                <span th:text="#{inbox.save.done}">登録しました。</span>
+                <a th:href="@{/applications/{id}(id=${savedApplicationId})}" th:text="#{inbox.save.open}">応募を見る →</a>
+            </div>
+
+            <form data-loading th:action="@{/inbox/save}" th:object="${mailSaveForm}" method="post">
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <label class="form-label small" for="company" th:text="#{field.companyName}">企業名</label>
+                        <input type="text" class="form-control" th:errorclass="is-invalid" th:field="*{company}" maxlength="100">
+                        <div class="text-danger small" th:errors="*{company}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small" for="position" th:text="#{field.position}">職種</label>
+                        <input type="text" class="form-control" th:errorclass="is-invalid" th:field="*{position}" maxlength="100">
+                        <div class="text-danger small" th:errors="*{position}"></div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+                    <div class="form-check m-0">
+                        <input type="checkbox" class="form-check-input" th:field="*{updateStatus}">
+                        <label class="form-check-label" for="updateStatus1" th:text="#{inbox.save.status}">選考の状況を更新：</label>
+                    </div>
+                    <select class="form-select form-select-sm w-auto" th:field="*{status}" th:attr="aria-label=#{field.status}">
+                        <option value="" th:text="#{inbox.save.statusNone}">（変えない）</option>
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="#{'status.' + ${s.name()}}">エントリー</option>
+                    </select>
+                    <div class="text-danger small" th:errors="*{status}"></div>
+                </div>
+
+                <p class="small text-muted mt-3 mb-2" th:if="*{items.isEmpty()}" th:text="#{inbox.save.noEvents}">
+                    日時の決まった予定は見つかりませんでした。企業と応募だけ登録できます。
+                </p>
+                <div class="card mt-3" th:each="item, stat : *{items}">
+                    <div class="card-body py-2">
+                        <div class="row g-2 align-items-end">
+                            <div class="col-12 col-md-auto pb-md-2">
+                                <div class="form-check m-0">
+                                    <input type="checkbox" class="form-check-input" th:field="*{items[__${stat.index}__].selected}"
+                                           th:attr="aria-label=#{ai.tasks.register}">
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label class="form-label small" th:for="${'items' + stat.index + '.type'}" th:text="#{inbox.save.type}">種類</label>
+                                <select class="form-select form-select-sm" th:field="*{items[__${stat.index}__].type}">
+                                    <option value="INTERVIEW" th:text="#{inbox.type.INTERVIEW}">面接</option>
+                                    <option value="EVENT" th:text="#{inbox.type.EVENT}">説明会など</option>
+                                    <option value="DEADLINE" th:text="#{inbox.type.DEADLINE}">締切</option>
+                                </select>
+                                <div class="text-danger small" th:errors="*{items[__${stat.index}__].type}"></div>
+                            </div>
+                            <div class="col-6 col-md">
+                                <label class="form-label small" th:for="${'items' + stat.index + '.title'}" th:text="#{inbox.save.name}">名前</label>
+                                <input type="text" class="form-control form-control-sm" th:errorclass="is-invalid" th:field="*{items[__${stat.index}__].title}" maxlength="100">
+                                <div class="text-danger small" th:errors="*{items[__${stat.index}__].title}"></div>
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label class="form-label small" th:for="${'items' + stat.index + '.date'}" th:text="#{inbox.save.date}">日付</label>
+                                <input type="date" class="form-control form-control-sm" th:errorclass="is-invalid" th:field="*{items[__${stat.index}__].date}" min="2000-01-01" max="2100-12-31">
+                                <div class="text-danger small" th:errors="*{items[__${stat.index}__].date}"></div>
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label class="form-label small" th:for="${'items' + stat.index + '.time'}" th:text="#{inbox.save.time}">時刻</label>
+                                <input type="time" class="form-control form-control-sm" th:errorclass="is-invalid" th:field="*{items[__${stat.index}__].time}">
+                                <div class="text-danger small" th:errors="*{items[__${stat.index}__].time}"></div>
+                            </div>
+                            <div class="col-6 col-md-1" style="min-width:4.5rem">
+                                <label class="form-label small" th:for="${'items' + stat.index + '.round'}" th:text="#{inbox.save.round}">何次</label>
+                                <input type="number" class="form-control form-control-sm" th:errorclass="is-invalid" th:field="*{items[__${stat.index}__].round}" min="1" max="20">
+                                <div class="text-danger small" th:errors="*{items[__${stat.index}__].round}"></div>
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label class="form-label small" th:for="${'items' + stat.index + '.format'}" th:text="#{field.format}">形式</label>
+                                <select class="form-select form-select-sm" th:field="*{items[__${stat.index}__].format}">
+                                    <option value="">—</option>
+                                    <option value="ONLINE" th:text="#{format.ONLINE}">オンライン</option>
+                                    <option value="OFFLINE" th:text="#{format.OFFLINE}">対面</option>
+                                </select>
+                                <div class="text-danger small" th:errors="*{items[__${stat.index}__].format}"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary mt-3" th:text="#{inbox.save.run}">登録する</button>
+                <div class="form-text" th:text="#{inbox.save.hint}">面接は「面接」、説明会と締切は「タスク」に入ります。同じ予定を2回登録しても、二重になりません。</div>
+            </form>
+        </div>
+    </section>
+
+    <!-- 3. 返信を作る -->
+    <section class="card mb-4" id="reply">
+        <div class="card-body">
+            <h2 class="jt-section-title" th:text="#{inbox.reply.title}">返信メールを作る</h2>
+            <form data-loading th:attr="data-loading-text=#{ai.loading}" th:action="@{/inbox/reply} + '#reply'" method="post">
+                <fieldset>
+                    <legend class="form-label small" th:text="#{inbox.reply.intent}">伝えたいこと</legend>
+                    <div class="d-flex flex-wrap gap-2">
+                        <th:block th:each="i : ${intents}">
+                            <input type="radio" class="btn-check" name="intent" th:id="${'intent-' + i}" th:value="${i}" th:checked="${i == intent}">
+                            <label class="btn btn-outline-primary btn-sm" th:for="${'intent-' + i}" th:text="#{'inbox.intent.' + ${i}}">参加します</label>
+                        </th:block>
+                    </div>
+                </fieldset>
+                <label class="form-label small mt-3" for="note" th:text="#{inbox.reply.note}">補足（希望の日・理由など。母語で書いてもOK）</label>
+                <textarea id="note" name="note" rows="2" class="form-control" th:maxlength="${noteMax}" th:text="${note}"
+                          th:placeholder="#{inbox.reply.notePlaceholder}"></textarea>
+                <button type="submit" class="btn btn-primary mt-2">
+                    <svg th:replace="~{fragments/icons :: icon('ai')}"></svg> <span th:text="#{inbox.reply.run}">返信を作る</span>
+                </button>
+            </form>
+
+            <div class="alert alert-danger mt-3" role="alert" th:if="${replyError != null}" th:text="${replyError}">エラー</div>
+
+            <div class="mt-4" th:if="${draft != null}">
+                <div class="d-flex flex-wrap gap-2 align-items-center mb-1">
+                    <label class="form-label small m-0" for="draftSubject" th:text="#{inbox.reply.subject}">件名</label>
+                    <button type="button" class="btn btn-link btn-sm p-0 ms-auto" data-jt-copy="#draftSubject"
+                            th:attr="data-copied=#{inbox.copied}" th:text="#{inbox.copy}">コピー</button>
+                </div>
+                <input type="text" id="draftSubject" class="form-control mb-3" th:value="${draft.subject()}">
+                <div class="d-flex flex-wrap gap-2 align-items-center mb-1">
+                    <label class="form-label small m-0" for="draftBody" th:text="#{inbox.reply.body}">本文</label>
+                    <button type="button" class="btn btn-link btn-sm p-0 ms-auto" data-jt-copy="#draftBody"
+                            th:attr="data-copied=#{inbox.copied}" th:text="#{inbox.copy}">コピー</button>
+                </div>
+                <textarea id="draftBody" class="form-control jt-draft" rows="14" th:text="${draft.body()}"></textarea>
+                <p class="small text-muted mt-2" th:text="#{inbox.reply.check}">【 】の所は自分で書いてください。送る前に、名前・日時をもう一度確認しましょう。</p>
+
+                <th:block th:unless="${draft.points().isEmpty()}">
+                    <h3 class="h6 mt-3" th:text="#{inbox.reply.points}">この返信で使った敬語</h3>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2" th:each="p : ${draft.points()}">
+                            <strong th:text="${p.phrase()}">承知いたしました</strong>
+                            <div class="small text-muted" th:text="${p.meaning()}">意味</div>
+                        </li>
+                    </ul>
+                </th:block>
+                <p class="small mt-3 mb-0">
+                    <a th:href="@{/keigo}" th:text="#{inbox.toKeigo}">自分で書いた文を直したいとき → 敬語チェック</a>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <details class="card">
+        <summary class="card-header" th:text="#{inbox.original}">元のメール</summary>
+        <div class="card-body"><pre class="jt-original" th:text="${text}">本文</pre></div>
+    </details>
+</main>
+</body>
+</html>

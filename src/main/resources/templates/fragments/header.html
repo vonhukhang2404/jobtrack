@@ -78,6 +78,10 @@
         <ul class="container jt-tabs">
             <li><a th:href="@{/}" th:classappend="${currentPath == '/'} ? 'active'" th:attr="aria-current=${currentPath == '/'} ? 'page'">
                 <svg th:replace="~{fragments/icons :: icon('home')}"></svg><span th:text="#{nav.dashboard}">ダッシュボード</span></a></li>
+            <li><a th:href="@{/inbox}" th:with="on=${currentPath != null and currentPath.startsWith('/inbox')}" th:classappend="${on} ? 'active'" th:attr="aria-current=${on} ? 'page'">
+                <svg th:replace="~{fragments/icons :: icon('mail')}"></svg><span th:text="#{nav.inbox}">メールを読む</span></a></li>
+            <li><a th:href="@{/keigo}" th:with="on=${currentPath != null and currentPath.startsWith('/keigo')}" th:classappend="${on} ? 'active'" th:attr="aria-current=${on} ? 'page'">
+                <svg th:replace="~{fragments/icons :: icon('pen')}"></svg><span th:text="#{nav.keigo}">敬語チェック</span></a></li>
             <li><a th:href="@{/companies}" th:with="on=${currentPath != null and currentPath.startsWith('/companies')}" th:classappend="${on} ? 'active'" th:attr="aria-current=${on} ? 'page'">
                 <svg th:replace="~{fragments/icons :: icon('company')}"></svg><span th:text="#{nav.companies}">企業一覧</span></a></li>
             <li><a th:href="@{/applications}" th:with="on=${currentPath != null and currentPath.startsWith('/applications')}" th:classappend="${on} ? 'active'" th:attr="aria-current=${on} ? 'page'">
@@ -86,8 +90,6 @@
                 <svg th:replace="~{fragments/icons :: icon('interview')}"></svg><span th:text="#{nav.interviews}">面接</span></a></li>
             <li><a th:href="@{/tasks}" th:with="on=${currentPath != null and currentPath.startsWith('/tasks')}" th:classappend="${on} ? 'active'" th:attr="aria-current=${on} ? 'page'">
                 <svg th:replace="~{fragments/icons :: icon('task')}"></svg><span th:text="#{nav.tasks}">タスク</span></a></li>
-            <li><a th:href="@{/shifts}" th:with="on=${currentPath != null and currentPath.startsWith('/shifts')}" th:classappend="${on} ? 'active'" th:attr="aria-current=${on} ? 'page'">
-                <svg th:replace="~{fragments/icons :: icon('shift')}"></svg><span th:text="#{nav.shifts}">シフト</span></a></li>
             <li><a th:href="@{/imports}" th:with="on=${currentPath != null and currentPath.startsWith('/imports')}" th:classappend="${on} ? 'active'" th:attr="aria-current=${on} ? 'page'">
                 <svg th:replace="~{fragments/icons :: icon('import')}"></svg><span th:text="#{nav.imports}">取り込み</span></a></li>
         </ul>

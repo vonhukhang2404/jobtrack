@@ -14,8 +14,9 @@
     { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
+    { "name": "メールを読む", "url": "/inbox", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "タスク", "url": "/tasks", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "資料の取り込み", "url": "/imports", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "シフト", "url": "/shifts", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "敬語チェック", "url": "/keigo", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

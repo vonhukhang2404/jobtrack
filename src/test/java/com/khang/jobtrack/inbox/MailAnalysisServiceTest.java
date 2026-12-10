@@ -1,0 +1,183 @@
+package com.khang.jobtrack.inbox;
+
+import com.khang.jobtrack.ai.AiClient;
+import com.khang.jobtrack.ai.AiException;
+import com.khang.jobtrack.entity.ApplicationStatus;
+import com.khang.jobtrack.entity.User;
+import com.khang.jobtrack.service.AiUsageService;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Spy;
+import com.khang.jobtrack.ai.AiMemo;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.i18n.LocaleContextHolder;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.Locale;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+/** メールの読み取り（本物の AI は使わない） */
+@ExtendWith(MockitoExtension.class)
+class MailAnalysisServiceTest {
+
+    static final LocalDate TODAY = LocalDate.of(2026, 12, 10);
+
+    @Mock
+    AiClient aiClient;
+
+    @Mock
+    AiUsageService aiUsageService;
+
+    @Spy
+    AiMemo aiMemo = new AiMemo();
+
+    @InjectMocks
+    MailAnalysisService service;
+
+    @AfterEach
+    void resetLocale() {
+        LocaleContextHolder.resetLocaleContext();
+    }
+
+    @Test
+    @DisplayName("AI の答えを読む：種類・予定・状況・むずかしい言葉")
+    void parseNormal() {
+        MailAnalysis a = service.parse("""
+                {"kind":"interview","company":" ブルーウェーブ ","position":"SE","summaryEasy":"面接です","summaryNative":"",
+                 "todo":["履歴書を持つ",""," "],
+                 "events":[{"type":"INTERVIEW","title":"一次面接","date":"2026-12-22","time":"10:30","round":1,"format":"offline"}],
+                 "status":"FIRST_INTERVIEW","reply":true,"replyBy":"2026-12-15",
+                 "words":[{"word":"厳正","reading":"げんせい","meaning":"まじめに"}],"extra":1}
+                """, TODAY);
+        assertThat(a.kind()).isEqualTo(MailKind.INTERVIEW);
+        assertThat(a.company()).isEqualTo("ブルーウェーブ");
+        assertThat(a.todo()).containsExactly("履歴書を持つ");
+        assertThat(a.events()).hasSize(1);
+        MailAnalysis.Event e = a.events().get(0);
+        assertThat(e.type()).isEqualTo(MailAnalysis.EventType.INTERVIEW);
+        assertThat(e.date()).isEqualTo(LocalDate.of(2026, 12, 22));
+        assertThat(e.time()).isEqualTo(LocalTime.of(10, 30));
+        assertThat(e.format()).isEqualTo("OFFLINE");
+        assertThat(a.status()).isEqualTo(ApplicationStatus.FIRST_INTERVIEW);
+        assertThat(a.replyNeeded()).isTrue();
+        assertThat(a.replyBy()).isEqualTo(LocalDate.of(2026, 12, 15));
+        assertThat(a.words()).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("おかしな値は捨てる：知らない種類・読めない日付・範囲外の年・ありえない時刻・回数")
+    void parseJunk() {
+        MailAnalysis a = service.parse("""
+                {"kind":"SPAM","status":"HIRED","reply":"yes","replyBy":"明日",
+                 "events":[{"type":"PARTY","title":"","date":"2026-12-20","time":"25:00","round":99,"format":"PHONE"},
+                           {"type":"EVENT","title":"x","date":"12月20日"},
+                           {"type":"EVENT","title":"y","date":"2999-01-01"},
+                           null]}
+                """, TODAY);
+        assertThat(a.kind()).isEqualTo(MailKind.OTHER);
+        assertThat(a.status()).isNull();
+        assertThat(a.replyBy()).isNull();
+        assertThat(a.summaryEasy()).isEmpty();
+        assertThat(a.events()).hasSize(1);
+        MailAnalysis.Event e = a.events().get(0);
+        assertThat(e.type()).isEqualTo(MailAnalysis.EventType.DEADLINE);   // 知らない種類は締切
+        assertThat(e.title()).isEqualTo("締切");
+        assertThat(e.time()).isNull();
+        assertThat(e.round()).isEqualTo(1);
+        assertThat(e.format()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("長すぎる文字列は切る・件数の上限")
+    void parseLimits() {
+        String longName = "あ".repeat(300);
+        StringBuilder events = new StringBuilder();
+        for (int i = 0; i < 9; i++) {
+            events.append(i == 0 ? "" : ",").append("{\"type\":\"EVENT\",\"title\":\"e").append(i).append("\",\"date\":\"2026-12-2").append(i).append("\"}");
+        }
+        MailAnalysis a = service.parse("{\"company\":\"" + longName + "\",\"todo\":[\"a\",\"b\",\"c\",\"d\",\"e\",\"f\"],\"events\":[" + events + "]}", TODAY);
+        assertThat(a.company()).hasSize(100);
+        assertThat(a.todo()).hasSize(MailAnalysisService.MAX_TODO);
+        assertThat(a.events()).hasSize(MailAnalysisService.MAX_EVENTS);
+    }
+
+    @Test
+    @DisplayName("AI の形のゆれ：配列の代わりに1つ、数字が文字列")
+    void parseLoose() {
+        MailAnalysis a = service.parse("""
+                {"kind":"INTERVIEW","todo":"返信する","reply":"true",
+                 "events":{"type":"INTERVIEW","title":"二次面接","date":"2026-12-22","round":"2"}}
+                """, TODAY);
+        assertThat(a.todo()).containsExactly("返信する");
+        assertThat(a.replyNeeded()).isTrue();
+        assertThat(a.events()).hasSize(1);
+        assertThat(a.events().get(0).round()).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("壊れた答えは覚えない（次はもう一度 AI を呼ぶ）")
+    void brokenNotRemembered() {
+        User user = new User();
+        when(aiClient.generateJson(anyString())).thenReturn("こわれた答え", "{\"kind\":\"OTHER\"}");
+        assertThatThrownBy(() -> service.analyze(user, "メール", TODAY)).isInstanceOf(AiException.class);
+        assertThat(service.analyze(user, "メール", TODAY).kind()).isEqualTo(MailKind.OTHER);
+        verify(aiClient, times(2)).generateJson(anyString());
+    }
+
+    @Test
+    @DisplayName("JSON でなければエラー")
+    void parseBroken() {
+        assertThatThrownBy(() -> service.parse("ごめんなさい", TODAY)).isInstanceOf(AiException.class);
+        assertThatThrownBy(() -> service.parse("null", TODAY)).isInstanceOf(AiException.class);
+    }
+
+    @Test
+    @DisplayName("空・長すぎるメールは AI を呼ばない（回数も使わない）")
+    void rejectBeforeAi() {
+        User user = new User();
+        assertThatThrownBy(() -> service.analyze(user, "  ", TODAY)).isInstanceOf(AiException.class);
+        assertThatThrownBy(() -> service.analyze(user, "a".repeat(20001), TODAY)).isInstanceOf(AiException.class);
+        verify(aiUsageService, never()).consume(user);
+        verify(aiClient, never()).generateJson(anyString());
+    }
+
+    @Test
+    @DisplayName("母語の要約は画面の言語に合わせる（日本語の画面では作らない）")
+    void nativeLanguageFollowsUi() {
+        LocaleContextHolder.setLocale(Locale.forLanguageTag("vi"));
+        assertThat(MailAnalysisService.nativeLanguage()).isEqualTo("ベトナム語");
+        assertThat(service.buildPrompt("本文", TODAY, MailAnalysisService.nativeLanguage())).contains("summaryNative: ベトナム語");
+        LocaleContextHolder.setLocale(Locale.JAPANESE);
+        assertThat(MailAnalysisService.nativeLanguage()).isNull();
+        assertThat(service.buildPrompt("本文", TODAY, null)).contains("summaryNative は空文字");
+    }
+
+    @Test
+    @DisplayName("読めたら回数を1回使う")
+    void analyzeConsumes() {
+        User user = new User();
+        when(aiClient.generateJson(anyString())).thenReturn("{\"kind\":\"OFFER\",\"summaryEasy\":\"内定です\"}");
+        MailAnalysis a = service.analyze(user, "内定のお知らせ", TODAY);
+        assertThat(a.kind()).isEqualTo(MailKind.OFFER);
+        verify(aiUsageService).consume(user);
+        // 同じメールをもう一度：AI も回数も使わない（展示会で例のメールを何度も試すため）
+        assertThat(service.analyze(user, "内定のお知らせ", TODAY).kind()).isEqualTo(MailKind.OFFER);
+        verify(aiUsageService, times(1)).consume(user);
+        verify(aiClient, times(1)).generateJson(anyString());
+        // 違うメールなら呼ぶ
+        service.analyze(user, "別のメール", TODAY);
+        verify(aiClient, times(2)).generateJson(anyString());
+    }
+}

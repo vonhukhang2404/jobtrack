@@ -1,0 +1,263 @@
+package com.khang.jobtrack.inbox;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.khang.jobtrack.ai.AiClient;
+import com.khang.jobtrack.ai.AiException;
+import com.khang.jobtrack.ai.AiMemo;
+import com.khang.jobtrack.entity.ApplicationStatus;
+import com.khang.jobtrack.entity.User;
+import com.khang.jobtrack.service.AiUsageService;
+import com.khang.jobtrack.validation.InputLimits;
+import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.stereotype.Service;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.json.JsonMapper;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * 企業から届いたメール・案内を AI で読む（「メールを貼るだけ」の中心）。
+ *  1. 種類（説明会・面接・結果…）を判定
+ *  2. やさしい日本語＋母語で要約し、することとむずかしい言葉を出す
+ *  3. 日時のある予定・締切を取り出す（登録は MailSaveService、人が確認してから）
+ */
+@Service
+public class MailAnalysisService {
+
+    public static final int MAX_TODO = 4;
+    public static final int MAX_EVENTS = 5;
+    public static final int MAX_WORDS = 5;
+
+    private final AiClient aiClient;
+    private final AiUsageService aiUsageService;
+    private final AiMemo aiMemo;
+    // AI が配列の代わりに1つだけ返しても読めるように
+    private final JsonMapper jsonMapper = JsonMapper.builder()
+            .enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY).build();
+
+    public MailAnalysisService(AiClient aiClient, AiUsageService aiUsageService, AiMemo aiMemo) {
+        this.aiClient = aiClient;
+        this.aiUsageService = aiUsageService;
+        this.aiMemo = aiMemo;
+    }
+
+    public MailAnalysis analyze(User user, String text, LocalDate today) {
+        if (text == null || text.isBlank()) {
+            throw new AiException("inbox.error.empty");
+        }
+        if (text.length() > InputLimits.JD_TEXT) {
+            throw new AiException("inbox.error.tooLong", InputLimits.JD_TEXT);
+        }
+        String prompt = buildPrompt(text.trim(), today, nativeLanguage());
+        return aiMemo.get(prompt, () -> {
+            aiUsageService.consume(user);   // 1 日の上限（超えたら AiException）。覚えていた結果なら使わない
+            return aiClient.generateJson(prompt);
+        }, json -> parse(json, today));
+    }
+
+    /**
+     * 母語の要約をどの言語で作るか。今の画面の言語に合わせる（展示会で言語を切り替えて見せられるように）。
+     * 日本語の画面なら作らない（null）
+     */
+    static String nativeLanguage() {
+        return switch (LocaleContextHolder.getLocale().getLanguage()) {
+            case "vi" -> "ベトナム語";
+            case "en" -> "英語";
+            default -> null;
+        };
+    }
+
+    /**
+     * プロンプトの考え方：
+     * - 読む人は「日本で就活中の留学生」。要約はやさしい日本語（短い文・むずかしい言葉に説明）
+     * - 種類・状況・予定の種類は決まった英単語で答えさせ、プログラムで扱えるようにする
+     * - 年が書いていない日付は「今日以降で一番近い日」にする（12月に「1月10日」と来たら来年）
+     * - 候補日がいくつもあって選ぶメールは、予定として登録しない（まだ決まっていないため）
+     * - 書いていないことを作らせない
+     */
+    public String buildPrompt(String text, LocalDate today, String nativeLang) {
+        String nativeRule = nativeLang == null
+                ? "- summaryNative は空文字にしてください。\n"
+                : "- summaryNative: " + nativeLang + "で2〜3文の要約。日本の就職活動の用語は、日本語を（）で書き添えてください。\n";
+        String meaningLang = nativeLang == null ? "やさしい日本語" : nativeLang;
+        return """
+                あなたは、日本で就職活動をしている外国人留学生を助けるアシスタントです。
+                次の文章は、企業や学校から届いたメールや案内です。内容を読み取って、JSON で返してください。
+
+                ルール：
+                - kind は次の1つ：INFO_SESSION（説明会・セミナーの案内）、INTERVIEW（面接の案内・日程）、PASSED（選考の通過・次の選考の案内）、REJECTED（不合格・お見送り）、OFFER（内定）、SUBMISSION（ES・書類・課題の提出のお願い）、OTHER
+                - company は企業名、position は職種。書いていなければ空文字。
+                - summaryEasy: やさしい日本語で2〜3文の要約。短い文にして、むずかしい言葉には（）でかんたんな説明をつけてください。
+                %s- todo: 受け取った人がすること（返信・準備・持ち物・提出など）を、やさしい日本語で短く、最大4つ。
+                - events: 文章に書いてある日時の予定と締切。
+                  type は INTERVIEW（面接）、EVENT（説明会・イベント）、DEADLINE（提出や返信の締切）のどれか。
+                  title は短い名前（例：一次面接、会社説明会、エントリーシートの提出、参加の返信）。
+                  date は yyyy-MM-dd。年が書いていなければ、今日（%s）以降で一番近い日にしてください。
+                  time は HH:mm（書いていなければ空文字）。round は何次面接か（分からなければ 1）。
+                  format は ONLINE（オンライン・電話）か OFFLINE（対面）（分からなければ空文字）。
+                  候補日がいくつかあって、その中から選ぶ場合は、events に入れず、todo に「候補日から選んで返信する」と書いてください。
+                - status: この連絡で分かる選考の状況。ENTRY、DOCUMENT、FIRST_INTERVIEW、SECOND_INTERVIEW、FINAL_INTERVIEW、OFFER、REJECTED のどれか。分からなければ空文字。
+                - reply: 企業に返信が必要なら true。replyBy は返信の締切（yyyy-MM-dd、なければ空文字）。
+                - words: 留学生にはむずかしい言葉を最大5つ。word（言葉）、reading（ひらがな）、meaning（%sでの意味）。
+                - 文章に書いていないことを作らないでください。
+
+                回答は次の形の JSON だけを返してください。
+                {"kind":"","company":"","position":"","summaryEasy":"","summaryNative":"","todo":[""],
+                 "events":[{"type":"","title":"","date":"","time":"","round":1,"format":""}],
+                 "status":"","reply":false,"replyBy":"","words":[{"word":"","reading":"","meaning":""}]}
+
+                文章：
+                ""\"
+                %s
+                ""\"
+                """.formatted(nativeRule, today, meaningLang, text);
+    }
+
+    /**
+     * AI の回答を読む。読めない JSON は AiException。
+     * おかしな値は捨てる：日付が読めない・2000〜2100 年の外の予定、知らない種類、長すぎる文字列は切る。
+     */
+    public MailAnalysis parse(String json, LocalDate today) {
+        ResultJson r;
+        try {
+            r = jsonMapper.readValue(json, ResultJson.class);
+        } catch (JacksonException e) {
+            throw new AiException("ai.error.parse", e);
+        }
+        if (r == null) {
+            throw new AiException("ai.error.parse");
+        }
+        List<String> todo = new ArrayList<>();
+        if (r.todo() != null) {
+            r.todo().stream().filter(t -> t != null && !t.isBlank()).map(t -> cut(t.trim(), 200))
+                    .limit(MAX_TODO).forEach(todo::add);
+        }
+        List<MailAnalysis.Event> events = new ArrayList<>();
+        if (r.events() != null) {
+            for (EventJson e : r.events()) {
+                MailAnalysis.Event event = toEvent(e);
+                if (event != null && events.size() < MAX_EVENTS) {
+                    events.add(event);
+                }
+            }
+        }
+        List<MailAnalysis.Word> words = new ArrayList<>();
+        if (r.words() != null) {
+            for (WordJson w : r.words()) {
+                if (w != null && w.word() != null && !w.word().isBlank() && words.size() < MAX_WORDS) {
+                    words.add(new MailAnalysis.Word(cut(w.word().trim(), 50), cut(trim(w.reading()), 50),
+                            cut(trim(w.meaning()), 200)));
+                }
+            }
+        }
+        return new MailAnalysis(MailKind.parse(r.kind()), cut(trim(r.company()), 100), cut(trim(r.position()), 100),
+                cut(trim(r.summaryEasy()), 1000), cut(trim(r.summaryNative()), 1000), todo, events,
+                parseStatus(r.status()), isTrue(r.reply()), parseDate(r.replyBy()), words);
+    }
+
+    private static MailAnalysis.Event toEvent(EventJson e) {
+        if (e == null) {
+            return null;
+        }
+        LocalDate date = parseDate(e.date());
+        if (date == null) {
+            return null;   // 日付のない予定は登録できない
+        }
+        MailAnalysis.EventType type;
+        try {
+            type = MailAnalysis.EventType.valueOf(trim(e.type()).toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException ex) {
+            type = MailAnalysis.EventType.DEADLINE;
+        }
+        String title = cut(trim(e.title()), 100);
+        if (title.isEmpty()) {
+            title = switch (type) {
+                case INTERVIEW -> "面接";
+                case EVENT -> "説明会";
+                case DEADLINE -> "締切";
+            };
+        }
+        int round = toInt(e.round());
+        if (round < 1 || round > InputLimits.ROUND_MAX) {
+            round = 1;
+        }
+        String format = trim(e.format()).toUpperCase(Locale.ROOT);
+        if (!List.of("ONLINE", "OFFLINE").contains(format)) {
+            format = "";
+        }
+        return new MailAnalysis.Event(type, title, date, parseTime(e.time()), round, format);
+    }
+
+    static LocalDate parseDate(String s) {
+        try {
+            LocalDate d = s == null || s.isBlank() ? null : LocalDate.parse(s.trim());
+            return d != null && InputLimits.inRange(d) ? d : null;
+        } catch (DateTimeParseException e) {
+            return null;
+        }
+    }
+
+    static LocalTime parseTime(String s) {
+        if (s == null || !s.trim().matches("\\d{1,2}:\\d{2}")) {
+            return null;
+        }
+        String[] hm = s.trim().split(":");
+        int h = Integer.parseInt(hm[0]);
+        int m = Integer.parseInt(hm[1]);
+        return h < 24 && m < 60 ? LocalTime.of(h, m) : null;
+    }
+
+    static ApplicationStatus parseStatus(String s) {
+        try {
+            return s == null || s.isBlank() ? null : ApplicationStatus.valueOf(s.trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    /** AI は true / "true" / "はい" などばらばらに答えるので、true と "true" だけを「はい」にする */
+    static boolean isTrue(Object o) {
+        return Boolean.TRUE.equals(o) || "true".equalsIgnoreCase(String.valueOf(o).trim());
+    }
+
+    /** 数字（または数字の文字列）。読めなければ 0 */
+    static int toInt(Object o) {
+        if (o instanceof Number n) {
+            return n.doubleValue() == n.intValue() ? n.intValue() : 0;
+        }
+        try {
+            return o == null ? 0 : Integer.parseInt(String.valueOf(o).trim());
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    private static String trim(String s) {
+        return s == null ? "" : s.trim();
+    }
+
+    private static String cut(String s, int max) {
+        return s.length() > max ? s.substring(0, max) : s;
+    }
+
+    // ---- AI が返す JSON の形 ----
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record ResultJson(String kind, String company, String position, String summaryEasy, String summaryNative,
+                      List<String> todo, List<EventJson> events, String status, Object reply, String replyBy,
+                      List<WordJson> words) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record EventJson(String type, String title, String date, String time, Object round, String format) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record WordJson(String word, String reading, String meaning) {
+    }
+}

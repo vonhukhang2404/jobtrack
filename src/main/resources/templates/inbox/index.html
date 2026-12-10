@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ja" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{inbox.title} + ' | JobTrack'">メールを読む | JobTrack</title>
+    <th:block th:replace="~{fragments/header :: assets}"></th:block>
+</head>
+<body>
+<header th:replace="~{fragments/header :: navbar}"></header>
+<main class="container pb-5" style="max-width: 900px;">
+    <div class="jt-page-head">
+        <div>
+            <h1 th:text="#{inbox.title}">メールを読む</h1>
+            <p class="text-muted mb-0 mt-2" th:text="#{inbox.lead}">説明</p>
+        </div>
+    </div>
+
+    <div class="alert alert-danger" role="alert" th:if="${inboxError != null}" th:text="${inboxError}">エラー</div>
+
+    <form th:replace="~{fragments/inbox :: paste}"></form>
+
+    <ol class="row g-3 list-unstyled mt-4 small">
+        <li class="col-md-4"><strong>1.</strong> <span th:text="#{inbox.step1}">メールを貼る</span></li>
+        <li class="col-md-4"><strong>2.</strong> <span th:text="#{inbox.step2}">AIが、やさしい日本語と母語で説明</span></li>
+        <li class="col-md-4"><strong>3.</strong> <span th:text="#{inbox.step3}">予定を登録・返信メールを作る</span></li>
+    </ol>
+</main>
+</body>
+</html>

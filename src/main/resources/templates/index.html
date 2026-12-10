@@ -17,11 +17,33 @@
         <a th:href="@{/companies/new}" class="btn btn-primary px-4 py-2" th:text="#{company.add}">＋ 企業を追加</a>
     </div>
 
-    <!-- シフトと面接の重複 -->
-    <div class="alert alert-danger jt-alert-soft d-flex flex-wrap justify-content-between align-items-center gap-2" role="alert"
-         th:if="${conflictCount != null and conflictCount > 0}">
-        <span><span class="jt-tag" th:text="#{dash.notice}">注意</span><span th:text="#{dash.conflict(${conflictCount})}">シフトと面接の時間が重なっている予定が 1 件あります。</span></span>
-        <a th:href="@{/shifts}" class="alert-link fw-bold" th:text="#{dash.conflictLink}">シフトを確認する</a>
+    <!-- メールを貼る ＋ 次にやること（このアプリの入り口） -->
+    <div class="row g-4 mb-4">
+        <section class="col-lg-7" aria-labelledby="h-paste">
+            <h2 id="h-paste" class="jt-section-title"><span th:text="#{dash.paste}">届いたメールを読む</span>
+                <a th:href="@{/keigo}" th:text="#{dash.toKeigo}">敬語チェック →</a></h2>
+            <form th:replace="~{fragments/inbox :: paste}"></form>
+        </section>
+        <section class="col-lg-5" aria-labelledby="h-next">
+            <h2 id="h-next" class="jt-section-title"><span th:text="#{dash.next}">次にやること</span></h2>
+            <div class="jt-box">
+                <p class="jt-empty" th:if="${nextActions.isEmpty()}" th:text="#{dash.next.none}">今すぐやることはありません。</p>
+                <ul class="jt-next" th:unless="${nextActions.isEmpty()}">
+                    <li th:each="a : ${nextActions}">
+                        <a class="jt-next-link" th:href="@{${a.href()}}">
+                            <span class="jt-chip" th:classappend="${a.kind().name() == 'OVERDUE'} ? '' : ' today'"
+                                  th:text="#{'dash.next.' + ${a.kind()}}">期限切れ</span>
+                            <span class="flex-grow-1" style="min-width: 0">
+                                <span class="d-block fw-medium jt-ellipsis"
+                                      th:text="${a.kind().name() == 'INTERVIEW' or a.kind().name() == 'RESULT'} ? #{${'dash.next.' + a.kind() + '.title'}(${a.title()})} : ${a.title()}">ES提出</span>
+                                <span class="d-block small text-muted jt-ellipsis" th:text="${a.company()}">企業名</span>
+                            </span>
+                            <span class="jt-due" th:text="${#temporals.format(a.date(), #messages.msg('fmt.md'))}">12/14</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </section>
     </div>
 
     <!-- はじめの一歩：おすすめの順番と、終わった手順のチェック（全部終わったら表示しない） -->
@@ -53,35 +75,6 @@
                 </a>
             </li>
         </ol>
-    </section>
-
-    <!-- よく使う機能（アイコンのタイル） -->
-    <section class="jt-quick" aria-labelledby="h-quick">
-        <h2 id="h-quick" class="visually-hidden" th:text="#{dash.quick.title}">よく使う機能</h2>
-        <a class="jt-quick-item" th:href="@{/companies/new}">
-            <span class="jt-quick-ico"><svg th:replace="~{fragments/icons :: icon('company')}"></svg></span>
-            <span><strong th:text="#{dash.quick.company}">企業を登録</strong><small th:text="#{dash.quick.companyText}">説明</small></span>
-        </a>
-        <a class="jt-quick-item" th:href="@{/applications/new}">
-            <span class="jt-quick-ico"><svg th:replace="~{fragments/icons :: icon('application')}"></svg></span>
-            <span><strong th:text="#{dash.quick.application}">応募を登録</strong><small th:text="#{dash.quick.applicationText}">説明</small></span>
-        </a>
-        <a class="jt-quick-item" th:href="@{/interviews/new}">
-            <span class="jt-quick-ico"><svg th:replace="~{fragments/icons :: icon('interview')}"></svg></span>
-            <span><strong th:text="#{dash.quick.interview}">面接を登録</strong><small th:text="#{dash.quick.interviewText}">説明</small></span>
-        </a>
-        <a class="jt-quick-item" th:href="@{/shifts/new}">
-            <span class="jt-quick-ico"><svg th:replace="~{fragments/icons :: icon('shift')}"></svg></span>
-            <span><strong th:text="#{dash.quick.shift}">シフトを登録</strong><small th:text="#{dash.quick.shiftText}">説明</small></span>
-        </a>
-        <a class="jt-quick-item jt-quick-ai" th:href="@{/imports}">
-            <span class="jt-quick-ico"><svg th:replace="~{fragments/icons :: icon('ai')}"></svg></span>
-            <span><strong th:text="#{dash.quick.import}">資料をAIで取り込む</strong><small th:text="#{dash.quick.importText}">説明</small></span>
-        </a>
-        <a class="jt-quick-item" th:href="@{/calendar.ics}">
-            <span class="jt-quick-ico"><svg th:replace="~{fragments/icons :: icon('calendar')}"></svg></span>
-            <span><strong th:text="#{dash.quick.calendar}">カレンダーに追加</strong><small th:text="#{dash.quick.calendarText}">説明</small></span>
-        </a>
     </section>
 
     <!-- 1. 件数のサマリー -->

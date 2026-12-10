@@ -5,7 +5,7 @@ import com.khang.jobtrack.ai.AiException;
 import com.khang.jobtrack.dto.CompanyImportForm;
 import com.khang.jobtrack.entity.User;
 import com.khang.jobtrack.importer.DocumentReadException;
-import com.khang.jobtrack.importer.DocxTextExtractor;
+import com.khang.jobtrack.importer.SourceTextReader;
 import com.khang.jobtrack.service.CompanyImportService;
 import com.khang.jobtrack.service.UserService;
 import org.springframework.beans.propertyeditors.StringTrimmerEditor;
@@ -21,11 +21,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * 資料の取り込み（説明会の案内・求人情報 → 企業・応募・説明会タスク）
@@ -39,14 +36,14 @@ public class ImportController {
 
     private final UserService userService;
     private final CompanyImportService companyImportService;
-    private final DocxTextExtractor docxTextExtractor;
+    private final SourceTextReader sourceTextReader;
     private final MessageSource messageSource;
 
     public ImportController(UserService userService, CompanyImportService companyImportService,
-                            DocxTextExtractor docxTextExtractor, MessageSource messageSource) {
+                            SourceTextReader sourceTextReader, MessageSource messageSource) {
         this.userService = userService;
         this.companyImportService = companyImportService;
-        this.docxTextExtractor = docxTextExtractor;
+        this.sourceTextReader = sourceTextReader;
         this.messageSource = messageSource;
     }
 
@@ -148,25 +145,7 @@ public class ImportController {
         return "redirect:/applications";
     }
 
-    // ファイルがあればファイルを、なければ貼り付けた文章を使う
     private String readSource(MultipartFile file, String text) {
-        if (file != null && !file.isEmpty()) {
-            String name = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase(Locale.ROOT);
-            try {
-                if (name.endsWith(".docx")) {
-                    return docxTextExtractor.extract(file.getInputStream());
-                }
-                if (name.endsWith(".txt")) {
-                    return new String(file.getBytes(), StandardCharsets.UTF_8);
-                }
-            } catch (IOException e) {
-                throw new DocumentReadException("import.error.read", e);
-            }
-            throw new DocumentReadException("import.error.type");
-        }
-        if (text == null || text.isBlank()) {
-            throw new DocumentReadException("import.error.empty");
-        }
-        return text;
+        return sourceTextReader.read(file, text);
     }
 }
