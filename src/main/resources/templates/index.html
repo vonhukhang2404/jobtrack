@@ -56,7 +56,7 @@
             <div class="jt-onb-meter">
                 <span class="small fw-bold" th:text="#{onb.progress(${onboarding.doneCount}, ${onboarding.steps.size()})}">2 / 6 完了</span>
                 <div class="jt-bar jt-bar-block" role="progressbar" aria-valuemin="0" aria-valuemax="100"
-                     th:attr="aria-valuenow=${onboarding.percent()}"><span class="on" th:style="'width:' + ${onboarding.percent()} + '%'"></span></div>
+                     th:attr="aria-valuenow=${onboarding.percent()},aria-label=#{onb.title}"><span class="on" th:style="'width:' + ${onboarding.percent()} + '%'"></span></div>
             </div>
         </div>
         <ol class="jt-steps">

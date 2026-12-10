@@ -597,10 +597,12 @@ main .btn, main .badge, main .jt-tabs, main .form-select, main input { overflow-
 .jt-word ruby { font-weight: 700; font-size: 1.05rem; }
 .jt-word rt { font-size: .65rem; font-weight: 400; }
 .jt-draft { white-space: pre-wrap; font-family: inherit; font-size: .95rem; line-height: 1.8; min-height: 14rem; }
-.jt-diff-before { text-decoration: line-through; color: var(--bs-danger); }
-.jt-diff-after { color: var(--bs-success); font-weight: 500; }
+.jt-diff-before { text-decoration: line-through; color: var(--bs-danger-text-emphasis); }
+.jt-diff-after { color: var(--bs-success-text-emphasis); font-weight: 500; }
 .jt-original { white-space: pre-wrap; font-size: .875rem; max-height: 18rem; overflow: auto; margin: 0; }
 .jt-next { list-style: none; margin: 0; padding: 0; }
 .jt-next li + li { border-top: 1px solid var(--jt-divider); }
 .jt-next-link { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; color: inherit; text-decoration: none; }
 .jt-next-link:hover .fw-medium { text-decoration: underline; }
+/* ダークでは primary が明るい色なので、白い文字のバッジは読みにくい → 暗い文字にする */
+[data-bs-theme="dark"] .badge.bg-primary { color: #0B1018 !important; }

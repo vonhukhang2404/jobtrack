@@ -11,7 +11,11 @@
 <main class="container text-center py-5" style="max-width: 600px;">
     <p class="jt-head display-4 jt-ai-text" th:text="${status}">500</p>
     <!-- 400番台（入力・URL がおかしい）とサーバーのエラーで文言を分ける -->
-    <th:block th:if="${status != null and status >= 400 and status < 500}">
+    <th:block th:if="${status == 429}">
+        <h1 class="h4" th:text="#{error.tooMany}">短い時間に何度も送信されました。</h1>
+        <p class="text-muted" th:text="#{error.tooManyRetry}">10分ほど待ってから、もう一度お試しください。</p>
+    </th:block>
+    <th:block th:if="${status != null and status >= 400 and status < 500 and status != 429}">
         <h1 class="h4" th:text="#{error.bad}">入力内容またはURLが正しくありません。</h1>
         <p class="text-muted" th:text="#{error.badRetry}">前の画面に戻って、もう一度お試しください。</p>
     </th:block>

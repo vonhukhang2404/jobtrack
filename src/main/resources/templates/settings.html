@@ -60,7 +60,7 @@
         <h2 id="h-ai" class="jt-section-title" th:text="#{settings.ai}">AIの利用</h2>
         <div class="jt-box p-4">
             <p class="mb-2" th:text="#{settings.aiUsage(${aiUsed}, ${aiLimit})}">今日のAIの利用：0 / 30 回</p>
-            <div class="jt-bar jt-bar-block" role="progressbar" th:attr="aria-valuenow=${aiUsed},aria-valuemax=${aiLimit}" aria-valuemin="0">
+            <div class="jt-bar jt-bar-block" role="progressbar" th:attr="aria-valuenow=${aiUsed},aria-valuemax=${aiLimit},aria-label=#{settings.ai}" aria-valuemin="0">
                 <span class="on" th:style="'width:' + ${aiLimit == 0 ? 0 : aiUsed * 100 / aiLimit} + '%'"></span>
             </div>
         </div>

@@ -2,6 +2,7 @@ package com.khang.jobtrack.service;
 
 import com.khang.jobtrack.ai.AiException;
 import com.khang.jobtrack.entity.User;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -20,12 +21,21 @@ public class AiUsageService {
     private final JdbcTemplate jdbcTemplate;
     private final Clock clock;
     private final int dailyLimit;
+    /** 全員の合計の上限（アカウントをたくさん作って、無料の枠を使い切られないように） */
+    private final int globalDailyLimit;
 
+    @Autowired
     public AiUsageService(JdbcTemplate jdbcTemplate, Clock clock,
-                          @Value("${ai.daily-limit:30}") int dailyLimit) {
+                          @Value("${ai.daily-limit:30}") int dailyLimit,
+                          @Value("${ai.global-daily-limit:600}") int globalDailyLimit) {
         this.jdbcTemplate = jdbcTemplate;
         this.clock = clock;
         this.dailyLimit = dailyLimit;
+        this.globalDailyLimit = globalDailyLimit;
+    }
+
+    public AiUsageService(JdbcTemplate jdbcTemplate, Clock clock, int dailyLimit) {
+        this(jdbcTemplate, clock, dailyLimit, Integer.MAX_VALUE);
     }
 
     /**
@@ -33,6 +43,13 @@ public class AiUsageService {
      * 「数える」と「上限の確認」を 1 つの SQL で行う（同時に押されても上限を超えない）。
      */
     public void consume(User user) {
+        if (globalDailyLimit != Integer.MAX_VALUE) {
+            Integer total = jdbcTemplate.queryForObject(
+                    "SELECT COALESCE(SUM(count), 0) FROM ai_usage WHERE usage_date = ?", Integer.class, LocalDate.now(clock));
+            if (total != null && total >= globalDailyLimit) {
+                throw new AiException("ai.error.globalLimit");
+            }
+        }
         List<Integer> counted = jdbcTemplate.queryForList("""
                 INSERT INTO ai_usage (user_id, usage_date, count) VALUES (?, ?, 1)
                 ON CONFLICT (user_id, usage_date)

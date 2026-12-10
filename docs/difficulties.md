@@ -731,6 +731,25 @@ Dùng để ôn lại và trả lời câu hỏi phỏng vấn「開発で苦労
 
 ---
 
+### 72. CSS/JS bị tải lại mỗi lần chuyển trang
+- **Ngày:** 2026-12-10
+- **Hiện tượng:** Đo header: `/css/jobtrack.css` trả `Cache-Control: no-cache, no-store` → mỗi trang trình duyệt tải lại ~52KB CSS/JS. HTML cũng chưa nén.
+- **Nguyên nhân:** Spring Security mặc định gắn "no-store" cho **mọi** response (kể cả file tĩnh) để trang có dữ liệu cá nhân không bị lưu.
+- **Cách giải quyết:** `WebConfig`: CSS/JS có **hash nội dung trong URL** (`/css/jobtrack-048d….css`, Thymeleaf tự đổi link) + cache 1 năm `immutable` → sửa CSS là URL đổi, không bao giờ dùng bản cũ. Icon cache 7 ngày. HTML và `sw.js` vẫn không cache. Bật gzip (`server.compression`): trang login 3KB thay vì ~25KB. Test `SecurityLimitsWebTest.cacheHeaders` kiểm tra header.
+- **Đã đo thêm:** số câu SQL mỗi trang 0–8, không có N+1 → không cần sửa query.
+- **Câu trả lời phỏng vấn:** 「ヘッダーを確認したら、Spring Security の初期設定で CSS まで毎回ダウンロードされていました。ファイルの中身のハッシュを URL に付けて長くキャッシュし、HTML は今まで通り保存しないようにしました。」
+
+---
+
+### 73. Chống lạm dụng: gửi mail hàng loạt, dò mật khẩu nhiều tài khoản, đốt hạn mức AI
+- **Ngày:** 2026-12-10
+- **Rủi ro:** (1) gửi `/password/forgot` / `/register` liên tục → hết hạn mức gửi mail miễn phí; (2) thử 4 mật khẩu trên rất nhiều tài khoản (khoá theo tài khoản không chặn được); (3) tạo nhiều tài khoản để dùng hết hạn mức Groq miễn phí.
+- **Cách giải quyết:** `RateLimitFilter` đếm theo IP (chỉ POST): đăng nhập 40 lần/5 phút (để rộng vì 展示会 nhiều người cùng Wi-Fi), đăng ký/quên mật khẩu/gửi lại 10 lần/15 phút → 429 + trang lỗi 3 ngôn ngữ. Bộ nhớ có giới hạn 20.000 IP. Thêm giới hạn AI **toàn hệ thống** 600 lượt/ngày (`AI_GLOBAL_DAILY_LIMIT`). Bootstrap từ CDN có `integrity` (SRI): file trên CDN bị sửa thì trình duyệt không chạy.
+- **Bug khi viết test:** filter dùng `getServletPath()` → trong MockMvc luôn rỗng nên test không bắt được. Đổi sang `getRequestURI()` bỏ context path.
+- **Câu trả lời phỏng vấn:** 「アカウントごとのロックだけでは、たくさんのアカウントを試す攻撃やメールの大量送信を防げないので、IP ごとの回数制限と、AI の全体の上限を追加しました。展示会で同じ Wi-Fi から多くの人がログインすることも考えて、数を決めました。」
+
+---
+
 <!-- Thêm mục mới theo mẫu:
 ### N. Tiêu đề
 - **Ngày:**
