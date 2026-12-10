@@ -750,6 +750,16 @@ Dùng để ôn lại và trả lời câu hỏi phỏng vấn「開発で苦労
 
 ---
 
+### 74. Thông báo "Đã lưu" bị thẻ bên dưới che mất một nửa
+- **Ngày:** 2026-12-10
+- **Hiện tượng:** Khi tự chụp màn hình kịch bản 展示会, toast (`position: fixed; z-index: 1080`) ở góc phải bị thẻ「予定に登録する」đè lên.
+- **Nguyên nhân:** Toast nằm trong `<header>`, mà header có `view-transition-name` (hiệu ứng chuyển trang) → header thành một **stacking context** riêng. z-index 1080 chỉ có nghĩa bên trong header; header đứng cùng tầng với nội dung nên phần `main` vẽ sau đè lên.
+- **Cách giải quyết:** `.jt-header { position: relative; z-index: 1030; }`. Thêm kiểm tra E2E: `document.elementFromPoint` ở giữa toast phải trả về chính toast (chờ hiệu ứng chuyển trang xong rồi mới đo — lần đầu đo ngay nên test báo sai).
+- **Cùng lúc sửa:** trên điện thoại, ô tick của từng dòng không có chữ → thêm nhãn「登録する」; "何次・形式" chỉ hiện khi loại là 面接.
+- **Câu trả lời phỏng vấn:** 「自分で画面を撮って確認したら、通知がカードに隠れていました。原因は、ページ切り替えのアニメーション用の設定で重なり順のグループが分かれていたことでした。z-index の数字だけでは直らない理由を調べて直し、同じミスを自動テストで見つけられるようにしました。」
+
+---
+
 <!-- Thêm mục mới theo mẫu:
 ### N. Tiêu đề
 - **Ngày:**

@@ -521,6 +521,9 @@ a.jt-step-link:hover { background: var(--bs-tertiary-bg); color: inherit; }
 /* ページの切り替え：対応ブラウザ（Chrome / Edge）では前後の画面をふわっと切り替える。ヘッダーは固定 */
 @view-transition { navigation: auto; }
 .jt-header { view-transition-name: jt-header; }
+/* view-transition-name を付けた要素は、それだけで別の重なり順（stacking context）になる。
+   中にある通知（.jt-toast, z-index 1080）が下のカードに隠れていたので、ヘッダーごと内容より上に置く */
+.jt-header { position: relative; z-index: 1030; }
 ::view-transition-old(root) { animation: jt-fade-out .16s ease-in both; }
 ::view-transition-new(root) { animation: jt-fade-up .26s cubic-bezier(.2, .8, .2, 1) both; }
 /* 対応していないブラウザでは、本文だけ下からふわっと出す */
@@ -606,3 +609,6 @@ main .btn, main .badge, main .jt-tabs, main .form-select, main input { overflow-
 .jt-next-link:hover .fw-medium { text-decoration: underline; }
 /* ダークでは primary が明るい色なので、白い文字のバッジは読みにくい → 暗い文字にする */
 [data-bs-theme="dark"] .badge.bg-primary { color: #0B1018 !important; }
+@media (min-width: 768px) {
+    .jt-pick-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+}

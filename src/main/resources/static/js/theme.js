@@ -211,6 +211,19 @@
         });
     });
 
+    // ---------- メールから登録：面接のときだけ「何次・形式」を出す ----------
+    function syncEventType(select) {
+        var row = select.closest('.row');
+        var isInterview = select.value === 'INTERVIEW';
+        row.querySelectorAll('[data-jt-interview-only]').forEach(function (el) { el.hidden = !isInterview; });
+    }
+    document.addEventListener('change', function (e) {
+        if (e.target.matches('[data-jt-event-type]')) { syncEventType(e.target); }
+    });
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('[data-jt-event-type]').forEach(syncEventType);
+    });
+
     // ---------- ファイルを入力欄にドロップ ----------
     document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('[data-jt-drop]').forEach(function (zone) {

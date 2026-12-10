@@ -102,13 +102,14 @@
                         <div class="row g-2 align-items-end">
                             <div class="col-12 col-md-auto pb-md-2">
                                 <div class="form-check m-0">
-                                    <input type="checkbox" class="form-check-input" th:field="*{items[__${stat.index}__].selected}"
-                                           th:attr="aria-label=#{ai.tasks.register}">
+                                    <input type="checkbox" class="form-check-input" th:field="*{items[__${stat.index}__].selected}">
+                                    <!-- スマホでは「登録する」と表示、PC では読み上げだけ（横一列なので） -->
+                                    <label class="form-check-label small jt-pick-label" th:for="${'items' + stat.index + '.selected1'}" th:text="#{inbox.save.pick}">登録する</label>
                                 </div>
                             </div>
                             <div class="col-6 col-md-2">
                                 <label class="form-label small" th:for="${'items' + stat.index + '.type'}" th:text="#{inbox.save.type}">種類</label>
-                                <select class="form-select form-select-sm" th:field="*{items[__${stat.index}__].type}">
+                                <select class="form-select form-select-sm" th:field="*{items[__${stat.index}__].type}" data-jt-event-type>
                                     <option value="INTERVIEW" th:text="#{inbox.type.INTERVIEW}">面接</option>
                                     <option value="EVENT" th:text="#{inbox.type.EVENT}">説明会など</option>
                                     <option value="DEADLINE" th:text="#{inbox.type.DEADLINE}">締切</option>
@@ -130,12 +131,12 @@
                                 <input type="time" class="form-control form-control-sm" th:errorclass="is-invalid" th:field="*{items[__${stat.index}__].time}">
                                 <div class="text-danger small" th:errors="*{items[__${stat.index}__].time}"></div>
                             </div>
-                            <div class="col-6 col-md-1" style="min-width:4.5rem">
+                            <div class="col-6 col-md-1" style="min-width:4.5rem" data-jt-interview-only>
                                 <label class="form-label small" th:for="${'items' + stat.index + '.round'}" th:text="#{inbox.save.round}">何次</label>
                                 <input type="number" class="form-control form-control-sm" th:errorclass="is-invalid" th:field="*{items[__${stat.index}__].round}" min="1" max="20">
                                 <div class="text-danger small" th:errors="*{items[__${stat.index}__].round}"></div>
                             </div>
-                            <div class="col-6 col-md-2">
+                            <div class="col-6 col-md-2" data-jt-interview-only>
                                 <label class="form-label small" th:for="${'items' + stat.index + '.format'}" th:text="#{field.format}">形式</label>
                                 <select class="form-select form-select-sm" th:field="*{items[__${stat.index}__].format}">
                                     <option value="">—</option>
