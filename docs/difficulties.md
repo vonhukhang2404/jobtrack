@@ -818,6 +818,20 @@ Dùng để ôn lại và trả lời câu hỏi phỏng vấn「開発で苦労
 - **Thư viện:** Spring Boot 4.1.3 là bản vá mới nhất của 4.1. 4.2.0 đã ra nhưng là bản minor → để sau triển lãm, vì không build thử được ở môi trường này.
 - **Câu trả lời phỏng vấn:** 「自分でアプリを攻撃するスクリプトを作り、他人のデータを見る・CSRF・XSS など 74 項目を確認しました。テストの途中で総当たり対策が働いてアカウントがロックされたのも、守りが動いている証拠でした。また、無料の AI には回数の上限があるので、上限に当たったら別のモデルに自動で切り替えるようにしました。」
 
+### 81. Chạy thử bằng mail công ty thật (AI thật trên prod)
+- **Ngày:** 2026-12-12
+- **Việc làm:** Lấy thông tin tuyển dụng công khai của 4 công ty (ARアドバンストテクノロジ, 日本電子計算, SOLIZE PARTNERS, HENNGE) trên リクナビ / 外資就活, viết thành mail, cho AI thật (Groq) trên prod đọc. Mỗi mail khoảng 2 giây.
+- **Phát hiện:**
+  1. AI hiểu đúng loại mail, tên công ty, ngày giờ, địa điểm; buổi đã qua được code đánh dấu 「終了」 đúng.
+  2. 日本電子計算: AI biết phải trả lời trước 12/16 nhưng **không đưa hạn trả lời vào lịch**.
+  3. SOLIZE: **bỏ sót 応募締切 12/31** (không vào lịch, không có trong tóm tắt).
+  4. ARI: mail cho chọn 1 trong 2 ngày → app không lưu (đúng thiết kế), nhưng **không cho người dùng thấy 2 ngày đó** trong 「すること」.
+  5. HENNGE: cả 3 buổi đã qua, nhưng tóm tắt của AI vẫn viết 「申し込んでください」.
+  6. Từ katakana (マイページ) được gắn furigana hiragana — thừa.
+- **Cách sửa:** (2) code tự thêm 「返信の締切」 nếu AI quên (không thêm trùng); (3)(4) sửa prompt:締切 phải vào events, 候補日 phải ghi cả ngày giờ vào todo, tóm tắt phải nhắc 締切; (5) code hiện thông báo khi tất cả buổi đã qua / hết hạn; (6) code bỏ furigana cho từ chỉ có katakana/chữ Latin. Thêm 2 test (102 test).
+- **Bài học:** Phần nào "phải đúng" (lịch, hạn) thì không tin hoàn toàn vào AI — code kiểm tra lại. Test bằng dữ liệu thật tìm được lỗi mà mail mẫu tự viết không thấy.
+- **Câu trả lời phỏng vấn:** 「実際の企業の募集情報でテストしたところ、AI が返信の締切を予定に入れないことがありました。大事な締切はプログラムでも確認して、足りなければ自動で追加するようにしました。」
+
 ---
 
 <!-- Thêm mục mới theo mẫu:

@@ -68,6 +68,7 @@
             <h2 class="jt-section-title" th:text="#{inbox.sessions.title(${analysis.sessions().size()})}">説明会の一覧（9件）</h2>
             <p class="small mb-2" th:if="${analysis.apply() != null and !analysis.apply().howTo().isEmpty()}">
                 <strong th:text="#{inbox.sessions.howTo}">申し込み方：</strong> <span th:text="${analysis.apply().howTo()}">説明</span></p>
+            <div class="alert alert-warning py-2 small" th:if="${allSessionsOver}" role="status" th:text="#{inbox.sessions.allOver}">この一覧の説明会は、すべて終わったか、申込の締切が過ぎています。</div>
             <div class="alert alert-info py-2 small" th:if="${profileAvailable and !profileSet}">
                 <span th:text="#{inbox.sessions.setProfile}">設定で日本語能力試験とコースを入れると、申し込めるかを自動で判定します。</span>
                 <a th:href="@{/settings}" th:text="#{inbox.sessions.toSettings}">設定へ →</a>

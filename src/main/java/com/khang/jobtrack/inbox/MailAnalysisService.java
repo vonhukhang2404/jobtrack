@@ -79,7 +79,8 @@ public class MailAnalysisService {
      * - 読む人は「日本で就活中の留学生」。要約はやさしい日本語（短い文・むずかしい言葉に説明）
      * - 種類・状況・予定の種類は決まった英単語で答えさせ、プログラムで扱えるようにする
      * - 年が書いていない日付は「今日以降で一番近い日」にする（12月に「1月10日」と来たら来年）
-     * - 候補日がいくつもあって選ぶメールは、予定として登録しない（まだ決まっていないため）
+     * - 候補日がいくつもあって選ぶメールは、予定として登録しない（まだ決まっていないため）。候補日は「すること」に書かせる
+     * - 締切は必ず予定（DEADLINE）にさせる。AI が忘れても、返信の締切はプログラムで足す（addReplyDeadline）
      * - 書いていないことを作らせない
      */
     public String buildPrompt(String text, LocalDate today, String nativeLang) {
@@ -94,7 +95,7 @@ public class MailAnalysisService {
                 ルール：
                 - kind は次の1つ：INFO_SESSION（説明会・セミナーの案内）、INTERVIEW（面接の案内・日程）、PASSED（選考の通過・次の選考の案内）、REJECTED（不合格・お見送り）、OFFER（内定）、SUBMISSION（ES・書類・課題の提出のお願い）、NOTICE（就活サイトや学校からの通知。「新着メッセージがあります」など、選考の連絡ではないもの）、SESSION_LIST（学校などからの、いくつもの企業の説明会の一覧）、OTHER
                 - company は、採用をしている企業の名前だけ。就活サイト・学校・送信サービスの名前は入れず、空文字にしてください。position は職種。書いていなければ空文字。
-                - summaryEasy: やさしい日本語で2〜3文の要約。短い文にして、むずかしい言葉には（）でかんたんな説明をつけてください。
+                - summaryEasy: やさしい日本語で2〜3文の要約。短い文にして、むずかしい言葉には（）でかんたんな説明をつけてください。締切があれば、その日も書いてください。
                 %s- todo: 受け取った人がすること（返信・準備・持ち物・提出など）を、やさしい日本語で短く、最大4つ。
                 - events: 文章に書いてある日時の予定と締切。
                   type は INTERVIEW（面接）、EVENT（説明会・イベント）、DEADLINE（提出や返信の締切）のどれか。
@@ -102,7 +103,8 @@ public class MailAnalysisService {
                   date は yyyy-MM-dd。年が書いていなければ、今日（%s）以降で一番近い日にしてください。
                   time は HH:mm（書いていなければ空文字）。round は何次面接か（分からなければ 1）。
                   format は ONLINE（オンライン・電話）か OFFLINE（対面）（分からなければ空文字）。
-                  候補日がいくつかあって、その中から選ぶ場合は、events に入れず、todo に「候補日から選んで返信する」と書いてください。
+                  応募締切・提出期限・返信期限などの締切は、必ず DEADLINE として events に入れてください（title の例：応募の締切）。
+                  候補日がいくつかあって、その中から選ぶ場合は、events に入れず、todo に「候補日（12/21 13:00、1/7 13:00）から選んで申し込む」のように、候補日の日時も書いてください。
                 - status: この連絡で分かる選考の状況。ENTRY、DOCUMENT、FIRST_INTERVIEW、SECOND_INTERVIEW、FINAL_INTERVIEW、OFFER、REJECTED のどれか。分からなければ空文字。
                 - reply: 企業に返信が必要なら true。replyBy は返信の締切（yyyy-MM-dd、なければ空文字）。
                 - noReply: 「送信専用」「返信できません」など、このメールに返信してはいけないと書いてあれば true。そのときは reply を false にしてください。
@@ -166,8 +168,10 @@ public class MailAnalysisService {
         if (r.words() != null) {
             for (WordJson w : r.words()) {
                 if (w != null && w.word() != null && !w.word().isBlank() && words.size() < MAX_WORDS) {
-                    words.add(new MailAnalysis.Word(cut(w.word().trim(), 50), cut(trim(w.reading()), 50),
-                            cut(trim(w.meaning()), 200)));
+                    String word = cut(w.word().trim(), 50);
+                    // カタカナ・英数字だけの言葉（マイページ など）に、ひらがなのふりがなは要らない
+                    String reading = KANA_OR_ASCII.matcher(word).matches() ? "" : cut(trim(w.reading()), 50);
+                    words.add(new MailAnalysis.Word(word, reading, cut(trim(w.meaning()), 200)));
                 }
             }
         }
@@ -181,11 +185,31 @@ public class MailAnalysisService {
             }
         }
         MailAnalysis.ApplyRule apply = toApply(r.apply());
+        boolean replyNeeded = isTrue(r.reply()) && !isTrue(r.noReply());
+        addReplyDeadline(events, replyNeeded, parseDate(r.replyBy()));
         return new MailAnalysis(MailKind.parse(r.kind()), cut(trim(r.company()), 100), cut(trim(r.position()), 100),
                 cut(trim(r.summaryEasy()), 1000), cut(trim(r.summaryNative()), 1000), todo, events,
-                parseStatus(r.status()), isTrue(r.reply()) && !isTrue(r.noReply()), parseDate(r.replyBy()),
+                parseStatus(r.status()), replyNeeded, parseDate(r.replyBy()),
                 isTrue(r.noReply()), words, sessions, apply);
     }
+
+    /**
+     * 返信が必要で締切の日が分かっているのに、AI が締切を予定に入れなかったときは、プログラムで足す。
+     * （実際の企業メールで、AI が「返信の締切」を予定に入れないことがあった。docs/difficulties.md #81）
+     * 同じ日の締切がもうあれば足さない。
+     */
+    static void addReplyDeadline(List<MailAnalysis.Event> events, boolean replyNeeded, LocalDate replyBy) {
+        if (!replyNeeded || replyBy == null || events.size() >= MAX_EVENTS) {
+            return;
+        }
+        boolean exists = events.stream().anyMatch(e -> e.type() == MailAnalysis.EventType.DEADLINE && replyBy.equals(e.date()));
+        if (!exists) {
+            events.add(new MailAnalysis.Event(MailAnalysis.EventType.DEADLINE, "返信の締切", replyBy, null, 1, ""));
+        }
+    }
+
+    private static final java.util.regex.Pattern KANA_OR_ASCII =
+            java.util.regex.Pattern.compile("[\\p{IsKatakana}ー・\\p{ASCII}０-９Ａ-Ｚａ-ｚ]+");
 
     private static MailAnalysis.Event toEvent(EventJson e) {
         if (e == null) {

@@ -64,7 +64,11 @@ class MailAnalysisServiceTest {
         assertThat(a.kind()).isEqualTo(MailKind.INTERVIEW);
         assertThat(a.company()).isEqualTo("ブルーウェーブ");
         assertThat(a.todo()).containsExactly("履歴書を持つ");
-        assertThat(a.events()).hasSize(1);
+        // AI が入れなかった返信の締切は、プログラムが足す
+        assertThat(a.events()).hasSize(2);
+        assertThat(a.events().get(1).type()).isEqualTo(MailAnalysis.EventType.DEADLINE);
+        assertThat(a.events().get(1).title()).isEqualTo("返信の締切");
+        assertThat(a.events().get(1).date()).isEqualTo(LocalDate.of(2026, 12, 15));
         MailAnalysis.Event e = a.events().get(0);
         assertThat(e.type()).isEqualTo(MailAnalysis.EventType.INTERVIEW);
         assertThat(e.date()).isEqualTo(LocalDate.of(2026, 12, 22));
@@ -74,6 +78,30 @@ class MailAnalysisServiceTest {
         assertThat(a.replyNeeded()).isTrue();
         assertThat(a.replyBy()).isEqualTo(LocalDate.of(2026, 12, 15));
         assertThat(a.words()).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("返信の締切：同じ日の締切があれば足さない・返信不要（送信専用）なら足さない")
+    void replyDeadlineNotDuplicated() {
+        MailAnalysis a = service.parse("""
+                {"kind":"INFO_SESSION","company":"A社","events":[
+                  {"type":"DEADLINE","title":"参加の返信","date":"2026-12-16","time":"17:00"}],
+                 "reply":true,"replyBy":"2026-12-16"}
+                """, TODAY);
+        assertThat(a.events()).hasSize(1);
+        assertThat(a.events().get(0).title()).isEqualTo("参加の返信");
+        MailAnalysis b = service.parse("""
+                {"kind":"NOTICE","events":[],"reply":true,"replyBy":"2026-12-16","noReply":true}
+                """, TODAY);
+        assertThat(b.events()).isEmpty();
+        assertThat(service.buildPrompt("x", TODAY, null)).contains("必ず DEADLINE").contains("候補日の日時も書いて");
+        // カタカナの言葉にはふりがなを付けない
+        MailAnalysis c = service.parse("""
+                {"kind":"OTHER","words":[{"word":"マイページ","reading":"まいぺーじ","meaning":"自分の画面"},
+                  {"word":"先着順","reading":"せんちゃくじゅん","meaning":"早い順"}]}
+                """, TODAY);
+        assertThat(c.words().get(0).reading()).isEmpty();
+        assertThat(c.words().get(1).reading()).isEqualTo("せんちゃくじゅん");
     }
 
     @Test

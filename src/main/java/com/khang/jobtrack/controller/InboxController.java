@@ -238,6 +238,9 @@ public class InboxController {
             List<SessionCheck.Result> checks = state.analysis().sessions().stream()
                     .map(x -> SessionCheck.check(x, state.analysis().apply(), me, now)).toList();
             model.addAttribute("checks", checks);
+            // すべて「終了」か「締切が過ぎた」なら、上にお知らせを出す（要約は「申し込んでください」と書くことがあるため）
+            model.addAttribute("allSessionsOver", !checks.isEmpty() && checks.stream()
+                    .allMatch(c -> c.verdict() == SessionCheck.Verdict.PAST || c.verdict() == SessionCheck.Verdict.CLOSED));
             model.addAttribute("profileSet", me.jlpt() != null || me.courseYears() != null);
             model.addAttribute("profileAvailable", studentProfileService.available());
             if (!model.containsAttribute("sessionSaveForm")) {

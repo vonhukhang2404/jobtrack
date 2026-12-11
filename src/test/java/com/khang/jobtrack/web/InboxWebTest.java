@@ -75,6 +75,13 @@ class InboxWebTest {
                          "apply":{"email":"career@school.example.jp","daysBefore":7,"time":"15:30","howTo":"メールで"}}
                         """.formatted(past.getMonthValue(), past.getDayOfMonth(), later.getMonthValue(), later.getDayOfMonth());
             }
+            if (prompt.contains("終わった説明会だけ")) {
+                LocalDate past = LocalDate.now().minusDays(3);
+                return """
+                        {"kind":"SESSION_LIST","summaryEasy":"好きな日を選んで申し込んでください","sessions":[
+                          {"company":"終わった社","month":%d,"day":%d,"time":"11:00","format":"ONLINE"}]}
+                        """.formatted(past.getMonthValue(), past.getDayOfMonth());
+            }
             if (prompt.contains("キャリアマップ")) {
                 return "{\"kind\":\"NOTICE\",\"company\":\"\",\"summaryEasy\":\"学校から新しいメッセージが届きました\",\"todo\":[\"サイトにログインして読む\"],\"events\":[],\"reply\":false,\"noReply\":true}";
             }
@@ -207,6 +214,16 @@ class InboxWebTest {
         int status = send(post("/inbox/sessions").param("picks[0].index", "99").param("picks[0].selected", "true")
                 .param("place", "MOON")).getResponse().getStatus();
         assertThat(status).isEqualTo(200);
+    }
+
+    @Test
+    @DisplayName("説明会がすべて終わっている一覧には、お知らせを出す（一部だけなら出さない）")
+    void sessionListAllOver() throws Exception {
+        send(post("/inbox").param("text", "学内説明会テスト"));
+        assertThat(send(get("/inbox/result")).getResponse().getContentAsString()).doesNotContain("すべて終わったか");
+        send(post("/inbox").param("text", "終わった説明会だけの一覧"));
+        assertThat(send(get("/inbox/result")).getResponse().getContentAsString())
+                .contains("この一覧の説明会は、すべて終わったか、申込の締切が過ぎています。");
     }
 
     @Test
