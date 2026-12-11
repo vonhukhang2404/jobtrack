@@ -828,7 +828,8 @@ Dùng để ôn lại và trả lời câu hỏi phỏng vấn「開発で苦労
   4. ARI: mail cho chọn 1 trong 2 ngày → app không lưu (đúng thiết kế), nhưng **không cho người dùng thấy 2 ngày đó** trong 「すること」.
   5. HENNGE: cả 3 buổi đã qua, nhưng tóm tắt của AI vẫn viết 「申し込んでください」.
   6. Từ katakana (マイページ) được gắn furigana hiragana — thừa.
-- **Cách sửa:** (2) code tự thêm 「返信の締切」 nếu AI quên (không thêm trùng); (3)(4) sửa prompt:締切 phải vào events, 候補日 phải ghi cả ngày giờ vào todo, tóm tắt phải nhắc 締切; (5) code hiện thông báo khi tất cả buổi đã qua / hết hạn; (6) code bỏ furigana cho từ chỉ có katakana/chữ Latin. Thêm 2 test (102 test).
+  7. Chạy lại lần 2, AI đọc HENNGE thành mail thường và trả ngày **năm 2026 (đã qua)** thay vì 2027, rồi app tick sẵn để lưu. Cùng một mail mà mỗi lần AI trả khác nhau.
+- **Cách sửa:** (2) code tự thêm 「返信の締切」 nếu AI quên (không thêm trùng); (3)(4) sửa prompt:締切 phải vào events, 候補日 phải ghi cả ngày giờ vào todo, tóm tắt phải nhắc 締切; (5) code hiện thông báo khi tất cả buổi đã qua / hết hạn; (6) code bỏ furigana cho từ chỉ có katakana/chữ Latin; (7) ngày đã qua thì code bỏ tick sẵn, gắn nhãn 「過ぎた日」 và hiện cảnh báo. Thêm 3 test (103 test).
 - **Bài học:** Phần nào "phải đúng" (lịch, hạn) thì không tin hoàn toàn vào AI — code kiểm tra lại. Test bằng dữ liệu thật tìm được lỗi mà mail mẫu tự viết không thấy.
 - **Câu trả lời phỏng vấn:** 「実際の企業の募集情報でテストしたところ、AI が返信の締切を予定に入れないことがありました。大事な締切はプログラムでも確認して、足りなければ自動で追加するようにしました。」
 

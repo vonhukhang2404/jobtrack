@@ -75,6 +75,12 @@ class InboxWebTest {
                          "apply":{"email":"career@school.example.jp","daysBefore":7,"time":"15:30","howTo":"メールで"}}
                         """.formatted(past.getMonthValue(), past.getDayOfMonth(), later.getMonthValue(), later.getDayOfMonth());
             }
+            if (prompt.contains("日付が過ぎた案内")) {
+                return """
+                        {"kind":"INFO_SESSION","company":"過去社","summaryEasy":"説明会です","events":[
+                          {"type":"EVENT","title":"会社説明会","date":"%s","time":"17:30","format":"ONLINE"}]}
+                        """.formatted(LocalDate.now().minusDays(20));
+            }
             if (prompt.contains("終わった説明会だけ")) {
                 LocalDate past = LocalDate.now().minusDays(3);
                 return """
@@ -224,6 +230,19 @@ class InboxWebTest {
         send(post("/inbox").param("text", "終わった説明会だけの一覧"));
         assertThat(send(get("/inbox/result")).getResponse().getContentAsString())
                 .contains("この一覧の説明会は、すべて終わったか、申込の締切が過ぎています。");
+    }
+
+    @Test
+    @DisplayName("もう過ぎた日付の予定は、最初はチェックを外し「過ぎた日」と表示する")
+    void pastEventsNotPreselected() throws Exception {
+        send(post("/inbox").param("text", "日付が過ぎた案内"));
+        String html = send(get("/inbox/result")).getResponse().getContentAsString();
+        assertThat(html).contains("過ぎた日").contains("この案内の日にちは、もう過ぎています。");
+        assertThat(html).containsPattern("name=\"items\\[0\\]\\.selected\" value=\"true\"(?![^>]*checked)");
+        // 今日より後の予定は、いつも通りチェックが入る
+        send(post("/inbox").param("text", "ふつうの面接"));
+        html = send(get("/inbox/result")).getResponse().getContentAsString();
+        assertThat(html).doesNotContain("過ぎた日").containsPattern("name=\"items\\[0\\]\\.selected\" value=\"true\" checked");
     }
 
     @Test

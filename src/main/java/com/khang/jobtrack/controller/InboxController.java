@@ -123,7 +123,7 @@ public class InboxController {
             return "redirect:/inbox";
         }
         addResultModel(model, state, userService.findByEmail(userDetails.getUsername()));
-        model.addAttribute("mailSaveForm", MailSaveForm.from(state.analysis()));
+        model.addAttribute("mailSaveForm", MailSaveForm.from(state.analysis(), LocalDate.now(clock)));
         return "inbox/result";
     }
 
@@ -189,7 +189,7 @@ public class InboxController {
             return "redirect:/inbox";
         }
         addResultModel(model, state, userService.findByEmail(userDetails.getUsername()));
-        model.addAttribute("mailSaveForm", MailSaveForm.from(state.analysis()));
+        model.addAttribute("mailSaveForm", MailSaveForm.from(state.analysis(), LocalDate.now(clock)));
         if (state.analysis().noReply()) {
             return "inbox/result";   // 送信専用のメールには返信を作らない（AI も使わない）
         }

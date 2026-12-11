@@ -187,6 +187,8 @@
                     <div class="text-danger small" th:errors="*{status}"></div>
                 </div>
 
+                <div class="alert alert-warning py-2 small mt-3 mb-2" th:if="*{allPast}" role="status" th:text="#{inbox.save.allPast}">
+                    この案内の日にちは、もう過ぎています。登録するときは、日にちを確認してください。</div>
                 <p class="small text-muted mt-3 mb-2" th:if="*{items.isEmpty()}" th:text="#{inbox.save.noEvents}">
                     日時の決まった予定は見つかりませんでした。企業と応募だけ登録できます。
                 </p>
@@ -198,6 +200,7 @@
                                     <input type="checkbox" class="form-check-input" th:field="*{items[__${stat.index}__].selected}">
                                     <!-- スマホでは「登録する」と表示、PC では読み上げだけ（横一列なので） -->
                                     <label class="form-check-label small jt-pick-label" th:for="${'items' + stat.index + '.selected1'}" th:text="#{inbox.save.pick}">登録する</label>
+                                    <span class="badge text-bg-secondary ms-1" th:if="${item.past}" th:text="#{inbox.save.past}">過ぎた日</span>
                                 </div>
                             </div>
                             <div class="col-6 col-md-2">

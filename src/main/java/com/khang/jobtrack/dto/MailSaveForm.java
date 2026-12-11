@@ -40,8 +40,11 @@ public class MailSaveForm {
     @Size(max = 10)
     private List<Item> items = new ArrayList<>();
 
-    /** 読み取り結果から初期値を作る */
-    public static MailSaveForm from(MailAnalysis a) {
+    /**
+     * 読み取り結果から初期値を作る。
+     * 今日より前の日付（もう過ぎた予定）は、最初はチェックを外しておく（AI が去年の日付を返すことがあるため）。
+     */
+    public static MailSaveForm from(MailAnalysis a, java.time.LocalDate today) {
         MailSaveForm form = new MailSaveForm();
         form.company = a.company();
         form.position = a.position().isEmpty() ? "（職種未定）" : a.position();
@@ -49,7 +52,8 @@ public class MailSaveForm {
         form.updateStatus = a.status() != null;
         for (MailAnalysis.Event e : a.events()) {
             Item item = new Item();
-            item.selected = true;
+            item.past = e.date().isBefore(today);
+            item.selected = !item.past;
             item.type = e.type();
             item.title = e.title();
             item.date = e.date();
@@ -61,8 +65,15 @@ public class MailSaveForm {
         return form;
     }
 
+    /** 予定があって、そのすべてがもう過ぎているか */
+    public boolean isAllPast() {
+        return !items.isEmpty() && items.stream().allMatch(Item::isPast);
+    }
+
     public static class Item {
         private boolean selected;
+        /** もう過ぎた日付か（表示用。フォームからは受け取らない） */
+        private boolean past;
 
         @NotNull
         private MailAnalysis.EventType type = MailAnalysis.EventType.DEADLINE;
@@ -86,6 +97,7 @@ public class MailSaveForm {
         private String format = "";
 
         public boolean isSelected() { return selected; }
+        public boolean isPast() { return past; }
         public void setSelected(boolean selected) { this.selected = selected; }
         public MailAnalysis.EventType getType() { return type; }
         public void setType(MailAnalysis.EventType type) { this.type = type; }
