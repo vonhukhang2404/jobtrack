@@ -119,6 +119,8 @@ class InboxWebTest {
 
         String html = send(get("/inbox/result")).getResponse().getContentAsString();
         assertThat(html).contains("一次面接の案内です").contains(COMPANY).contains("value=\"" + day + "\"");
+        // 開いた <details> にも summary がある（無いとブラウザが英語の「Details」を表示する）
+        assertThat(html).containsPattern("<details open=\"open\">\\s*<summary class=\"small mb-2 d-none\"");
 
         for (int i = 0; i < 2; i++) {
             r = send(post("/inbox/save").param("company", COMPANY).param("position", "SE")

@@ -152,7 +152,8 @@
             <h2 class="jt-section-title" th:text="#{inbox.save.title}">予定に登録する</h2>
             <p class="small text-muted mb-2" th:if="${fold}" th:text="#{inbox.save.notNeeded}">選考の連絡ではないので、ふつうは登録しなくて大丈夫です。</p>
             <details th:attr="open=${fold} ? null : 'open'">
-            <summary class="small mb-2" th:if="${fold}" th:text="#{inbox.save.openAnyway}">それでも登録する</summary>
+            <!--/* 開いた状態のときも summary を置く（無いとブラウザが英語の「Details」を出す）。表示はしない */-->
+            <summary class="small mb-2" th:classappend="${fold} ? '' : 'd-none'" th:text="#{inbox.save.openAnyway}">それでも登録する</summary>
 
             <div class="alert alert-success d-flex flex-wrap gap-2 align-items-center" th:if="${savedApplicationId != null}">
                 <span th:text="#{inbox.save.done}">登録しました。</span>
