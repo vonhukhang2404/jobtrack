@@ -809,6 +809,15 @@ Dùng để ôn lại và trả lời câu hỏi phỏng vấn「開発で苦労
 - **Bài học:** Đo trước khi sửa: lazy-init chỉ nhanh ~1s và đẩy thời gian sang request đầu → không dùng. CDS không dùng được với classpath dạng thư mục hay fat jar → phải `jarmode=tools extract`.
 - **Câu trả lời phỏng vấn:** 「無料のサーバーは使わないと止まるので、最初のアクセスが遅いのが課題でした。Java の CDS という仕組みで、起動時に読むクラスをビルド時に準備しておき、起動を約 40% 短くしました。また Bootstrap を自分のサーバーから配信して、外部への接続を 1 つ減らしました。」
 
+### 80. Tự tấn công app (pentest) và AI dự phòng khi hết lượt
+- **Ngày:** 2026-12-11
+- **Việc làm:** Viết `scripts/pentest.py` (74 mục) tấn công app chạy local: truy cập không đăng nhập, xem/sửa/xoá dữ liệu người khác bằng cách đổi ID (IDOR), tạo lịch gắn vào `applicationId` của người khác, CSRF (thiếu token, token giả, token của session khác), XSS lưu trong DB, CSV injection (`=HYPERLINK(...)`), chèn dòng vào file `.ics`, path traversal, `/actuator`, open redirect, đoán mật khẩu liên tục, dò xem email có tồn tại không (login / quên mật khẩu), chiếm tài khoản demo, gửi dữ liệu 5MB, đăng ký với email chứa xuống dòng (header injection).
+- **Kết quả:** 74/74 chặn được. Khi chạy, chính bài test đoán mật khẩu đã khoá tài khoản test 15 phút và chặn IP (429) → các bài test sau bị lỗi; đó là bằng chứng cơ chế bảo vệ hoạt động. `X-Forwarded-For` giả không qua được vì Vercel ghi đè header này.
+- **AI dự phòng:** Groq free plan giới hạn **theo từng mô hình** (theo tin ngày 1/12, từ 14/12/2026 còn 10 lần/phút, 100 lần/ngày — chưa thấy trên trang chính thức). Khi mô hình chính trả 429, app tự gửi lại bằng mô hình dự phòng (`GROQ_FALLBACK_MODELS`, mặc định `openai/gpt-oss-20b`), và tạm bỏ qua mô hình bị giới hạn trong thời gian `Retry-After`. Test bằng server giả trong JUnit.
+- **Dọn code:** xoá các hàm không còn ai gọi (sau khi bỏ màn hình chi tiết ứng tuyển).
+- **Thư viện:** Spring Boot 4.1.3 là bản vá mới nhất của 4.1. 4.2.0 đã ra nhưng là bản minor → để sau triển lãm, vì không build thử được ở môi trường này.
+- **Câu trả lời phỏng vấn:** 「自分でアプリを攻撃するスクリプトを作り、他人のデータを見る・CSRF・XSS など 74 項目を確認しました。テストの途中で総当たり対策が働いてアカウントがロックされたのも、守りが動いている証拠でした。また、無料の AI には回数の上限があるので、上限に当たったら別のモデルに自動で切り替えるようにしました。」
+
 ---
 
 <!-- Thêm mục mới theo mẫu:

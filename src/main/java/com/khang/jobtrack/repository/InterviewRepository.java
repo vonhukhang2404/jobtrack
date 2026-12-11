@@ -4,7 +4,6 @@ import com.khang.jobtrack.entity.Interview;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -24,9 +23,4 @@ public interface InterviewRepository extends JpaRepository<Interview, Long> {
 
     // 想定質問用：ある応募の面接（回の順）。応募の持ち主チェックは呼び出し側で済ませる
     List<Interview> findByApplicationIdOrderByRoundAscIdAsc(Long applicationId);
-
-    // ダッシュボード用：これからの面接（古い順）
-    @EntityGraph(attributePaths = {"application", "application.company"})
-    List<Interview> findByApplicationCompanyUserIdAndScheduledAtGreaterThanEqualOrderByScheduledAtAscIdAsc(
-            Long userId, LocalDateTime from);
 }

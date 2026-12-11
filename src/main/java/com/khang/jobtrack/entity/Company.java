@@ -88,13 +88,4 @@ public class Company {
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
-
-    /** リンクにしてよい URL（http / https）だけを返す。それ以外は null（画面ではリンクにしない） */
-    public String getSafeUrl() {
-        if (url == null) {
-            return null;
-        }
-        String lower = url.trim().toLowerCase(java.util.Locale.ROOT);
-        return lower.startsWith("https://") || lower.startsWith("http://") ? url.trim() : null;
-    }
 }

@@ -8,7 +8,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -26,16 +25,6 @@ public class InterviewService {
 
     public List<Interview> findAllByUser(User user) {
         return interviewRepository.findByApplicationCompanyUserIdOrderByScheduledAtDescIdDesc(user.getId());
-    }
-
-    public List<Interview> findUpcoming(User user, LocalDateTime from) {
-        return interviewRepository
-                .findByApplicationCompanyUserIdAndScheduledAtGreaterThanEqualOrderByScheduledAtAscIdAsc(user.getId(), from);
-    }
-
-    /** 応募の詳細画面用（application は findOwned で本人のものと確認済み） */
-    public List<Interview> findByApplication(com.khang.jobtrack.entity.Application application) {
-        return interviewRepository.findByApplicationIdOrderByRoundAscIdAsc(application.getId());
     }
 
     public Interview findOwned(User user, Long id) {

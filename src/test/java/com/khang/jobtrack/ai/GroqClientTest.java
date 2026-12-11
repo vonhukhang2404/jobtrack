@@ -75,4 +75,66 @@ class GroqClientTest {
         assertThat(bodies).hasSize(1);
         assertThat(bodies.get(0)).doesNotContain("reasoning_effort");
     }
+
+    /** limited に入っているモデルの依頼だけ 429（Retry-After: 30）を返す偽サーバー */
+    String startLimited(java.util.Set<String> limited) throws IOException {
+        server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/chat/completions", ex -> {
+            String body = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+            bodies.add(body);
+            boolean hit = limited.stream().anyMatch(m -> body.contains("\"model\":\"" + m + "\""));
+            byte[] out = (hit ? "{\"error\":{\"message\":\"rate limit\"}}"
+                    : "{\"choices\":[{\"message\":{\"content\":\"{\\\"ok\\\":true}\"}}]}").getBytes(StandardCharsets.UTF_8);
+            ex.getResponseHeaders().add("Content-Type", "application/json");
+            if (hit) {
+                ex.getResponseHeaders().add("Retry-After", "30");
+            }
+            ex.sendResponseHeaders(hit ? 429 : 200, out.length);
+            ex.getResponseBody().write(out);
+            ex.close();
+        });
+        server.start();
+        return "http://127.0.0.1:" + server.getAddress().getPort();
+    }
+
+    @Test
+    @DisplayName("メインのモデルが上限（429）なら予備のモデルでやり直す。上限のモデルはしばらく飛ばす")
+    void fallsBackToNextModelOn429() throws IOException {
+        var clock = new java.util.concurrent.atomic.AtomicReference<>(java.time.Instant.parse("2026-12-14T01:00:00Z"));
+        java.time.Clock c = new java.time.Clock() {
+            public java.time.ZoneId getZone() { return java.time.ZoneOffset.UTC; }
+            public java.time.Clock withZone(java.time.ZoneId z) { return this; }
+            public java.time.Instant instant() { return clock.get(); }
+        };
+        String url = startLimited(java.util.Set.of("openai/gpt-oss-120b"));
+        GroqClient client = new GroqClient("key", "openai/gpt-oss-120b", url, "low", "openai/gpt-oss-20b, openai/gpt-oss-20b", c);
+        assertThat(client.models()).containsExactly("openai/gpt-oss-120b", "openai/gpt-oss-20b");
+
+        assertThat(client.generateJson("1回目")).isEqualTo("{\"ok\":true}");
+        assertThat(bodies).hasSize(2);
+        assertThat(bodies.get(1)).contains("openai/gpt-oss-20b").contains("reasoning_effort");
+
+        // 30 秒（Retry-After）の間は、上限のモデルに送らない
+        assertThat(client.generateJson("2回目")).isEqualTo("{\"ok\":true}");
+        assertThat(bodies).hasSize(3);
+        assertThat(bodies.get(2)).contains("openai/gpt-oss-20b");
+
+        // 時間が過ぎたら、またメインから試す
+        clock.set(clock.get().plusSeconds(31));
+        client.generateJson("3回目");
+        assertThat(bodies.get(3)).contains("openai/gpt-oss-120b");
+    }
+
+    @Test
+    @DisplayName("全部のモデルが上限なら「上限に達しました」のエラー")
+    void allModelsLimited() throws IOException {
+        String url = startLimited(java.util.Set.of("openai/gpt-oss-120b", "openai/gpt-oss-20b"));
+        GroqClient client = new GroqClient("key", "openai/gpt-oss-120b", url, "low", "openai/gpt-oss-20b", java.time.Clock.systemUTC());
+        assertThatThrownBy(() -> client.generateJson("x"))
+                .isInstanceOf(AiException.class).hasMessageContaining("rateLimit");
+        assertThat(bodies).hasSize(2);
+        // 両方とも休み中なので、次は Groq に送らずにすぐエラー
+        assertThatThrownBy(() -> client.generateJson("y")).isInstanceOf(AiException.class);
+        assertThat(bodies).hasSize(2);
+    }
 }
