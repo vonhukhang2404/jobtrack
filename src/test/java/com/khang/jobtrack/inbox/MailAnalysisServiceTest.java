@@ -105,6 +105,25 @@ class MailAnalysisServiceTest {
     }
 
     @Test
+    @DisplayName("メールに年が書いていない日付は、年をプログラムで決める（AI が来年・今年のどちらを返しても同じ）")
+    void fixYearWhenMailHasNoYear() {
+        String json = """
+                {"kind":"INFO_SESSION","company":"H社","events":[
+                  {"type":"EVENT","title":"説明会①","date":"2027-11-12","time":"17:30"},
+                  {"type":"EVENT","title":"説明会②","date":"2026-01-15","time":"10:00"}],
+                 "reply":true,"replyBy":"2027-11-10"}
+                """;
+        // 今日 2026-12-10：11/12 は 28 日前（終わった）、1/15 は来年
+        MailAnalysis a = service.parse(json, TODAY, "説明会① 11/12(木) 17:30 締切 11/10\n説明会② 1/15 10:00");
+        assertThat(a.events().get(0).date()).isEqualTo(LocalDate.of(2026, 11, 12));
+        assertThat(a.events().get(1).date()).isEqualTo(LocalDate.of(2027, 1, 15));
+        assertThat(a.replyBy()).isEqualTo(LocalDate.of(2026, 11, 10));
+        // メールに年が書いてあれば（全角でも）、AI の日付をそのまま使う
+        MailAnalysis b = service.parse(json, TODAY, "２０２７年11月12日（金）に開催");
+        assertThat(b.events().get(0).date()).isEqualTo(LocalDate.of(2027, 11, 12));
+    }
+
+    @Test
     @DisplayName("おかしな値は捨てる：知らない種類・読めない日付・範囲外の年・ありえない時刻・回数")
     void parseJunk() {
         MailAnalysis a = service.parse("""

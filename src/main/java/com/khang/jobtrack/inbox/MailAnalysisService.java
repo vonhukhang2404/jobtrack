@@ -59,7 +59,7 @@ public class MailAnalysisService {
         return aiMemo.get(prompt, () -> {
             aiUsageService.consume(user);   // 1 日の上限（超えたら AiException）。覚えていた結果なら使わない
             return aiClient.generateJson(prompt);
-        }, json -> parse(json, today));
+        }, json -> parse(json, today, text));
     }
 
     /**
@@ -141,6 +141,13 @@ public class MailAnalysisService {
      * おかしな値は捨てる：日付が読めない・2000〜2100 年の外の予定、知らない種類、長すぎる文字列は切る。
      */
     public MailAnalysis parse(String json, LocalDate today) {
+        return parse(json, today, null);
+    }
+
+    /**
+     * text（元のメール）があれば、メールに年が書いていない日付の年をプログラムで決め直す（fixYear）。
+     */
+    public MailAnalysis parse(String json, LocalDate today, String text) {
         ResultJson r;
         try {
             r = jsonMapper.readValue(json, ResultJson.class);
@@ -186,10 +193,13 @@ public class MailAnalysisService {
         }
         MailAnalysis.ApplyRule apply = toApply(r.apply());
         boolean replyNeeded = isTrue(r.reply()) && !isTrue(r.noReply());
-        addReplyDeadline(events, replyNeeded, parseDate(r.replyBy()));
+        String mail = text == null ? null : java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFKC);
+        events.replaceAll(e -> new MailAnalysis.Event(e.type(), e.title(), fixYear(e.date(), mail, today), e.time(), e.round(), e.format()));
+        LocalDate replyBy = fixYear(parseDate(r.replyBy()), mail, today);
+        addReplyDeadline(events, replyNeeded, replyBy);
         return new MailAnalysis(MailKind.parse(r.kind()), cut(trim(r.company()), 100), cut(trim(r.position()), 100),
                 cut(trim(r.summaryEasy()), 1000), cut(trim(r.summaryNative()), 1000), todo, events,
-                parseStatus(r.status()), replyNeeded, parseDate(r.replyBy()),
+                parseStatus(r.status()), replyNeeded, replyBy,
                 isTrue(r.noReply()), words, sessions, apply);
     }
 
@@ -272,6 +282,19 @@ public class MailAnalysisService {
         int days = toInt(a.daysBefore());
         return new MailAnalysis.ApplyRule(email, days >= 1 && days <= 60 ? days : null, parseTime(a.time()),
                 cut(trim(a.howTo()), 300));
+    }
+
+    /**
+     * メールに年が書いていないのに AI が年を付けた日付は、年をプログラムで決め直す（説明会の一覧と同じ inferDate）。
+     * 本番の AI は、同じ「11/12」でも今年（過去）と来年を、その時によって返した（docs/difficulties.md #81）。
+     * メールにその年（例：2027）が書いてあれば、AI の日付をそのまま使う。
+     */
+    static LocalDate fixYear(LocalDate date, String mail, LocalDate today) {
+        if (date == null || mail == null || mail.contains(String.valueOf(date.getYear()))) {
+            return date;
+        }
+        LocalDate inferred = inferDate(date.getMonthValue(), date.getDayOfMonth(), today);
+        return inferred != null ? inferred : date;
     }
 
     /**
