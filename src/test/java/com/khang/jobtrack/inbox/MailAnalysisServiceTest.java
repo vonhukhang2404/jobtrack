@@ -124,6 +124,43 @@ class MailAnalysisServiceTest {
     }
 
     @Test
+    @DisplayName("説明会の一覧：AI が申込締切・申込先・時刻を読み落としても、メールの文から補う")
+    void fillApplyAndTimeFromMail() {
+        String json = """
+                {"kind":"SESSION_LIST","sessions":[
+                  {"company":"KDDIアイレット","month":12,"day":15,"time":"16:00","format":"OFFLINE"},
+                  {"company":"TISシステムサービス","month":1,"day":29,"format":"ONLINE"}],
+                 "apply":{"email":"","daysBefore":null,"time":"","howTo":"メールで申し込む"}}
+                """;
+        String mail = """
+                ③ 12/15(火)16：00～17：00　対面(学内) 実施　KDDIアイレット様
+                ⑨1/29(金)15：30～　オンライン実施　TISシステムサービス様
+                ②メール（comp_shinro@ecc.ac.jp）に「学籍番号＋クラス名＋名前＋企業名」を記載して申し込む
+                ■申込締切：原則、開催日の1週間前15:30まで
+                """;
+        MailAnalysis a = service.parse(json, TODAY, mail);
+        assertThat(a.apply().daysBefore()).isEqualTo(7);
+        assertThat(a.apply().time()).isEqualTo(java.time.LocalTime.of(15, 30));
+        assertThat(a.apply().email()).isEqualTo("comp_shinro@ecc.ac.jp");
+        assertThat(a.apply().howTo()).isEqualTo("メールで申し込む");
+        assertThat(a.sessions().get(1).time()).isEqualTo(java.time.LocalTime.of(15, 30));
+        // 12/15 の 1 週間前 15:30 → 12/8 15:30
+        assertThat(a.apply().deadlineOf(a.sessions().get(0))).isEqualTo(java.time.LocalDateTime.of(2026, 12, 8, 15, 30));
+
+        // AI が読めた値は変えない・ふつうのメール（一覧でない）には何もしない
+        MailAnalysis b = service.parse("""
+                {"kind":"SESSION_LIST","sessions":[{"company":"A社","month":1,"day":20,"time":"10:00"}],
+                 "apply":{"email":"a@example.com","daysBefore":3,"time":"12:00"}}
+                """, TODAY, mail);
+        assertThat(b.apply().daysBefore()).isEqualTo(3);
+        assertThat(b.apply().email()).isEqualTo("a@example.com");
+        MailAnalysis c = service.parse("""
+                {"kind":"INFO_SESSION","company":"B社"}
+                """, TODAY, mail);
+        assertThat(c.apply()).isNull();
+    }
+
+    @Test
     @DisplayName("おかしな値は捨てる：知らない種類・読めない日付・範囲外の年・ありえない時刻・回数")
     void parseJunk() {
         MailAnalysis a = service.parse("""

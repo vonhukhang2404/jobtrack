@@ -191,9 +191,10 @@ public class MailAnalysisService {
                 }
             }
         }
-        MailAnalysis.ApplyRule apply = toApply(r.apply());
         boolean replyNeeded = isTrue(r.reply()) && !isTrue(r.noReply());
         String mail = text == null ? null : java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFKC);
+        MailAnalysis.ApplyRule apply = fillApplyFromMail(toApply(r.apply()), sessions, mail);
+        sessions.replaceAll(x -> fillSessionTime(x, text));   // 元の文で探す（NFKC だと「⑨」が「9」になり日付とくっつく）
         events.replaceAll(e -> new MailAnalysis.Event(e.type(), e.title(), fixYear(e.date(), mail, today), e.time(), e.round(), e.format()));
         LocalDate replyBy = fixYear(parseDate(r.replyBy()), mail, today);
         addReplyDeadline(events, replyNeeded, replyBy);
@@ -282,6 +283,69 @@ public class MailAnalysisService {
         int days = toInt(a.daysBefore());
         return new MailAnalysis.ApplyRule(email, days >= 1 && days <= 60 ? days : null, parseTime(a.time()),
                 cut(trim(a.howTo()), 300));
+    }
+
+    private static final java.util.regex.Pattern DAYS_BEFORE =
+            java.util.regex.Pattern.compile("(\\d{1,2})\\s*(日|週間)前(?:の)?\\s*(?:(\\d{1,2}):(\\d{2}))?");
+    private static final java.util.regex.Pattern EMAIL =
+            java.util.regex.Pattern.compile("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}");
+
+    /**
+     * 説明会の一覧で、AI が「申込締切（開催日の何日前か）」や申込先のメールを読み落としたときは、メールの文から補う。
+     * 本番の AI は、同じ学校のお知らせでも「開催日の1週間前15:30まで」を返したり返さなかったりした（docs/difficulties.md #82）。
+     * AI が読めた値はそのまま使い、足りないところだけを埋める。
+     */
+    static MailAnalysis.ApplyRule fillApplyFromMail(MailAnalysis.ApplyRule apply, List<MailAnalysis.Session> sessions, String mail) {
+        if (mail == null || sessions.isEmpty()) {
+            return apply;
+        }
+        Integer days = apply == null ? null : apply.daysBefore();
+        LocalTime time = apply == null ? null : apply.time();
+        String email = apply == null ? "" : apply.email();
+        if (days == null) {
+            java.util.regex.Matcher m = DAYS_BEFORE.matcher(mail);
+            if (m.find()) {
+                int n = Integer.parseInt(m.group(1)) * ("週間".equals(m.group(2)) ? 7 : 1);
+                days = n >= 1 && n <= 60 ? n : null;
+                if (time == null && m.group(3) != null) {
+                    time = parseTime(m.group(3) + ":" + m.group(4));
+                }
+            }
+        }
+        if (email.isEmpty()) {
+            java.util.regex.Matcher m = EMAIL.matcher(mail);
+            if (m.find() && m.group().length() <= 100) {
+                email = m.group();
+            }
+        }
+        if (apply == null && days == null && email.isEmpty()) {
+            return null;
+        }
+        return new MailAnalysis.ApplyRule(email, days, time, apply == null ? "" : apply.howTo());
+    }
+
+    /** 説明会の時刻を AI が読み落としたら、同じ日付と会社名が書いてある行から「15:30」のような時刻を探す */
+    static MailAnalysis.Session fillSessionTime(MailAnalysis.Session s, String mail) {
+        if (mail == null || s.time() != null || s.date() == null || s.company().length() < 2) {
+            return s;
+        }
+        String head = s.company().substring(0, Math.min(4, s.company().length()));
+        java.util.regex.Pattern date = java.util.regex.Pattern.compile(
+                "(?<![0-9０-９])0?" + s.date().getMonthValue() + "/0?" + s.date().getDayOfMonth() + "(?![0-9])[^\\n]*?(\\d{1,2})[:：](\\d{2})");
+        for (String line : mail.split("\\R")) {
+            if (!line.contains(head)) {
+                continue;
+            }
+            java.util.regex.Matcher m = date.matcher(line);
+            if (m.find()) {
+                LocalTime t = parseTime(m.group(1) + ":" + m.group(2));
+                if (t != null) {
+                    return new MailAnalysis.Session(s.company(), s.date(), t, s.format(), s.positions(),
+                            s.jlpt(), s.minCourseYears(), s.requirement());
+                }
+            }
+        }
+        return s;
     }
 
     /**

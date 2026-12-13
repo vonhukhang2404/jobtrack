@@ -1,0 +1,44 @@
+# プッシュするたびに、テスト（JUnit）を GitHub の上で自動で実行する
+name: test
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: jobtrack
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: テスト用のデータベースを作る（database/postgres の SQL を順に実行）
+        env:
+          PGPASSWORD: postgres
+        run: |
+          P="psql -h localhost -U postgres -d jobtrack -q"
+          # Supabase にあるロールを用意（02_security.sql が使う）
+          $P -c "CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN;"
+          for f in database/postgres/0*.sql; do echo "== $f"; $P -v ON_ERROR_STOP=1 -f "$f"; done
+          $P -c "ALTER ROLE jobtrack_app PASSWORD 'ci-only'"
+      - name: テスト
+        env:
+          DB_URL: jdbc:postgresql://localhost:5432/jobtrack
+          DB_USERNAME: jobtrack_app
+          DB_PASSWORD: ci-only
+        run: mvn -B -ntp test
+      - name: テスト結果（失敗したとき）
+        if: failure()
+        run: |
+          for f in target/surefire-reports/*.txt; do grep -l "FAIL" "$f" >/dev/null && cat "$f"; done || true
