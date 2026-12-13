@@ -23,6 +23,11 @@
             <p class="small text-muted mb-3" th:text="#{settings.demoReset.hint}">説明</p>
             <button type="submit" class="btn btn-outline-primary" data-loading th:text="#{settings.demoReset.button}">元に戻す</button>
         </form>
+        <form class="jt-box p-4 mt-2" th:action="@{/settings/demo-clear}" method="post"
+              th:attr="data-confirm=#{settings.demoClear.confirm}">
+            <p class="small text-muted mb-3" th:text="#{settings.demoClear.hint}">説明</p>
+            <button type="submit" class="btn btn-outline-danger" data-loading th:text="#{settings.demoClear.button}">空にする</button>
+        </form>
     </section>
 
     <!-- プロフィール -->

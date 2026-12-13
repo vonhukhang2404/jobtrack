@@ -223,6 +223,18 @@ public class SettingsController {
         return "redirect:/settings";
     }
 
+    /** お試し用アカウントだけ：データを空にする（実際の企業のメールだけで見せるとき用） */
+    @PostMapping("/demo-clear")
+    public String clearDemo(@AuthenticationPrincipal UserDetails userDetails, RedirectAttributes redirectAttributes) {
+        User user = userService.findByEmail(userDetails.getUsername());
+        if (!isDemo(user)) {
+            return "redirect:/settings";   // 本人のアカウントは消さない
+        }
+        demoDataService.clearByDemoUser();
+        redirectAttributes.addFlashAttribute("message", messages.get("settings.demoClear.done"));
+        return "redirect:/inbox";
+    }
+
     private boolean isDemo(User user) {
         return appProperties.isDemo(user.getEmail());
     }

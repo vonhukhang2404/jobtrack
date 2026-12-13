@@ -63,6 +63,16 @@ public class DemoDataService {
         return true;
     }
 
+    /**
+     * お試し用アカウントのデータを空にする（展示会で、実際の企業のメールだけを入れて見せたいとき用）。
+     * 企業を消すと、応募・面接・タスクも一緒に消える。AI の利用回数とプロフィールはそのまま。
+     * 「元に戻す」を押せば、例のデータに戻せる。翌朝の cron でも例のデータに戻る。
+     */
+    @Transactional
+    public void clearByDemoUser() {
+        jdbc.update("DELETE FROM companies WHERE user_id = (SELECT id FROM users WHERE email = ?)", appProperties.getDemoEmail());
+    }
+
     private void doReset(boolean clearAiUsage) {
         LocalDate today = LocalDate.now(clock);
         long userId = resetUser();

@@ -64,4 +64,26 @@ class DemoResetWebTest {
         // お試し用ではないアカウント → 何もしない
         mvc.perform(post("/settings/demo-reset").with(csrf()).with(user("newbie@example.com"))).andExpect(redirectedUrl("/settings"));
     }
+
+    @Test
+    @DisplayName("「空にする」：お試し用アカウントのデータだけ消える。ほかの人は使えない。「元に戻す」で戻る")
+    void clearDemo() throws Exception {
+        demoDataService.reset();
+        int before = demoCompanies();
+        assertThat(before).isPositive();
+        int others = jdbc.queryForObject("SELECT count(*) FROM companies c JOIN users u ON u.id = c.user_id WHERE u.email <> ?",
+                Integer.class, DEMO);
+
+        // お試し用ではないアカウント → 何もしない
+        mvc.perform(post("/settings/demo-clear").with(csrf()).with(user("newbie@example.com"))).andExpect(redirectedUrl("/settings"));
+        assertThat(demoCompanies()).isEqualTo(before);
+
+        mvc.perform(post("/settings/demo-clear").with(csrf()).with(user(DEMO))).andExpect(redirectedUrl("/inbox"));
+        assertThat(demoCompanies()).isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM companies c JOIN users u ON u.id = c.user_id WHERE u.email <> ?",
+                Integer.class, DEMO)).isEqualTo(others);
+
+        demoDataService.reset();
+        assertThat(demoCompanies()).isEqualTo(before);
+    }
 }
