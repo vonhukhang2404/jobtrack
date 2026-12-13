@@ -15,8 +15,13 @@ def box(pg, sel, nth=0):
     return None if bb is None else [bb['x'] * 1.5, (bb['y'] + sy) * 1.5, bb['width'] * 1.5, bb['height'] * 1.5]
 
 def submit(pg, sel):
-    with pg.expect_navigation(timeout=60000):
-        pg.click(sel)
+    try:
+        with pg.expect_navigation(timeout=60000):
+            pg.click(sel, timeout=15000)
+    except Exception:
+        pg.screenshot(path=OUT + 'debug.jpg', type='jpeg', quality=80, full_page=True)
+        open(OUT + 'debug.html', 'w', encoding='utf-8').write(pg.content())
+        raise
     pg.wait_for_load_state('networkidle')
 
 def shot(pg, name, boxes):
