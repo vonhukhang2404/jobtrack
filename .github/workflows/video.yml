@@ -1,0 +1,57 @@
+# 動画用の画面を撮る（video ブランチだけ）。本番の AI が返した内容を偽 AI で再生して撮影する
+name: video-shots
+on:
+  push:
+    branches: [video]
+  workflow_dispatch:
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: jobtrack
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DB_URL: jdbc:postgresql://localhost:5432/jobtrack
+      DB_USERNAME: jobtrack_app
+      DB_PASSWORD: ci-only
+      GROQ_API_KEY: replay
+      GROQ_BASE_URL: http://127.0.0.1:9099
+      CRON_SECRET: ci-cron
+      TZ: Asia/Tokyo
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: {distribution: temurin, java-version: '21', cache: maven}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: DB
+        env: {PGPASSWORD: postgres}
+        run: |
+          P="psql -h localhost -U postgres -d jobtrack -q"
+          $P -c "CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN;"
+          for f in database/postgres/0*.sql; do $P -v ON_ERROR_STOP=1 -f "$f"; done
+          $P -c "ALTER ROLE jobtrack_app PASSWORD 'ci-only'"
+      - name: Build
+        run: mvn -B -ntp -q -DskipTests package && cp target/*.jar app.jar
+      - name: Start mock AI and app
+        run: |
+          nohup python .github/video/mockai.py > mock.log 2>&1 &
+          nohup java -jar app.jar > app.log 2>&1 &
+          for i in $(seq 1 90); do curl -sf localhost:8080/login > /dev/null && break; sleep 2; done
+          curl -sf -H "Authorization: Bearer ci-cron" localhost:8080/internal/cron/daily -o /dev/null -w "cron %{http_code}\n"
+      - name: Playwright
+        run: |
+          pip install -q playwright && python -m playwright install --with-deps chromium > /dev/null
+          sudo apt-get install -y -q fonts-noto-cjk > /dev/null
+          python .github/video/capture.py
+      - if: always()
+        run: tail -50 app.log
+      - uses: actions/upload-artifact@v4
+        with: {name: shots, path: shots/}
