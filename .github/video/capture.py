@@ -14,6 +14,11 @@ def box(pg, sel, nth=0):
     bb = loc.bounding_box(); sy = pg.evaluate('scrollY')
     return None if bb is None else [bb['x'] * 1.5, (bb['y'] + sy) * 1.5, bb['width'] * 1.5, bb['height'] * 1.5]
 
+def submit(pg, sel):
+    with pg.expect_navigation(timeout=60000):
+        pg.click(sel)
+    pg.wait_for_load_state('networkidle')
+
 def shot(pg, name, boxes):
     pg.wait_for_timeout(900)
     pg.evaluate('window.scrollTo(0,0)'); pg.wait_for_timeout(200)
@@ -26,28 +31,28 @@ with sync_playwright() as p:
     c = b.new_context(viewport={'width': 1280, 'height': 800}, device_scale_factor=1.5, locale='ja-JP')
     pg = c.new_page()
     pg.goto(B + '/login?lang=ja'); pg.fill('#email', 'demo@jobtrack.local'); pg.fill('#password', 'password123')
-    pg.click('form[action$="/login"] button[type=submit]'); pg.wait_for_load_state()
+    submit(pg, 'form[action$="/login"] button[type=submit]')
     pg.goto(B + '/?lang=ja'); shot(pg, 'home', {})
     # ① メールを貼る
     pg.goto(B + '/inbox?lang=ja'); shot(pg, 'inbox_empty', {'text': box(pg, '#text')})
     pg.fill('#text', JIP); pg.evaluate("document.querySelector('#text').scrollTop=0")
     shot(pg, 'inbox_filled', {'text': box(pg, '#text'), 'submit': box(pg, 'form[action$="/inbox"] button[type=submit]')})
-    pg.click('form[action$="/inbox"] button[type=submit]'); pg.wait_for_load_state()
+    submit(pg, 'form[action$="/inbox"] button[type=submit]')
     shot(pg, 'result', {'summary': box(pg, 'main section.card'), 'save': box(pg, 'form[action$="/inbox/save"] button[type=submit]'),
                         'saveForm': box(pg, 'form[action$="/inbox/save"]')})
     # ② 予定に登録
-    pg.click('form[action$="/inbox/save"] button[type=submit]'); pg.wait_for_load_state()
+    submit(pg, 'form[action$="/inbox/save"] button[type=submit]')
     shot(pg, 'saved', {'alert': box(pg, 'main .alert-success'), 'saveForm': box(pg, 'form[action$="/inbox/save"]')})
     # ③ 返信：「参加します」＋ベトナム語の補足
     pg.locator('label[for="intent-ATTEND"]').click(); pg.fill('#note', NOTE)
     shot(pg, 'reply_form', {'attend': box(pg, 'label[for="intent-ATTEND"]'), 'note': box(pg, '#note'),
                             'submit': box(pg, 'form[action*="/inbox/reply"] button[type=submit]')})
-    pg.click('form[action*="/inbox/reply"] button[type=submit]'); pg.wait_for_load_state()
+    submit(pg, 'form[action*="/inbox/reply"] button[type=submit]')
     shot(pg, 'reply', {'body': box(pg, '[name=draftBody], #draftBody'), 'subject': box(pg, '[name=draftSubject], #draftSubject')})
     # ④ 敬語チェック
     pg.goto(B + '/keigo?lang=ja'); pg.fill('#text', KEIGO)
     shot(pg, 'keigo_filled', {'text': box(pg, '#text'), 'submit': box(pg, 'form[action$="/keigo"] button[type=submit]')})
-    pg.click('form[action$="/keigo"] button[type=submit]'); pg.wait_for_load_state()
+    submit(pg, 'form[action$="/keigo"] button[type=submit]')
     shot(pg, 'keigo', {})
     # 予定
     pg.goto(B + '/schedule?lang=ja'); shot(pg, 'schedule', {'row': box(pg, 'main li:has-text("日本電子計算")')})
