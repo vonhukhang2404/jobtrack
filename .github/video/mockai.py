@@ -35,8 +35,19 @@ KEIGO = {
     {"before": "よろしくお願いします。", "after": "よろしくお願いいたします。", "why": "丁寧な表現にするためです。"}]}
 
 class H(BaseHTTPRequestHandler):
+    protocol_version = 'HTTP/1.1'
     def do_POST(self):
-        body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+        if self.headers.get('Content-Length'):
+            raw = self.rfile.read(int(self.headers['Content-Length']))
+        else:  # Java の RestClient は chunked で送ることがある
+            raw = b''
+            while True:
+                size = int(self.rfile.readline().strip() or b'0', 16)
+                if size == 0:
+                    self.rfile.readline()
+                    break
+                raw += self.rfile.read(size); self.rfile.readline()
+        body = json.loads(raw)
         prompt = body['messages'][0]['content']
         if '日本語の先生' in prompt:
             out = KEIGO

@@ -47,6 +47,7 @@ jobs:
           nohup python .github/video/mockai.py > mock.log 2>&1 &
           nohup java -jar app.jar > app.log 2>&1 &
           for i in $(seq 1 90); do curl -sf localhost:8080/login > /dev/null && break; sleep 2; done
+          curl -s -X POST -H 'Content-Type: application/json' -d '{"messages":[{"content":"x"}]}' 127.0.0.1:9099/chat/completions | head -c 120; echo
           curl -sf -H "Authorization: Bearer ci-cron" localhost:8080/internal/cron/daily -o /dev/null -w "cron %{http_code}\n"
       - name: Playwright
         run: |
@@ -58,7 +59,7 @@ jobs:
       - name: 撮った画面を video-out ブランチに置く
         if: always()
         run: |
-          mkdir -p shots && cp app.log shots/ 2>/dev/null || true
+          mkdir -p shots && cp app.log mock.log shots/ 2>/dev/null || true
           cd shots && git init -q && git checkout -q -b video-out
           git -c user.name=ci -c user.email=ci@example.com add -A
           git -c user.name=ci -c user.email=ci@example.com commit -q -m "shots ${GITHUB_SHA}"
