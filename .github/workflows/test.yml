@@ -17,8 +17,8 @@ jobs:
         options: >-
           --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
@@ -32,6 +32,9 @@ jobs:
           $P -c "CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN;"
           for f in database/postgres/0*.sql; do echo "== $f"; $P -v ON_ERROR_STOP=1 -f "$f"; done
           $P -c "ALTER ROLE jobtrack_app PASSWORD 'ci-only'"
+          # テストで使う 2 人目のユーザー（デモではない人）
+          $P -c "INSERT INTO users (id, name, email, password_hash, email_verified) SELECT 2, 'New Bie', 'newbie@example.com', password_hash, TRUE FROM users WHERE id = 1"
+          $P -c "SELECT setval(pg_get_serial_sequence(t, 'id'), COALESCE((SELECT max(id) FROM users), 1)) FROM (VALUES ('users')) v(t)" > /dev/null
       - name: テスト
         env:
           DB_URL: jdbc:postgresql://localhost:5432/jobtrack
