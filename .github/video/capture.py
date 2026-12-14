@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 B = 'http://localhost:8080'
 OUT = 'shots/'; os.makedirs(OUT, exist_ok=True); meta = {}
 JIP = open('.github/video/mail_jip.txt', encoding='utf-8').read()
-NOTE = "Em xin đăng ký tham gia buổi giới thiệu ngày 18/12. Em là du học sinh người Việt Nam, trong buổi đó em có thể hỏi về chế độ hỗ trợ visa làm việc cho người nước ngoài được không ạ?"
+NOTE = "I would like to attend the session on 12/18. I am an international student from Vietnam. May I also ask about visa support for foreign employees at the session?"
 KEIGO = "メールを拝見させていただきました。了解しました。当日はよろしくお願いします。"
 
 def box(pg, sel, nth=0):
